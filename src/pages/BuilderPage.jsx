@@ -1,0 +1,431 @@
+import { useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import {
+  ArrowLeft,
+  Download,
+  Sparkles,
+  ShieldCheck,
+  Plus,
+  Trash2,
+  CheckCircle2,
+  AlertCircle,
+} from 'lucide-react';
+import { RESUME_TEMPLATES } from '../data/templates';
+import { ResumeDocument } from '../components/ResumeDocument';
+import { ResuNovaLogo } from '../components/ResuNovaLogo';
+
+export function BuilderPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialTemplateId = searchParams.get('template') || RESUME_TEMPLATES[0].id;
+  const matchedTemplate =
+    RESUME_TEMPLATES.find((t) => t.id === initialTemplateId) || RESUME_TEMPLATES[0];
+
+  const [templateId, setTemplateId] = useState(matchedTemplate.id);
+  const [resume, setResume] = useState(() => structuredClone(matchedTemplate.sample));
+  const [newSkill, setNewSkill] = useState('');
+  const [isExporting, setIsExporting] = useState(false);
+
+  const handleTemplateSwitch = (id) => {
+    setTemplateId(id);
+    setSearchParams({ template: id }, { replace: true });
+  };
+
+  const handleFieldChange = (field, value) => {
+    setResume((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleEducationChange = (field, value) => {
+    setResume((prev) => ({
+      ...prev,
+      education: { ...prev.education, [field]: value },
+    }));
+  };
+
+  const handleExperienceChange = (idx, field, value) => {
+    setResume((prev) => {
+      const next = [...prev.experience];
+      next[idx] = { ...next[idx], [field]: value };
+      return { ...prev, experience: next };
+    });
+  };
+
+  const handleBulletChange = (expIdx, text) => {
+    const bullets = text.split('\n').filter((line) => line.trim() !== '');
+    handleExperienceChange(expIdx, 'bullets', bullets);
+  };
+
+  const handleAddExperience = () => {
+    setResume((prev) => ({
+      ...prev,
+      experience: [
+        ...prev.experience,
+        {
+          title: 'Role Title',
+          company: 'Organization',
+          period: '2025 – Present',
+          bullets: ['Key responsibility or project outcome.'],
+        },
+      ],
+    }));
+  };
+
+  const handleRemoveExperience = (idx) => {
+    setResume((prev) => ({
+      ...prev,
+      experience: prev.experience.filter((_, i) => i !== idx),
+    }));
+  };
+
+  const handleAddSkill = (e) => {
+    e.preventDefault();
+    const trimmed = newSkill.trim();
+    if (!trimmed || resume.skills.includes(trimmed)) return;
+    setResume((prev) => ({ ...prev, skills: [...prev.skills, trimmed] }));
+    setNewSkill('');
+  };
+
+  const handleRemoveSkill = (skillToRemove) => {
+    setResume((prev) => ({
+      ...prev,
+      skills: prev.skills.filter((s) => s !== skillToRemove),
+    }));
+  };
+
+  const handleEnhanceSummary = () => {
+    const roleLabel = resume.role?.trim() || 'professional';
+    setResume((prev) => ({
+      ...prev,
+      summary: `Results-oriented ${roleLabel} dedicated to building reliable solutions, collaborating across teams, and delivering clear, measurable outcomes.`,
+    }));
+  };
+
+  const handlePrintPdf = () => {
+    setIsExporting(true);
+    setTimeout(() => {
+      window.print();
+      setIsExporting(false);
+    }, 150);
+  };
+
+  // Real client-side completeness check
+  const strength = useMemo(() => {
+    const checks = [
+      { label: 'Full name & role provided', pass: Boolean(resume.fullName?.trim() && resume.role?.trim()), pts: 20 },
+      { label: 'Contact email added', pass: Boolean(resume.email?.trim()), pts: 15 },
+      { label: 'Clear professional summary (40+ chars)', pass: (resume.summary?.trim().length || 0) >= 40, pts: 20 },
+      { label: 'At least one experience entry', pass: resume.experience.length > 0, pts: 20 },
+      { label: 'Education details included', pass: Boolean(resume.education?.degree?.trim()), pts: 15 },
+      { label: '3+ relevant skills listed', pass: resume.skills.length >= 3, pts: 10 },
+    ];
+    const score = checks.reduce((sum, item) => sum + (item.pass ? item.pts : 0), 0);
+    return { score, checks };
+  }, [resume]);
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-[#080D2B] flex flex-col">
+      {/* Builder Header */}
+      <header className="no-print sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-[#080D2B] transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span className="hidden sm:inline">Back to Home</span>
+            </Link>
+            <div className="h-5 w-px bg-slate-200 hidden sm:block" />
+            <ResuNovaLogo size="sm" />
+          </div>
+
+          <div className="flex items-center gap-3">
+            <Link
+              to="/login"
+              className="hidden sm:inline-flex px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition-colors"
+            >
+              Log In
+            </Link>
+            <button
+              type="button"
+              onClick={handlePrintPdf}
+              disabled={isExporting}
+              className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[#268BFF] to-[#743BFF] shadow-md hover:brightness-105 disabled:opacity-60 transition-all"
+            >
+              <Download className="w-4 h-4" />
+              {isExporting ? 'Preparing PDF…' : 'Export PDF'}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Split Workspace */}
+      <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Left Editor Panel */}
+          <div className="no-print lg:col-span-5 space-y-6">
+            {/* Template Switcher */}
+            <section className="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-3">
+              <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-500">
+                1. Template Style
+              </h2>
+              <div className="grid grid-cols-2 gap-2.5">
+                {RESUME_TEMPLATES.map((tpl) => (
+                  <button
+                    key={tpl.id}
+                    type="button"
+                    onClick={() => handleTemplateSwitch(tpl.id)}
+                    className={`px-3 py-2.5 rounded-xl text-left text-xs font-semibold border transition-all ${
+                      templateId === tpl.id
+                        ? 'border-[#268BFF] bg-[#268BFF]/8 text-[#080D2B] shadow-xs'
+                        : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                    }`}
+                  >
+                    {tpl.name}
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            {/* Resume Strength Checker */}
+            <section className="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-[#268BFF]" />
+                  <h2 className="font-display text-sm font-bold text-[#080D2B]">
+                    Resume Strength Checker
+                  </h2>
+                </div>
+                <span className="text-sm font-bold text-[#743BFF]">
+                  {strength.score}%
+                </span>
+              </div>
+              <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-[#268BFF] to-[#743BFF] transition-all duration-300"
+                  style={{ width: `${strength.score}%` }}
+                />
+              </div>
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
+                {strength.checks.map((item) => (
+                  <li key={item.label} className="flex items-center gap-1.5 text-xs text-slate-600">
+                    {item.pass ? (
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    ) : (
+                      <AlertCircle className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                    )}
+                    <span>{item.label}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            {/* Personal Details */}
+            <section className="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-4">
+              <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-500">
+                2. Personal Details
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1">Full Name</label>
+                  <input
+                    type="text"
+                    value={resume.fullName}
+                    onChange={(e) => handleFieldChange('fullName', e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#268BFF]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1">Target Role</label>
+                  <input
+                    type="text"
+                    value={resume.role}
+                    onChange={(e) => handleFieldChange('role', e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#268BFF]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1">Email</label>
+                  <input
+                    type="email"
+                    value={resume.email}
+                    onChange={(e) => handleFieldChange('email', e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#268BFF]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1">Phone</label>
+                  <input
+                    type="text"
+                    value={resume.phone}
+                    onChange={(e) => handleFieldChange('phone', e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#268BFF]"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-medium text-slate-600 mb-1">Location</label>
+                  <input
+                    type="text"
+                    value={resume.location}
+                    onChange={(e) => handleFieldChange('location', e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#268BFF]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-xs font-medium text-slate-600">Professional Summary</label>
+                  <button
+                    type="button"
+                    onClick={handleEnhanceSummary}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#743BFF] hover:text-[#268BFF]"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    Smart Rewrite
+                  </button>
+                </div>
+                <textarea
+                  rows={3}
+                  value={resume.summary}
+                  onChange={(e) => handleFieldChange('summary', e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#268BFF]"
+                />
+              </div>
+            </section>
+
+            {/* Experience */}
+            <section className="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-500">
+                  3. Experience
+                </h2>
+                <button
+                  type="button"
+                  onClick={handleAddExperience}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#268BFF] hover:underline"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Add Role
+                </button>
+              </div>
+
+              <div className="space-y-4">
+                {resume.experience.map((exp, idx) => (
+                  <div key={idx} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-slate-500">Role #{idx + 1}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveExperience(idx)}
+                        aria-label={`Remove role ${idx + 1}`}
+                        className="text-slate-400 hover:text-rose-600 transition-colors"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <input
+                        type="text"
+                        placeholder="Job Title"
+                        value={exp.title}
+                        onChange={(e) => handleExperienceChange(idx, 'title', e.target.value)}
+                        className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-sm"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Company"
+                        value={exp.company}
+                        onChange={(e) => handleExperienceChange(idx, 'company', e.target.value)}
+                        className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-sm"
+                      />
+                    </div>
+                    <input
+                      type="text"
+                      placeholder="Period (e.g. 2024 – Present)"
+                      value={exp.period}
+                      onChange={(e) => handleExperienceChange(idx, 'period', e.target.value)}
+                      className="w-full px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-sm"
+                    />
+                    <textarea
+                      rows={2}
+                      placeholder="One bullet per line"
+                      value={exp.bullets?.join('\n') || ''}
+                      onChange={(e) => handleBulletChange(idx, e.target.value)}
+                      className="w-full px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs leading-relaxed"
+                    />
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Education & Skills */}
+            <section className="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-4">
+              <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-500">
+                4. Education &amp; Skills
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input
+                  type="text"
+                  placeholder="Degree"
+                  value={resume.education?.degree || ''}
+                  onChange={(e) => handleEducationChange('degree', e.target.value)}
+                  className="px-3 py-2 rounded-xl border border-slate-200 text-sm"
+                />
+                <input
+                  type="text"
+                  placeholder="School / University"
+                  value={resume.education?.school || ''}
+                  onChange={(e) => handleEducationChange('school', e.target.value)}
+                  className="px-3 py-2 rounded-xl border border-slate-200 text-sm"
+                />
+              </div>
+
+              <form onSubmit={handleAddSkill} className="flex gap-2">
+                <input
+                  type="text"
+                  placeholder="Add a skill (e.g. Python)"
+                  value={newSkill}
+                  onChange={(e) => setNewSkill(e.target.value)}
+                  className="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm"
+                />
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-xl bg-[#080D2B] text-white text-xs font-semibold hover:bg-slate-800 transition-colors"
+                >
+                  Add
+                </button>
+              </form>
+
+              <div className="flex flex-wrap gap-1.5">
+                {resume.skills.map((skill) => (
+                  <button
+                    key={skill}
+                    type="button"
+                    onClick={() => handleRemoveSkill(skill)}
+                    title="Click to remove"
+                    className="px-2.5 py-1 rounded-full bg-[#F6F4FF] border border-[#743BFF]/20 text-xs font-medium text-[#080D2B] hover:bg-rose-50 hover:border-rose-200 transition-colors"
+                  >
+                    {skill} &times;
+                  </button>
+                ))}
+              </div>
+            </section>
+          </div>
+
+          {/* Right Live Resume Document */}
+          <div className="lg:col-span-7 lg:sticky lg:top-24">
+            <div className="print-only-sheet rounded-2xl bg-white border border-slate-200 shadow-[0_24px_60px_-18px_rgba(8,13,43,0.16)] overflow-hidden">
+              <div className="no-print px-5 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs text-slate-500">
+                <span className="font-semibold text-[#080D2B]">Live Resume Preview</span>
+                <span>Updates automatically as you type</span>
+              </div>
+              <div className="min-h-[680px]">
+                <ResumeDocument templateId={templateId} data={resume} />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
