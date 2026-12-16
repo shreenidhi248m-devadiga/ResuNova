@@ -16,7 +16,7 @@ export function ContactPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-[#050922] text-[#060B28] dark:text-slate-100 transition-colors duration-200">
+    <div className="min-h-screen flex flex-col bg-gradient-to-b from-[#EDF2FF] via-[#F6F3FF] to-[#EAF5FF] dark:from-[#081038] dark:via-[#050922] dark:to-[#050922] text-[#060B28] dark:text-slate-100 transition-colors duration-200">
       <Navbar />
       <main className="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
         <span className="text-xs font-semibold uppercase tracking-widest text-[#268BFF] dark:text-[#38D0FF]">
@@ -99,7 +99,7 @@ export function ContactPage() {
 
 export function PrivacyPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-[#050922] text-[#060B28] dark:text-slate-100 transition-colors duration-200">
+    <div className="min-h-screen flex flex-col bg-gradient-to-b from-[#EDF2FF] via-[#F6F3FF] to-[#EAF5FF] dark:from-[#081038] dark:via-[#050922] dark:to-[#050922] text-[#060B28] dark:text-slate-100 transition-colors duration-200">
       <Navbar />
       <main className="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 space-y-6">
         <span className="text-xs font-semibold uppercase tracking-widest text-[#268BFF] dark:text-[#38D0FF]">
@@ -125,7 +125,7 @@ export function PrivacyPage() {
 
 export function TermsPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-[#050922] text-[#060B28] dark:text-slate-100 transition-colors duration-200">
+    <div className="min-h-screen flex flex-col bg-gradient-to-b from-[#EDF2FF] via-[#F6F3FF] to-[#EAF5FF] dark:from-[#081038] dark:via-[#050922] dark:to-[#050922] text-[#060B28] dark:text-slate-100 transition-colors duration-200">
       <Navbar />
       <main className="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 space-y-6">
         <span className="text-xs font-semibold uppercase tracking-widest text-[#7C3BFF] dark:text-[#38D0FF]">
