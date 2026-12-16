@@ -33,7 +33,7 @@ export function ProductShowcaseSection() {
   return (
     <section
       id="about"
-      className="py-20 sm:py-28 bg-gradient-to-b from-[#F2F6FF] via-[#F6F4FF]/70 to-white dark:from-[#070E33] dark:via-[#081038] dark:to-[#050922] border-t border-indigo-200/60 dark:border-white/10 transition-colors duration-200"
+      className="relative overflow-hidden py-20 sm:py-28 bg-[radial-gradient(ellipse_at_bottom_left,_rgba(124,59,255,0.16),_transparent_55%),radial-gradient(ellipse_at_top_right,_rgba(56,200,255,0.18),_transparent_55%),linear-gradient(180deg,_#E9F0FF_0%,_#F2ECFF_56%,_#E6F4FF_100%)] dark:bg-[radial-gradient(ellipse_at_bottom_left,_rgba(124,59,255,0.22),_transparent_55%),radial-gradient(ellipse_at_top_right,_rgba(56,200,255,0.18),_transparent_55%),linear-gradient(180deg,_#070E33_0%,_#0A1242_55%,_#060B28_100%)] border-t border-indigo-200/70 dark:border-white/10 transition-colors duration-200"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">

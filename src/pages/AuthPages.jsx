@@ -1,12 +1,28 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, ArrowRight, ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Eye, EyeOff, ArrowRight, ArrowLeft, CheckCircle2, Lock } from 'lucide-react';
 import { ResuNovaLogo } from '../components/ResuNovaLogo';
 import { ThemeToggle } from '../components/ThemeToggle';
+import { useAuth } from '../context/AuthContext';
 
-function AuthShell({ title, subtitle, children, footerText, footerLinkText, footerLinkTo }) {
+function getSafeRedirect(raw) {
+  if (!raw || !raw.startsWith('/') || raw.startsWith('//')) {
+    return '/builder';
+  }
+  return raw;
+}
+
+function AuthShell({
+  title,
+  subtitle,
+  notice,
+  children,
+  footerText,
+  footerLinkText,
+  footerLinkTo,
+}) {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#EEF2FF] via-[#F7F9FF] to-white dark:from-[#081038] dark:via-[#050922] dark:to-[#050922] flex flex-col justify-between px-4 py-8 sm:px-6 lg:px-8 transition-colors duration-200">
+    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top_left,_rgba(124,59,255,0.22),_transparent_55%),radial-gradient(ellipse_at_bottom_right,_rgba(56,200,255,0.24),_transparent_55%),linear-gradient(180deg,_#E4EBFF_0%,_#F3EFFF_55%,_#E6F4FF_100%)] dark:bg-[radial-gradient(ellipse_at_top_left,_rgba(124,59,255,0.3),_transparent_55%),radial-gradient(ellipse_at_bottom_right,_rgba(56,200,255,0.25),_transparent_55%),linear-gradient(180deg,_#091240_0%,_#050922_100%)] flex flex-col justify-between px-4 py-8 sm:px-6 lg:px-8 transition-colors duration-200">
       <div className="max-w-md w-full mx-auto">
         <div className="flex items-center justify-between mb-8">
           <Link
@@ -20,13 +36,23 @@ function AuthShell({ title, subtitle, children, footerText, footerLinkText, foot
         </div>
 
         <div className="bg-white dark:bg-[#0B1442] rounded-2xl border border-slate-200/90 dark:border-white/15 shadow-[0_20px_50px_-18px_rgba(38,139,255,0.18)] dark:shadow-[0_24px_60px_-18px_rgba(0,0,0,0.65)] p-7 sm:p-9">
-          <div className="mb-7">
+          <div className="mb-6">
             <ResuNovaLogo variant="auto" size="md" />
             <h1 className="font-display text-2xl font-bold text-[#060B28] dark:text-white mt-6">
               {title}
             </h1>
             <p className="text-sm text-slate-600 dark:text-slate-300 mt-1.5">{subtitle}</p>
           </div>
+
+          {notice && (
+            <div
+              role="status"
+              className="mb-5 flex items-start gap-2.5 p-3.5 rounded-xl bg-gradient-to-r from-[#7C3BFF]/10 via-[#268BFF]/10 to-[#38C8FF]/12 dark:from-[#7C3BFF]/20 dark:to-[#38C8FF]/20 border border-[#268BFF]/30 text-xs sm:text-[13px] font-medium text-[#060B28] dark:text-slate-100"
+            >
+              <Lock className="w-4 h-4 text-[#268BFF] dark:text-[#38D0FF] shrink-0 mt-0.5" />
+              <span>{notice}</span>
+            </div>
+          )}
 
           {children}
 
@@ -51,11 +77,26 @@ function AuthShell({ title, subtitle, children, footerText, footerLinkText, foot
 
 export function LoginPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+
+  const rawRedirect = searchParams.get('redirect');
+  const reason = searchParams.get('reason');
+  const redirectTarget = getSafeRedirect(rawRedirect);
+
+  const signupLink = rawRedirect
+    ? `/signup?redirect=${encodeURIComponent(redirectTarget)}${reason ? `&reason=${encodeURIComponent(reason)}` : ''}`
+    : '/signup';
+
+  const noticeMessage =
+    reason === 'login-required'
+      ? 'Please log in first to use this template and build your resume.'
+      : '';
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -66,18 +107,20 @@ export function LoginPage() {
     }
     setSubmitting(true);
     setTimeout(() => {
+      login({ email });
       setSubmitting(false);
-      navigate('/builder');
-    }, 450);
+      navigate(redirectTarget, { replace: true });
+    }, 350);
   };
 
   return (
     <AuthShell
       title="Welcome back"
       subtitle="Log in to continue editing and exporting your resumes."
+      notice={noticeMessage}
       footerText="Don't have an account?"
       footerLinkText="Get started free"
-      footerLinkTo="/signup"
+      footerLinkTo={signupLink}
     >
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         {error && (
@@ -121,7 +164,7 @@ export function LoginPage() {
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
@@ -143,12 +186,27 @@ export function LoginPage() {
 
 export function SignupPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const { signup } = useAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+
+  const rawRedirect = searchParams.get('redirect');
+  const reason = searchParams.get('reason');
+  const redirectTarget = getSafeRedirect(rawRedirect);
+
+  const loginLink = rawRedirect
+    ? `/login?redirect=${encodeURIComponent(redirectTarget)}${reason ? `&reason=${encodeURIComponent(reason)}` : ''}`
+    : '/login';
+
+  const noticeMessage =
+    reason === 'login-required'
+      ? 'Create a free account or log in first to unlock the Resume Builder.'
+      : '';
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -159,18 +217,20 @@ export function SignupPage() {
     }
     setSubmitting(true);
     setTimeout(() => {
+      signup({ name, email });
       setSubmitting(false);
-      navigate('/builder');
-    }, 450);
+      navigate(redirectTarget, { replace: true });
+    }, 350);
   };
 
   return (
     <AuthShell
       title="Create your free account"
       subtitle="Start building a clear, standout resume in minutes."
+      notice={noticeMessage}
       footerText="Already have an account?"
       footerLinkText="Log in"
-      footerLinkTo="/login"
+      footerLinkTo={loginLink}
     >
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         {error && (

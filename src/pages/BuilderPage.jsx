@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   Download,
@@ -9,13 +9,18 @@ import {
   Trash2,
   CheckCircle2,
   AlertCircle,
+  LogOut,
+  User,
 } from 'lucide-react';
 import { RESUME_TEMPLATES } from '../data/templates';
 import { ResumeDocument } from '../components/ResumeDocument';
 import { ResuNovaLogo } from '../components/ResuNovaLogo';
 import { ThemeToggle } from '../components/ThemeToggle';
+import { useAuth } from '../context/AuthContext';
 
 export function BuilderPage() {
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTemplateId = searchParams.get('template') || RESUME_TEMPLATES[0].id;
   const matchedTemplate =
@@ -123,7 +128,7 @@ export function BuilderPage() {
   }, [resume]);
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#050922] text-[#060B28] dark:text-slate-100 flex flex-col transition-colors duration-200">
+    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top_left,_rgba(124,59,255,0.12),_transparent_50%),radial-gradient(ellipse_at_bottom_right,_rgba(56,200,255,0.14),_transparent_50%),linear-gradient(180deg,_#EDF2FF_0%,_#F5F3FF_55%,_#E9F4FF_100%)] dark:bg-[radial-gradient(ellipse_at_top_left,_rgba(124,59,255,0.2),_transparent_50%),linear-gradient(180deg,_#081038_0%,_#050922_100%)] text-[#060B28] dark:text-slate-100 flex flex-col transition-colors duration-200">
       {/* Builder Header */}
       <header className="no-print sticky top-0 z-40 bg-white/90 dark:bg-[#060B28]/90 backdrop-blur-md border-b border-slate-200 dark:border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
@@ -141,12 +146,23 @@ export function BuilderPage() {
 
           <div className="flex items-center gap-2.5 sm:gap-3">
             <ThemeToggle />
-            <Link
-              to="/login"
-              className="hidden sm:inline-flex px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors"
+            {user && (
+              <span className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-white/10 text-xs font-semibold text-[#060B28] dark:text-slate-100">
+                <User className="w-3.5 h-3.5 text-[#268BFF] dark:text-[#38D0FF]" />
+                {user.name}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                logout();
+                navigate('/');
+              }}
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors"
             >
-              Log In
-            </Link>
+              <LogOut className="w-3.5 h-3.5" />
+              Log Out
+            </button>
             <button
               type="button"
               onClick={handlePrintPdf}

@@ -34,7 +34,7 @@ export function HeroSection() {
   return (
     <section
       id="home"
-      className="relative overflow-hidden bg-[radial-gradient(ellipse_at_top_left,_rgba(124,59,255,0.16),_transparent_55%),radial-gradient(ellipse_at_top_right,_rgba(56,200,255,0.2),_transparent_55%),linear-gradient(180deg,_#EAEFFF_0%,_#F4F7FF_52%,_#FFFFFF_100%)] dark:bg-[radial-gradient(ellipse_at_top_left,_rgba(124,59,255,0.3),_transparent_55%),radial-gradient(ellipse_at_top_right,_rgba(56,200,255,0.25),_transparent_55%),linear-gradient(180deg,_#08113A_0%,_#050922_72%,_#050922_100%)] pt-16 pb-20 sm:pt-24 sm:pb-28 lg:pt-26 lg:pb-30 transition-colors duration-200"
+      className="relative overflow-hidden bg-[radial-gradient(ellipse_at_top_left,_rgba(124,59,255,0.24),_transparent_55%),radial-gradient(ellipse_at_top_right,_rgba(56,200,255,0.28),_transparent_55%),linear-gradient(180deg,_#DDE4FF_0%,_#EBF2FF_55%,_#E9F3FF_100%)] dark:bg-[radial-gradient(ellipse_at_top_left,_rgba(124,59,255,0.36),_transparent_55%),radial-gradient(ellipse_at_top_right,_rgba(56,200,255,0.3),_transparent_55%),linear-gradient(180deg,_#0A1447_0%,_#060B28_72%,_#050922_100%)] pt-16 pb-20 sm:pt-24 sm:pb-28 lg:pt-26 lg:pb-30 transition-colors duration-200"
     >
       {/* Precision Architectural Grid */}
       <div
@@ -107,8 +107,9 @@ export function HeroSection() {
             return (
               <div
                 key={item.title}
-                className="group relative rounded-2xl bg-gradient-to-br from-white/95 via-white/85 to-[#EEF4FF]/90 dark:from-[#0E184C]/90 dark:via-[#0B133D]/90 dark:to-[#091034]/95 backdrop-blur-md border border-indigo-200/75 dark:border-white/12 p-5 shadow-[0_14px_34px_-16px_rgba(38,139,255,0.24)] dark:shadow-[0_16px_36px_-16px_rgba(0,0,0,0.65)] hover:border-[#268BFF]/50 hover:-translate-y-0.5 transition-all duration-300"
+                className="group relative rounded-2xl bg-gradient-to-br from-white/95 via-[#F7F6FF]/95 to-[#EBF5FF]/95 dark:from-[#0E1952]/95 dark:via-[#0B1442]/95 dark:to-[#09123B]/95 backdrop-blur-md border border-indigo-200/90 dark:border-white/15 p-5 shadow-[0_14px_34px_-14px_rgba(38,139,255,0.28)] dark:shadow-[0_16px_36px_-16px_rgba(0,0,0,0.65)] hover:border-[#268BFF]/60 hover:-translate-y-0.5 transition-all duration-300 overflow-hidden"
               >
+                <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${item.badge}`} />
                 <div className="flex items-start gap-3.5">
                   <span
                     className={`w-10 h-10 rounded-xl bg-gradient-to-br ${item.badge} text-white flex items-center justify-center shrink-0 shadow-sm`}
