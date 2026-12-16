@@ -17,7 +17,7 @@ export function FinalCtaSection() {
 
       <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
         <div className="flex justify-center">
-          <ResuNovaLogo variant="light" size="lg" />
+          <ResuNovaLogo variant="light" size="lg" showTagline />
         </div>
 
         <h2 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-white leading-tight">
