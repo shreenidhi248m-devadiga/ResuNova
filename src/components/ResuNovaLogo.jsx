@@ -6,7 +6,7 @@ import { useId } from 'react';
  * sweeping crescent orbit swoosh, glowing 4-point sparkle, and bold "ResuNova" wordmark.
  */
 export function ResuNovaLogo({
-  variant = 'dark',
+  variant = 'auto',
   size = 'md',
   showWordmark = true,
   showTagline = false,
@@ -26,6 +26,16 @@ export function ResuNovaLogo({
 
   const current = sizes[size] || sizes.md;
   const isLightText = variant === 'light';
+  const wordmarkColorClass = isLightText
+    ? 'text-white'
+    : variant === 'dark'
+      ? 'text-[#060B28]'
+      : 'text-[#060B28] dark:text-white';
+  const taglineColorClass = isLightText
+    ? 'text-slate-300'
+    : variant === 'dark'
+      ? 'text-slate-500'
+      : 'text-slate-500 dark:text-slate-300';
 
   return (
     <span className={`inline-flex items-center ${current.gap} select-none ${className}`}>
@@ -122,9 +132,7 @@ export function ResuNovaLogo({
       {showWordmark && (
         <span className="inline-flex flex-col leading-none">
           <span
-            className={`font-display font-extrabold tracking-[-0.03em] ${current.text} ${
-              isLightText ? 'text-white' : 'text-[#060B28]'
-            }`}
+            className={`font-display font-extrabold tracking-[-0.03em] ${current.text} ${wordmarkColorClass}`}
           >
             Resu
             <span className="bg-gradient-to-r from-[#8B3DFF] via-[#268BFF] to-[#38D0FF] bg-clip-text text-transparent">
@@ -134,9 +142,7 @@ export function ResuNovaLogo({
           {showTagline && (
             <span className="inline-flex flex-col items-start">
               <span
-                className={`${current.tagline} font-medium tracking-wide mt-1.5 ${
-                  isLightText ? 'text-slate-300' : 'text-slate-500'
-                }`}
+                className={`${current.tagline} font-medium tracking-wide mt-1.5 ${taglineColorClass}`}
               >
                 Your Experience. Your Future.
               </span>

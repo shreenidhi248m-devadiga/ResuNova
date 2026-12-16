@@ -25,7 +25,7 @@ export function LandingPage() {
   }, [hash]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#080D2B]">
+    <div className="min-h-screen flex flex-col bg-white dark:bg-[#050922] text-[#060B28] dark:text-slate-100 transition-colors duration-200">
       <Navbar />
       <main className="flex-1">
         <HeroSection />

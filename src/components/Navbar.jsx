@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, ArrowRight } from 'lucide-react';
 import { ResuNovaLogo } from './ResuNovaLogo';
+import { ThemeToggle } from './ThemeToggle';
 
 const NAV_LINKS = [
   { label: 'Home', hash: 'home' },
@@ -52,8 +53,8 @@ export function Navbar() {
     <header
       className={`no-print sticky top-0 z-50 w-full transition-all duration-300 ${
         scrolled
-          ? 'bg-white/88 backdrop-blur-lg border-b border-slate-200/80 shadow-[0_6px_24px_-12px_rgba(8,13,43,0.12)]'
-          : 'bg-white/75 backdrop-blur-md border-b border-transparent'
+          ? 'bg-white/88 dark:bg-[#050922]/90 backdrop-blur-lg border-b border-slate-200/80 dark:border-white/10 shadow-[0_6px_24px_-12px_rgba(8,13,43,0.12)] dark:shadow-[0_8px_28px_-12px_rgba(0,0,0,0.6)]'
+          : 'bg-white/75 dark:bg-[#050922]/75 backdrop-blur-md border-b border-transparent'
       }`}
     >
       <nav
@@ -72,7 +73,7 @@ export function Navbar() {
           className="focus:outline-none focus-visible:ring-2 focus-visible:ring-[#268BFF] rounded-lg py-1"
           aria-label="ResuNova Home"
         >
-          <ResuNovaLogo variant="dark" size="md" />
+          <ResuNovaLogo variant="auto" size="md" />
         </Link>
 
         {/* Desktop Nav Links */}
@@ -82,7 +83,7 @@ export function Navbar() {
               key={item.hash}
               href={`/#${item.hash}`}
               onClick={(e) => handleSectionClick(e, item.hash)}
-              className="px-4 py-2 rounded-lg text-[15px] font-medium text-slate-600 hover:text-[#060B28] hover:bg-slate-100/75 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#268BFF]"
+              className="px-4 py-2 rounded-lg text-[15px] font-medium text-slate-600 dark:text-slate-300 hover:text-[#060B28] dark:hover:text-white hover:bg-slate-100/75 dark:hover:bg-white/8 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#268BFF]"
             >
               {item.label}
             </a>
@@ -90,10 +91,11 @@ export function Navbar() {
         </div>
 
         {/* Desktop Right Actions */}
-        <div className="hidden lg:flex items-center gap-3">
+        <div className="hidden lg:flex items-center gap-2.5">
+          <ThemeToggle />
           <Link
             to="/login"
-            className="px-4 py-2 rounded-xl text-[15px] font-semibold text-[#060B28] hover:text-[#268BFF] hover:bg-slate-100/75 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#268BFF]"
+            className="px-4 py-2 rounded-xl text-[15px] font-semibold text-[#060B28] dark:text-slate-100 hover:text-[#268BFF] dark:hover:text-[#38D0FF] hover:bg-slate-100/75 dark:hover:bg-white/8 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#268BFF]"
           >
             Log In
           </Link>
@@ -106,24 +108,27 @@ export function Navbar() {
           </Link>
         </div>
 
-        {/* Mobile Menu Button */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          aria-expanded={mobileOpen}
-          aria-controls="mobile-navigation"
-          aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          className="lg:hidden inline-flex items-center justify-center p-2 rounded-xl text-[#080D2B] hover:bg-slate-100 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#268BFF]"
-        >
-          {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-        </button>
+        {/* Mobile Actions: Theme Toggle + Menu Button */}
+        <div className="lg:hidden flex items-center gap-2">
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-navigation"
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className="inline-flex items-center justify-center p-2 rounded-xl text-[#060B28] dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#268BFF]"
+          >
+            {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
+        </div>
       </nav>
 
       {/* Mobile Navigation Drawer */}
       {mobileOpen && (
         <div
           id="mobile-navigation"
-          className="lg:hidden bg-white border-t border-slate-200/80 shadow-xl px-4 pt-3 pb-6 space-y-2"
+          className="lg:hidden bg-white dark:bg-[#080E30] border-t border-slate-200/80 dark:border-white/10 shadow-xl px-4 pt-3 pb-6 space-y-2"
         >
           <div className="space-y-1">
             {NAV_LINKS.map((item) => (
@@ -131,16 +136,16 @@ export function Navbar() {
                 key={item.hash}
                 href={`/#${item.hash}`}
                 onClick={(e) => handleSectionClick(e, item.hash)}
-                className="block px-3.5 py-2.5 rounded-xl text-base font-medium text-slate-700 hover:text-[#080D2B] hover:bg-slate-100/80 transition-colors"
+                className="block px-3.5 py-2.5 rounded-xl text-base font-medium text-slate-700 dark:text-slate-200 hover:text-[#060B28] dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/8 transition-colors"
               >
                 {item.label}
               </a>
             ))}
           </div>
-          <div className="pt-3 border-t border-slate-200/80 flex flex-col gap-2.5">
+          <div className="pt-3 border-t border-slate-200/80 dark:border-white/10 flex flex-col gap-2.5">
             <Link
               to="/login"
-              className="w-full text-center px-4 py-2.5 rounded-xl text-sm font-semibold text-[#080D2B] border border-slate-200 hover:bg-slate-50 transition-colors"
+              className="w-full text-center px-4 py-2.5 rounded-xl text-sm font-semibold text-[#060B28] dark:text-slate-100 border border-slate-200 dark:border-white/15 hover:bg-slate-50 dark:hover:bg-white/8 transition-colors"
             >
               Log In
             </Link>
