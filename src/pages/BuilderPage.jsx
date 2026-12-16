@@ -149,7 +149,7 @@ export function BuilderPage() {
               type="button"
               onClick={handlePrintPdf}
               disabled={isExporting}
-              className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[#268BFF] to-[#743BFF] shadow-md hover:brightness-105 disabled:opacity-60 transition-all"
+              className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[#7C3BFF] via-[#268BFF] to-[#38C8FF] shadow-md hover:brightness-105 disabled:opacity-60 transition-all"
             >
               <Download className="w-4 h-4" />
               {isExporting ? 'Preparing PDF…' : 'Export PDF'}
@@ -201,7 +201,7 @@ export function BuilderPage() {
               </div>
               <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#268BFF] to-[#743BFF] transition-all duration-300"
+                  className="h-full rounded-full bg-gradient-to-r from-[#7C3BFF] via-[#268BFF] to-[#38C8FF] transition-all duration-300"
                   style={{ width: `${strength.score}%` }}
                 />
               </div>

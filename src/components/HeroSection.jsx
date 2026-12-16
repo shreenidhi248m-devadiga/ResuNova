@@ -13,7 +13,7 @@ export function HeroSection() {
   return (
     <section
       id="home"
-      className="relative overflow-hidden bg-gradient-to-b from-[#F6F4FF]/80 via-white to-white pt-16 pb-20 sm:pt-24 sm:pb-28 lg:pt-28 lg:pb-32"
+      className="relative overflow-hidden bg-gradient-to-b from-[#F3F6FF] via-white to-white pt-16 pb-20 sm:pt-24 sm:pb-28 lg:pt-28 lg:pb-32"
     >
       {/* Precision Architectural Dot Grid */}
       <div
@@ -21,22 +21,22 @@ export function HeroSection() {
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:24px_24px] opacity-40 [mask-image:radial-gradient(ellipse_75%_65%_at_50%_20%,#000_60%,transparent_100%)]"
       />
 
-      {/* Subtle Ambient Blue & Violet Glow */}
+      {/* Subtle Ambient Violet-Blue-Cyan Glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-28 left-1/2 -translate-x-1/2 w-[760px] h-[420px] bg-gradient-to-r from-[#268BFF]/14 via-[#743BFF]/12 to-[#268BFF]/10 blur-3xl rounded-full"
+        className="pointer-events-none absolute -top-28 left-1/2 -translate-x-1/2 w-[780px] h-[420px] bg-gradient-to-r from-[#7C3BFF]/14 via-[#268BFF]/14 to-[#38C8FF]/14 blur-3xl rounded-full"
       />
 
       <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <div className="space-y-7">
           <div className="animate-fade-up inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200/90 text-xs sm:text-sm font-semibold text-[#080D2B] shadow-xs">
-            <span className="w-2 h-2 rounded-full bg-gradient-to-r from-[#268BFF] to-[#743BFF]" />
+            <span className="w-2 h-2 rounded-full bg-gradient-to-r from-[#7C3BFF] via-[#268BFF] to-[#38C8FF]" />
             <span>ResuNova Career Studio</span>
           </div>
 
           <h1 className="animate-fade-up-delay-1 font-display text-4xl sm:text-5xl lg:text-[58px] font-extrabold tracking-tight text-[#080D2B] leading-[1.08]">
             Your Next Opportunity Starts With a{' '}
-            <span className="bg-gradient-to-r from-[#268BFF] to-[#743BFF] bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-[#7C3BFF] via-[#268BFF] to-[#38C8FF] bg-clip-text text-transparent">
               Better Resume.
             </span>
           </h1>
@@ -50,7 +50,7 @@ export function HeroSection() {
           <div className="animate-fade-up-delay-3 flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-2">
             <Link
               to="/builder"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl text-sm sm:text-base font-semibold text-white bg-gradient-to-r from-[#268BFF] to-[#743BFF] shadow-[0_12px_28px_-6px_rgba(38,139,255,0.45)] hover:shadow-[0_16px_34px_-6px_rgba(116,59,255,0.5)] hover:brightness-105 active:scale-[0.98] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#268BFF]"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl text-sm sm:text-base font-semibold text-white bg-gradient-to-r from-[#7C3BFF] via-[#268BFF] to-[#38C8FF] shadow-[0_12px_28px_-6px_rgba(38,139,255,0.45)] hover:shadow-[0_16px_34px_-6px_rgba(56,200,255,0.5)] hover:brightness-105 active:scale-[0.98] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#268BFF]"
             >
               Build My Resume
               <ArrowRight className="w-4 h-4" />
@@ -72,15 +72,15 @@ export function HeroSection() {
             </p>
             <div className="inline-flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-5 py-2.5 rounded-2xl bg-white/80 border border-slate-200/80 shadow-2xs text-xs sm:text-sm font-medium text-slate-600">
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-[#268BFF]" />
+                <CheckCircle2 className="w-4 h-4 text-[#7C3BFF]" />
                 Guided Sections
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-[#743BFF]" />
+                <CheckCircle2 className="w-4 h-4 text-[#268BFF]" />
                 ATS-Friendly Layouts
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-[#268BFF]" />
+                <CheckCircle2 className="w-4 h-4 text-[#38C8FF]" />
                 Instant PDF Export
               </span>
             </div>

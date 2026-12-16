@@ -83,7 +83,7 @@ export function ContactPage() {
               </div>
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[#268BFF] to-[#743BFF] shadow-md hover:brightness-105 transition-all"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[#7C3BFF] via-[#268BFF] to-[#38C8FF] shadow-md hover:brightness-105 transition-all"
               >
                 <Send className="w-4 h-4" />
                 Send Message

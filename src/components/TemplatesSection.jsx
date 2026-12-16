@@ -72,7 +72,7 @@ export function TemplatesSection() {
                   </button>
                   <Link
                     to={`/builder?template=${tpl.id}`}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#268BFF] to-[#743BFF] shadow-xs hover:brightness-105 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#268BFF]"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#7C3BFF] via-[#268BFF] to-[#38C8FF] shadow-xs hover:brightness-105 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#268BFF]"
                   >
                     Use Template
                     <ArrowRight className="w-3.5 h-3.5" />

@@ -58,7 +58,7 @@ export function Navbar() {
     >
       <nav
         aria-label="Primary Navigation"
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-4"
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 sm:h-[78px] flex items-center justify-between gap-4"
       >
         {/* Top-left Logo */}
         <Link
@@ -82,7 +82,7 @@ export function Navbar() {
               key={item.hash}
               href={`/#${item.hash}`}
               onClick={(e) => handleSectionClick(e, item.hash)}
-              className="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-[#080D2B] hover:bg-slate-100/75 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#268BFF]"
+              className="px-4 py-2 rounded-lg text-[15px] font-medium text-slate-600 hover:text-[#060B28] hover:bg-slate-100/75 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#268BFF]"
             >
               {item.label}
             </a>
@@ -93,13 +93,13 @@ export function Navbar() {
         <div className="hidden lg:flex items-center gap-3">
           <Link
             to="/login"
-            className="px-4 py-2 rounded-xl text-sm font-semibold text-[#080D2B] hover:text-[#268BFF] hover:bg-slate-100/75 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#268BFF]"
+            className="px-4 py-2 rounded-xl text-[15px] font-semibold text-[#060B28] hover:text-[#268BFF] hover:bg-slate-100/75 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#268BFF]"
           >
             Log In
           </Link>
           <Link
             to="/signup"
-            className="inline-flex items-center gap-1.5 px-4.5 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[#268BFF] to-[#743BFF] shadow-[0_6px_18px_-4px_rgba(38,139,255,0.45)] hover:shadow-[0_10px_24px_-4px_rgba(116,59,255,0.5)] hover:brightness-105 active:scale-[0.98] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#268BFF]"
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-[15px] font-semibold text-white bg-gradient-to-r from-[#7C3BFF] via-[#268BFF] to-[#38C8FF] shadow-[0_6px_18px_-4px_rgba(38,139,255,0.45)] hover:shadow-[0_10px_24px_-4px_rgba(56,200,255,0.5)] hover:brightness-105 active:scale-[0.98] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#268BFF]"
           >
             Get Started
             <ArrowRight className="w-4 h-4" />
@@ -146,7 +146,7 @@ export function Navbar() {
             </Link>
             <Link
               to="/signup"
-              className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[#268BFF] to-[#743BFF] shadow-md"
+              className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[#7C3BFF] via-[#268BFF] to-[#38C8FF] shadow-md"
             >
               Get Started
               <ArrowRight className="w-4 h-4" />

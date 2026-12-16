@@ -74,8 +74,9 @@ export function FeaturesSection() {
             return (
               <div
                 key={feature.title}
-                className="group relative rounded-2xl bg-white border border-slate-200/85 p-7 shadow-[0_4px_20px_-10px_rgba(8,13,43,0.08)] hover:shadow-[0_20px_40px_-15px_rgba(38,139,255,0.16)] hover:border-[#268BFF]/35 hover:-translate-y-1 transition-all duration-300"
+                className="group relative rounded-2xl bg-white border border-slate-200/85 p-7 shadow-[0_4px_20px_-10px_rgba(6,11,40,0.08)] hover:shadow-[0_20px_40px_-15px_rgba(38,139,255,0.18)] hover:border-[#268BFF]/40 hover:-translate-y-1 transition-all duration-300 overflow-hidden"
               >
+                <div className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-[#7C3BFF] via-[#268BFF] to-[#38C8FF] opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <div
                   className={`w-11 h-11 rounded-xl flex items-center justify-center mb-5 transition-transform duration-300 group-hover:scale-105 ${feature.accent}`}
                 >

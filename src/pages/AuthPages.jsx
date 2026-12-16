@@ -127,7 +127,7 @@ export function LoginPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[#268BFF] to-[#743BFF] shadow-md hover:brightness-105 disabled:opacity-60 transition-all"
+          className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[#7C3BFF] via-[#268BFF] to-[#38C8FF] shadow-md hover:brightness-105 disabled:opacity-60 transition-all"
         >
           {submitting ? 'Signing in…' : 'Log In'}
           {!submitting && <ArrowRight className="w-4 h-4" />}
@@ -241,7 +241,7 @@ export function SignupPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[#268BFF] to-[#743BFF] shadow-md hover:brightness-105 disabled:opacity-60 transition-all"
+          className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[#7C3BFF] via-[#268BFF] to-[#38C8FF] shadow-md hover:brightness-105 disabled:opacity-60 transition-all"
         >
           {submitting ? 'Creating account…' : 'Get Started'}
           {!submitting && <ArrowRight className="w-4 h-4" />}

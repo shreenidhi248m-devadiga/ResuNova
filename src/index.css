@@ -3,45 +3,25 @@
 @theme {
   --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
-  --color-navy-950: #080d2b;
-  --color-navy-900: #0e1640;
+  --color-navy-950: #060b28;
+  --color-navy-900: #0c1442;
+  --color-violet-500: #7c3bff;
   --color-electric-500: #268bff;
-  --color-electric-600: #1672e5;
-  --color-violet-500: #743bff;
-  --color-violet-600: #6025f0;
-  --color-lavender-50: #f6f4ff;
-  --color-lavender-100: #ede8ff;
+  --color-cyan-400: #38c8ff;
+  --color-lavender-50: #f5f7ff;
+  --color-lavender-100: #eaefff;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    color: #080d2b;
+    color: #060b28;
     background-color: #ffffff;
     scroll-behavior: smooth;
   }
 
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
-  }
-}
-
-/* Restrained SaaS micro-animations */
-@keyframes float-slow {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-7px);
-  }
-}
-
-@keyframes float-slower {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(6px);
   }
 }
 
@@ -54,14 +34,6 @@
     opacity: 1;
     transform: translateY(0);
   }
-}
-
-.animate-float-slow {
-  animation: float-slow 5.5s ease-in-out infinite;
-}
-
-.animate-float-slower {
-  animation: float-slower 6.5s ease-in-out infinite;
 }
 
 .animate-fade-up {
@@ -84,8 +56,6 @@
   html {
     scroll-behavior: auto;
   }
-  .animate-float-slow,
-  .animate-float-slower,
   .animate-fade-up,
   .animate-fade-up-delay-1,
   .animate-fade-up-delay-2,

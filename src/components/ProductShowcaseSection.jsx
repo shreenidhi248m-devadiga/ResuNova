@@ -73,7 +73,7 @@ export function ProductShowcaseSection() {
             <div className="pt-2">
               <Link
                 to={`/builder?template=${previewTemplateId}`}
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm sm:text-base font-semibold text-white bg-gradient-to-r from-[#268BFF] to-[#743BFF] shadow-[0_10px_25px_-6px_rgba(38,139,255,0.45)] hover:brightness-105 active:scale-[0.98] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#268BFF]"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl text-sm sm:text-base font-semibold text-white bg-gradient-to-r from-[#7C3BFF] via-[#268BFF] to-[#38C8FF] shadow-[0_10px_25px_-6px_rgba(38,139,255,0.45)] hover:brightness-105 active:scale-[0.98] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#268BFF]"
               >
                 Create Your Resume
                 <ArrowRight className="w-4 h-4" />
@@ -85,9 +85,9 @@ export function ProductShowcaseSection() {
           <div className="lg:col-span-7">
             <div className="rounded-2xl bg-white border border-slate-200/90 shadow-[0_24px_60px_-18px_rgba(8,13,43,0.16)] overflow-hidden">
               {/* Studio Top Bar */}
-              <div className="px-4 sm:px-5 py-3 bg-[#080D2B] text-white flex flex-wrap items-center justify-between gap-3">
+              <div className="px-4 sm:px-5 py-3 bg-[#060B28] text-white flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#268BFF]" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#38C8FF]" />
                   <span className="text-xs font-semibold tracking-wide">
                     Interactive Resume Studio
                   </span>
@@ -100,7 +100,7 @@ export function ProductShowcaseSection() {
                       onClick={() => setPreviewTemplateId(tpl.id)}
                       className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors ${
                         previewTemplateId === tpl.id
-                          ? 'bg-gradient-to-r from-[#268BFF] to-[#743BFF] text-white'
+                          ? 'bg-gradient-to-r from-[#7C3BFF] via-[#268BFF] to-[#38C8FF] text-white'
                           : 'bg-white/10 text-slate-300 hover:bg-white/20'
                       }`}
                     >

@@ -2,8 +2,8 @@ import { useId } from 'react';
 
 /**
  * ResuNova brand logo:
- * Bold gradient "R" integrated with a folded-corner resume card (profile + lines),
- * sweeping violet-to-cyan orbit swoosh, 4-point sparkle, and "ResuNova" wordmark.
+ * Dimensional violet-to-cyan gradient "R" with folded-corner resume card,
+ * sweeping crescent orbit swoosh, glowing 4-point sparkle, and bold "ResuNova" wordmark.
  */
 export function ResuNovaLogo({
   variant = 'dark',
@@ -16,11 +16,12 @@ export function ResuNovaLogo({
   const rGradId = `rn-r-grad-${uid}`;
   const swooshGradId = `rn-swoosh-grad-${uid}`;
   const sparkleGradId = `rn-sparkle-grad-${uid}`;
+  const cardShadowId = `rn-card-shadow-${uid}`;
 
   const sizes = {
-    sm: { width: 38, height: 32, text: 'text-lg', tagline: 'text-[9px]', gap: 'gap-2' },
-    md: { width: 46, height: 38, text: 'text-[22px]', tagline: 'text-[10px]', gap: 'gap-2.5' },
-    lg: { width: 62, height: 52, text: 'text-[30px]', tagline: 'text-xs', gap: 'gap-3.5' },
+    sm: { width: 44, height: 38, text: 'text-[21px]', tagline: 'text-[10px]', gap: 'gap-2.5' },
+    md: { width: 54, height: 46, text: 'text-[26px] sm:text-[28px]', tagline: 'text-[11px]', gap: 'gap-3' },
+    lg: { width: 72, height: 60, text: 'text-[34px] sm:text-[38px]', tagline: 'text-[13px]', gap: 'gap-4' },
   };
 
   const current = sizes[size] || sizes.md;
@@ -35,25 +36,29 @@ export function ResuNovaLogo({
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
-        className="shrink-0"
+        className="shrink-0 drop-shadow-[0_4px_10px_rgba(38,139,255,0.24)]"
       >
         <defs>
-          <linearGradient id={rGradId} x1="18" y1="8" x2="54" y2="50" gradientUnits="userSpaceOnUse">
+          <linearGradient id={rGradId} x1="16" y1="8" x2="54" y2="50" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#8B3DFF" />
-            <stop offset="48%" stopColor="#3B82F6" />
-            <stop offset="100%" stopColor="#22D3EE" />
+            <stop offset="45%" stopColor="#3B82F6" />
+            <stop offset="100%" stopColor="#2EE2FF" />
           </linearGradient>
 
-          <linearGradient id={swooshGradId} x1="8" y1="48" x2="59" y2="27" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#743BFF" />
-            <stop offset="55%" stopColor="#268BFF" />
-            <stop offset="100%" stopColor="#7DE8FF" />
+          <linearGradient id={swooshGradId} x1="8" y1="48" x2="60" y2="26" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#7C3BFF" />
+            <stop offset="50%" stopColor="#268BFF" />
+            <stop offset="100%" stopColor="#7AEBFF" />
           </linearGradient>
 
-          <linearGradient id={sparkleGradId} x1="54" y1="16" x2="64" y2="26" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor={isLightText ? '#E0F7FF' : '#268BFF'} />
-            <stop offset="100%" stopColor={isLightText ? '#67E8F9' : '#743BFF'} />
+          <linearGradient id={sparkleGradId} x1="53" y1="15" x2="64" y2="27" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor={isLightText ? '#FFFFFF' : '#268BFF'} />
+            <stop offset="100%" stopColor={isLightText ? '#67E8F9' : '#38D0FF'} />
           </linearGradient>
+
+          <filter id={cardShadowId} x="14" y="14" width="26" height="32" filterUnits="userSpaceOnUse">
+            <feDropShadow dx="0" dy="2" stdDeviation="1.6" floodColor="#060B28" floodOpacity="0.22" />
+          </filter>
         </defs>
 
         {/* Bold Stylized R Silhouette */}
@@ -62,33 +67,35 @@ export function ResuNovaLogo({
           fill={`url(#${rGradId})`}
         />
 
-        {/* Folded-Corner Resume Document Card */}
-        <path
-          d="M 20.5 16.8 H 31.8 L 36.2 21.2 V 38.2 C 36.2 39.4, 35.2 40.4, 34 40.4 H 20.5 C 19.3 40.4, 18.3 39.4, 18.3 38.2 V 19 C 18.3 17.8, 19.3 16.8, 20.5 16.8 Z"
-          fill="#FFFFFF"
-          stroke={isLightText ? 'rgba(255,255,255,0.4)' : '#CBD5E1'}
-          strokeWidth="0.9"
-        />
-        {/* Document Corner Fold */}
-        <path
-          d="M 31.8 16.8 V 20.4 C 31.8 20.85, 32.15 21.2, 32.6 21.2 H 36.2 L 31.8 16.8 Z"
-          fill={isLightText ? '#CBD5E1' : '#94A3B8'}
-        />
+        {/* Folded-Corner Resume Document Card with Subtle Depth */}
+        <g filter={`url(#${cardShadowId})`}>
+          <path
+            d="M 20.5 16.8 H 31.8 L 36.2 21.2 V 38.2 C 36.2 39.4, 35.2 40.4, 34 40.4 H 20.5 C 19.3 40.4, 18.3 39.4, 18.3 38.2 V 19 C 18.3 17.8, 19.3 16.8, 20.5 16.8 Z"
+            fill="#FFFFFF"
+            stroke={isLightText ? 'rgba(255,255,255,0.45)' : '#E2E8F0'}
+            strokeWidth="0.8"
+          />
+          {/* Document Corner Fold */}
+          <path
+            d="M 31.8 16.8 V 20.4 C 31.8 20.85, 32.15 21.2, 32.6 21.2 H 36.2 L 31.8 16.8 Z"
+            fill="#CBD5E1"
+          />
 
-        {/* Profile Avatar Silhouette inside Resume Card */}
-        <circle cx="24" cy="22.8" r="2" fill="#0F172A" />
-        <path
-          d="M 20.8 28.2 C 20.8 26.2, 27.2 26.2, 27.2 28.2 V 28.8 H 20.8 V 28.2 Z"
-          fill="#0F172A"
-        />
+          {/* Profile Avatar Silhouette inside Resume Card */}
+          <circle cx="24" cy="22.8" r="2" fill="#060B28" />
+          <path
+            d="M 20.8 28.2 C 20.8 26.2, 27.2 26.2, 27.2 28.2 V 28.8 H 20.8 V 28.2 Z"
+            fill="#060B28"
+          />
 
-        {/* Short Lines Next to Avatar */}
-        <rect x="29" y="22.2" width="4.8" height="1.6" rx="0.8" fill="#0F172A" />
-        <rect x="29" y="25.3" width="4.8" height="1.6" rx="0.8" fill="#334155" />
+          {/* Short Lines Next to Avatar */}
+          <rect x="29" y="22.2" width="4.8" height="1.6" rx="0.8" fill="#060B28" />
+          <rect x="29" y="25.3" width="4.8" height="1.6" rx="0.8" fill="#475569" />
 
-        {/* Full-Width Resume Text Lines */}
-        <rect x="20.8" y="31.2" width="12.8" height="1.7" rx="0.85" fill="#0F172A" />
-        <rect x="20.8" y="34.6" width="10.2" height="1.7" rx="0.85" fill="#334155" />
+          {/* Full-Width Resume Text Lines */}
+          <rect x="20.8" y="31.2" width="12.8" height="1.7" rx="0.85" fill="#060B28" />
+          <rect x="20.8" y="34.6" width="10.2" height="1.7" rx="0.85" fill="#475569" />
+        </g>
 
         {/* Sweeping Crescent Orbit Swoosh */}
         <path
@@ -96,9 +103,18 @@ export function ResuNovaLogo({
           fill={`url(#${swooshGradId})`}
         />
 
+        {/* Subtle Sparkle Halo */}
+        <circle
+          cx="58.5"
+          cy="21.2"
+          r="5"
+          fill={isLightText ? '#67E8F9' : '#38D0FF'}
+          opacity="0.22"
+        />
+
         {/* 4-Point Sparkle at Swoosh Tip */}
         <path
-          d="M 58.5 16.2 L 59.7 20 L 63.5 21.2 L 59.7 22.4 L 58.5 26.2 L 57.3 22.4 L 53.5 21.2 L 57.3 20 L 58.5 16.2 Z"
+          d="M 58.5 15.6 L 59.9 19.8 L 64.1 21.2 L 59.9 22.6 L 58.5 26.8 L 57.1 22.6 L 52.9 21.2 L 57.1 19.8 Z"
           fill={`url(#${sparkleGradId})`}
         />
       </svg>
@@ -106,22 +122,25 @@ export function ResuNovaLogo({
       {showWordmark && (
         <span className="inline-flex flex-col leading-none">
           <span
-            className={`font-display font-bold tracking-tight ${current.text} ${
-              isLightText ? 'text-white' : 'text-[#080D2B]'
+            className={`font-display font-extrabold tracking-[-0.03em] ${current.text} ${
+              isLightText ? 'text-white' : 'text-[#060B28]'
             }`}
           >
             Resu
-            <span className="bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38BDF8] bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-[#8B3DFF] via-[#268BFF] to-[#38D0FF] bg-clip-text text-transparent">
               Nova
             </span>
           </span>
           {showTagline && (
-            <span
-              className={`${current.tagline} font-medium tracking-wide mt-1 ${
-                isLightText ? 'text-slate-300' : 'text-slate-500'
-              }`}
-            >
-              Your Experience. Your Future.
+            <span className="inline-flex flex-col items-start">
+              <span
+                className={`${current.tagline} font-medium tracking-wide mt-1.5 ${
+                  isLightText ? 'text-slate-300' : 'text-slate-500'
+                }`}
+              >
+                Your Experience. Your Future.
+              </span>
+              <span className="mt-1.5 h-px w-full bg-gradient-to-r from-transparent via-[#38C8FF]/85 to-transparent" />
             </span>
           )}
         </span>

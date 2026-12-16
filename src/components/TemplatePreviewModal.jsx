@@ -80,7 +80,7 @@ export function TemplatePreviewModal({ template, onClose }) {
             </button>
             <Link
               to={`/builder?template=${template.id}`}
-              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[#268BFF] to-[#743BFF] shadow-md hover:brightness-105 transition-all"
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[#7C3BFF] via-[#268BFF] to-[#38C8FF] shadow-md hover:brightness-105 transition-all"
             >
               Use Template
               <ArrowRight className="w-4 h-4" />
