@@ -13,6 +13,7 @@ import {
 import { RESUME_TEMPLATES } from '../data/templates';
 import { ResumeDocument } from '../components/ResumeDocument';
 import { ResuNovaLogo } from '../components/ResuNovaLogo';
+import { ThemeToggle } from '../components/ThemeToggle';
 
 export function BuilderPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -122,26 +123,27 @@ export function BuilderPage() {
   }, [resume]);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-[#080D2B] flex flex-col">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#050922] text-[#060B28] dark:text-slate-100 flex flex-col transition-colors duration-200">
       {/* Builder Header */}
-      <header className="no-print sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
+      <header className="no-print sticky top-0 z-40 bg-white/90 dark:bg-[#060B28]/90 backdrop-blur-md border-b border-slate-200 dark:border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-[#080D2B] transition-colors"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-[#060B28] dark:hover:text-white transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
               <span className="hidden sm:inline">Back to Home</span>
             </Link>
-            <div className="h-5 w-px bg-slate-200 hidden sm:block" />
-            <ResuNovaLogo size="sm" />
+            <div className="h-5 w-px bg-slate-200 dark:bg-white/15 hidden sm:block" />
+            <ResuNovaLogo variant="auto" size="sm" />
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <ThemeToggle />
             <Link
               to="/login"
-              className="hidden sm:inline-flex px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition-colors"
+              className="hidden sm:inline-flex px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors"
             >
               Log In
             </Link>
@@ -164,8 +166,8 @@ export function BuilderPage() {
           {/* Left Editor Panel */}
           <div className="no-print lg:col-span-5 space-y-6">
             {/* Template Switcher */}
-            <section className="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-3">
-              <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-500">
+            <section className="rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200 dark:border-white/10 p-5 shadow-xs space-y-3">
+              <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
                 1. Template Style
               </h2>
               <div className="grid grid-cols-2 gap-2.5">
@@ -176,8 +178,8 @@ export function BuilderPage() {
                     onClick={() => handleTemplateSwitch(tpl.id)}
                     className={`px-3 py-2.5 rounded-xl text-left text-xs font-semibold border transition-all ${
                       templateId === tpl.id
-                        ? 'border-[#268BFF] bg-[#268BFF]/8 text-[#080D2B] shadow-xs'
-                        : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                        ? 'border-[#268BFF] bg-[#268BFF]/10 text-[#060B28] dark:text-white shadow-xs'
+                        : 'border-slate-200 dark:border-white/10 bg-white dark:bg-[#081038] text-slate-600 dark:text-slate-300 hover:border-slate-300'
                     }`}
                   >
                     {tpl.name}
@@ -187,19 +189,19 @@ export function BuilderPage() {
             </section>
 
             {/* Resume Strength Checker */}
-            <section className="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-3">
+            <section className="rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200 dark:border-white/10 p-5 shadow-xs space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-[#268BFF]" />
-                  <h2 className="font-display text-sm font-bold text-[#080D2B]">
+                  <ShieldCheck className="w-4 h-4 text-[#268BFF] dark:text-[#38D0FF]" />
+                  <h2 className="font-display text-sm font-bold text-[#060B28] dark:text-white">
                     Resume Strength Checker
                   </h2>
                 </div>
-                <span className="text-sm font-bold text-[#743BFF]">
+                <span className="text-sm font-bold text-[#7C3BFF] dark:text-[#38D0FF]">
                   {strength.score}%
                 </span>
               </div>
-              <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div className="h-2 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-[#7C3BFF] via-[#268BFF] to-[#38C8FF] transition-all duration-300"
                   style={{ width: `${strength.score}%` }}
@@ -207,9 +209,9 @@ export function BuilderPage() {
               </div>
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
                 {strength.checks.map((item) => (
-                  <li key={item.label} className="flex items-center gap-1.5 text-xs text-slate-600">
+                  <li key={item.label} className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
                     {item.pass ? (
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                     ) : (
                       <AlertCircle className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                     )}
@@ -220,65 +222,65 @@ export function BuilderPage() {
             </section>
 
             {/* Personal Details */}
-            <section className="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-4">
-              <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-500">
+            <section className="rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200 dark:border-white/10 p-5 shadow-xs space-y-4">
+              <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
                 2. Personal Details
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1">Full Name</label>
+                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Full Name</label>
                   <input
                     type="text"
                     value={resume.fullName}
                     onChange={(e) => handleFieldChange('fullName', e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#268BFF]"
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:outline-none focus:border-[#268BFF]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1">Target Role</label>
+                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Target Role</label>
                   <input
                     type="text"
                     value={resume.role}
                     onChange={(e) => handleFieldChange('role', e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#268BFF]"
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:outline-none focus:border-[#268BFF]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1">Email</label>
+                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Email</label>
                   <input
                     type="email"
                     value={resume.email}
                     onChange={(e) => handleFieldChange('email', e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#268BFF]"
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:outline-none focus:border-[#268BFF]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1">Phone</label>
+                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Phone</label>
                   <input
                     type="text"
                     value={resume.phone}
                     onChange={(e) => handleFieldChange('phone', e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#268BFF]"
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:outline-none focus:border-[#268BFF]"
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-medium text-slate-600 mb-1">Location</label>
+                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Location</label>
                   <input
                     type="text"
                     value={resume.location}
                     onChange={(e) => handleFieldChange('location', e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#268BFF]"
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:outline-none focus:border-[#268BFF]"
                   />
                 </div>
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs font-medium text-slate-600">Professional Summary</label>
+                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300">Professional Summary</label>
                   <button
                     type="button"
                     onClick={handleEnhanceSummary}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#743BFF] hover:text-[#268BFF]"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#7C3BFF] dark:text-[#38D0FF] hover:text-[#268BFF]"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     Smart Rewrite
@@ -288,21 +290,21 @@ export function BuilderPage() {
                   rows={3}
                   value={resume.summary}
                   onChange={(e) => handleFieldChange('summary', e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#268BFF]"
+                  className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:outline-none focus:border-[#268BFF]"
                 />
               </div>
             </section>
 
             {/* Experience */}
-            <section className="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-4">
+            <section className="rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200 dark:border-white/10 p-5 shadow-xs space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-500">
+                <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
                   3. Experience
                 </h2>
                 <button
                   type="button"
                   onClick={handleAddExperience}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#268BFF] hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#268BFF] dark:text-[#38D0FF] hover:underline"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   Add Role
@@ -311,14 +313,14 @@ export function BuilderPage() {
 
               <div className="space-y-4">
                 {resume.experience.map((exp, idx) => (
-                  <div key={idx} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+                  <div key={idx} className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#081038] border border-slate-200/80 dark:border-white/10 space-y-2.5">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-slate-500">Role #{idx + 1}</span>
+                      <span className="text-xs font-semibold text-slate-500 dark:text-slate-300">Role #{idx + 1}</span>
                       <button
                         type="button"
                         onClick={() => handleRemoveExperience(idx)}
                         aria-label={`Remove role ${idx + 1}`}
-                        className="text-slate-400 hover:text-rose-600 transition-colors"
+                        className="text-slate-400 hover:text-rose-500 transition-colors"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -329,14 +331,14 @@ export function BuilderPage() {
                         placeholder="Job Title"
                         value={exp.title}
                         onChange={(e) => handleExperienceChange(idx, 'title', e.target.value)}
-                        className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-sm"
+                        className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#0E184E] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white"
                       />
                       <input
                         type="text"
                         placeholder="Company"
                         value={exp.company}
                         onChange={(e) => handleExperienceChange(idx, 'company', e.target.value)}
-                        className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-sm"
+                        className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#0E184E] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white"
                       />
                     </div>
                     <input
@@ -344,14 +346,14 @@ export function BuilderPage() {
                       placeholder="Period (e.g. 2024 – Present)"
                       value={exp.period}
                       onChange={(e) => handleExperienceChange(idx, 'period', e.target.value)}
-                      className="w-full px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-sm"
+                      className="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-[#0E184E] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white"
                     />
                     <textarea
                       rows={2}
                       placeholder="One bullet per line"
                       value={exp.bullets?.join('\n') || ''}
                       onChange={(e) => handleBulletChange(idx, e.target.value)}
-                      className="w-full px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs leading-relaxed"
+                      className="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-[#0E184E] border border-slate-200 dark:border-white/15 text-xs text-[#060B28] dark:text-white leading-relaxed"
                     />
                   </div>
                 ))}
@@ -359,8 +361,8 @@ export function BuilderPage() {
             </section>
 
             {/* Education & Skills */}
-            <section className="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-4">
-              <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-500">
+            <section className="rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200 dark:border-white/10 p-5 shadow-xs space-y-4">
+              <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
                 4. Education &amp; Skills
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -369,14 +371,14 @@ export function BuilderPage() {
                   placeholder="Degree"
                   value={resume.education?.degree || ''}
                   onChange={(e) => handleEducationChange('degree', e.target.value)}
-                  className="px-3 py-2 rounded-xl border border-slate-200 text-sm"
+                  className="px-3 py-2 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white"
                 />
                 <input
                   type="text"
                   placeholder="School / University"
                   value={resume.education?.school || ''}
                   onChange={(e) => handleEducationChange('school', e.target.value)}
-                  className="px-3 py-2 rounded-xl border border-slate-200 text-sm"
+                  className="px-3 py-2 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white"
                 />
               </div>
 
@@ -386,11 +388,11 @@ export function BuilderPage() {
                   placeholder="Add a skill (e.g. Python)"
                   value={newSkill}
                   onChange={(e) => setNewSkill(e.target.value)}
-                  className="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm"
+                  className="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white"
                 />
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-[#080D2B] text-white text-xs font-semibold hover:bg-slate-800 transition-colors"
+                  className="px-4 py-2 rounded-xl bg-[#060B28] dark:bg-gradient-to-r dark:from-[#7C3BFF] dark:to-[#268BFF] text-white text-xs font-semibold hover:bg-slate-800 transition-colors"
                 >
                   Add
                 </button>
@@ -403,7 +405,7 @@ export function BuilderPage() {
                     type="button"
                     onClick={() => handleRemoveSkill(skill)}
                     title="Click to remove"
-                    className="px-2.5 py-1 rounded-full bg-[#F6F4FF] border border-[#743BFF]/20 text-xs font-medium text-[#080D2B] hover:bg-rose-50 hover:border-rose-200 transition-colors"
+                    className="px-2.5 py-1 rounded-full bg-[#F6F4FF] dark:bg-white/10 border border-[#743BFF]/20 dark:border-white/15 text-xs font-medium text-[#060B28] dark:text-slate-100 hover:bg-rose-50 dark:hover:bg-rose-500/20 hover:border-rose-200 transition-colors"
                   >
                     {skill} &times;
                   </button>
@@ -414,9 +416,9 @@ export function BuilderPage() {
 
           {/* Right Live Resume Document */}
           <div className="lg:col-span-7 lg:sticky lg:top-24">
-            <div className="print-only-sheet rounded-2xl bg-white border border-slate-200 shadow-[0_24px_60px_-18px_rgba(8,13,43,0.16)] overflow-hidden">
-              <div className="no-print px-5 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs text-slate-500">
-                <span className="font-semibold text-[#080D2B]">Live Resume Preview</span>
+            <div className="print-only-sheet rounded-2xl bg-white border border-slate-200 dark:border-white/15 shadow-[0_24px_60px_-18px_rgba(8,13,43,0.16)] dark:shadow-[0_24px_60px_-18px_rgba(0,0,0,0.65)] overflow-hidden">
+              <div className="no-print px-5 py-3 bg-slate-50 dark:bg-[#0B1442] border-b border-slate-200 dark:border-white/10 flex items-center justify-between text-xs text-slate-500 dark:text-slate-300">
+                <span className="font-semibold text-[#060B28] dark:text-white">Live Resume Preview</span>
                 <span>Updates automatically as you type</span>
               </div>
               <div className="min-h-[680px]">

@@ -15,23 +15,46 @@ const NAV_LINKS = [
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeHash, setActiveHash] = useState('home');
   const location = useLocation();
   const navigate = useNavigate();
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 14);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 14);
+
+      if (location.pathname !== '/') return;
+      const scrollPos = window.scrollY + 140;
+      let current = 'home';
+      for (const item of NAV_LINKS) {
+        const el = document.getElementById(item.hash);
+        if (el && el.offsetTop <= scrollPos) {
+          current = item.hash;
+        }
+      }
+      setActiveHash(current);
+    };
+
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [location.pathname]);
 
   useEffect(() => {
     setMobileOpen(false);
+    if (location.pathname === '/' && location.hash) {
+      setActiveHash(location.hash.replace('#', ''));
+    } else if (location.pathname === '/') {
+      setActiveHash('home');
+    } else {
+      setActiveHash('');
+    }
   }, [location.pathname, location.hash]);
 
   const handleSectionClick = (e, hash) => {
     e.preventDefault();
     setMobileOpen(false);
+    setActiveHash(hash);
 
     if (location.pathname !== '/') {
       navigate(`/#${hash}`);
@@ -67,6 +90,7 @@ export function Navbar() {
           onClick={(e) => {
             if (location.pathname === '/') {
               e.preventDefault();
+              setActiveHash('home');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }
           }}
@@ -76,18 +100,25 @@ export function Navbar() {
           <ResuNovaLogo variant="auto" size="md" />
         </Link>
 
-        {/* Desktop Nav Links */}
-        <div className="hidden lg:flex items-center gap-1">
-          {NAV_LINKS.map((item) => (
-            <a
-              key={item.hash}
-              href={`/#${item.hash}`}
-              onClick={(e) => handleSectionClick(e, item.hash)}
-              className="px-4 py-2 rounded-lg text-[15px] font-medium text-slate-600 dark:text-slate-300 hover:text-[#060B28] dark:hover:text-white hover:bg-slate-100/75 dark:hover:bg-white/8 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#268BFF]"
-            >
-              {item.label}
-            </a>
-          ))}
+        {/* Desktop Nav Links with Rich Hover & Active Highlight */}
+        <div className="hidden lg:flex items-center gap-1.5">
+          {NAV_LINKS.map((item) => {
+            const isActive = location.pathname === '/' && activeHash === item.hash;
+            return (
+              <a
+                key={item.hash}
+                href={`/#${item.hash}`}
+                onClick={(e) => handleSectionClick(e, item.hash)}
+                className={`group relative px-4 py-2 rounded-xl text-[15px] font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#268BFF] ${
+                  isActive
+                    ? 'text-[#268BFF] dark:text-[#38D0FF] bg-gradient-to-r from-[#7C3BFF]/10 via-[#268BFF]/12 to-[#38C8FF]/12 dark:from-[#7C3BFF]/22 dark:via-[#268BFF]/20 dark:to-[#38C8FF]/20 shadow-[inset_0_0_0_1px_rgba(38,139,255,0.22)] dark:shadow-[inset_0_0_0_1px_rgba(56,200,255,0.3)]'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-[#268BFF] dark:hover:text-[#38D0FF] hover:bg-gradient-to-r hover:from-[#7C3BFF]/12 hover:via-[#268BFF]/14 hover:to-[#38C8FF]/16 dark:hover:from-[#7C3BFF]/25 dark:hover:via-[#268BFF]/22 dark:hover:to-[#38C8FF]/22 hover:shadow-[inset_0_0_0_1px_rgba(38,139,255,0.28)] dark:hover:shadow-[inset_0_0_0_1px_rgba(56,200,255,0.35)]'
+                }`}
+              >
+                <span>{item.label}</span>
+              </a>
+            );
+          })}
         </div>
 
         {/* Desktop Right Actions */}
@@ -95,13 +126,13 @@ export function Navbar() {
           <ThemeToggle />
           <Link
             to="/login"
-            className="px-4 py-2 rounded-xl text-[15px] font-semibold text-[#060B28] dark:text-slate-100 hover:text-[#268BFF] dark:hover:text-[#38D0FF] hover:bg-slate-100/75 dark:hover:bg-white/8 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#268BFF]"
+            className="px-4 py-2 rounded-xl text-[15px] font-semibold text-[#060B28] dark:text-slate-100 hover:text-[#268BFF] dark:hover:text-[#38D0FF] hover:bg-gradient-to-r hover:from-[#7C3BFF]/10 hover:to-[#38C8FF]/14 dark:hover:from-[#7C3BFF]/22 dark:hover:to-[#38C8FF]/22 hover:shadow-[inset_0_0_0_1px_rgba(38,139,255,0.25)] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#268BFF]"
           >
             Log In
           </Link>
           <Link
             to="/signup"
-            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-[15px] font-semibold text-white bg-gradient-to-r from-[#7C3BFF] via-[#268BFF] to-[#38C8FF] shadow-[0_6px_18px_-4px_rgba(38,139,255,0.45)] hover:shadow-[0_10px_24px_-4px_rgba(56,200,255,0.5)] hover:brightness-105 active:scale-[0.98] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#268BFF]"
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-[15px] font-semibold text-white bg-gradient-to-r from-[#7C3BFF] via-[#268BFF] to-[#38C8FF] shadow-[0_6px_18px_-4px_rgba(38,139,255,0.45)] hover:shadow-[0_10px_24px_-4px_rgba(56,200,255,0.55)] hover:brightness-105 active:scale-[0.98] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#268BFF]"
           >
             Get Started
             <ArrowRight className="w-4 h-4" />
@@ -131,21 +162,28 @@ export function Navbar() {
           className="lg:hidden bg-white dark:bg-[#080E30] border-t border-slate-200/80 dark:border-white/10 shadow-xl px-4 pt-3 pb-6 space-y-2"
         >
           <div className="space-y-1">
-            {NAV_LINKS.map((item) => (
-              <a
-                key={item.hash}
-                href={`/#${item.hash}`}
-                onClick={(e) => handleSectionClick(e, item.hash)}
-                className="block px-3.5 py-2.5 rounded-xl text-base font-medium text-slate-700 dark:text-slate-200 hover:text-[#060B28] dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/8 transition-colors"
-              >
-                {item.label}
-              </a>
-            ))}
+            {NAV_LINKS.map((item) => {
+              const isActive = location.pathname === '/' && activeHash === item.hash;
+              return (
+                <a
+                  key={item.hash}
+                  href={`/#${item.hash}`}
+                  onClick={(e) => handleSectionClick(e, item.hash)}
+                  className={`block px-3.5 py-2.5 rounded-xl text-base font-semibold transition-all ${
+                    isActive
+                      ? 'text-[#268BFF] dark:text-[#38D0FF] bg-gradient-to-r from-[#7C3BFF]/12 to-[#38C8FF]/14'
+                      : 'text-slate-700 dark:text-slate-200 hover:text-[#268BFF] dark:hover:text-[#38D0FF] hover:bg-gradient-to-r hover:from-[#7C3BFF]/10 hover:to-[#38C8FF]/12'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
           </div>
           <div className="pt-3 border-t border-slate-200/80 dark:border-white/10 flex flex-col gap-2.5">
             <Link
               to="/login"
-              className="w-full text-center px-4 py-2.5 rounded-xl text-sm font-semibold text-[#060B28] dark:text-slate-100 border border-slate-200 dark:border-white/15 hover:bg-slate-50 dark:hover:bg-white/8 transition-colors"
+              className="w-full text-center px-4 py-2.5 rounded-xl text-sm font-semibold text-[#060B28] dark:text-slate-100 border border-slate-200 dark:border-white/15 hover:border-[#268BFF]/40 hover:bg-[#268BFF]/8 transition-colors"
             >
               Log In
             </Link>

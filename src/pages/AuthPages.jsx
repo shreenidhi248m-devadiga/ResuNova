@@ -2,35 +2,39 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, ArrowRight, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { ResuNovaLogo } from '../components/ResuNovaLogo';
+import { ThemeToggle } from '../components/ThemeToggle';
 
 function AuthShell({ title, subtitle, children, footerText, footerLinkText, footerLinkTo }) {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#F6F4FF]/80 via-white to-slate-50 flex flex-col justify-between px-4 py-8 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gradient-to-b from-[#EEF2FF] via-[#F7F9FF] to-white dark:from-[#081038] dark:via-[#050922] dark:to-[#050922] flex flex-col justify-between px-4 py-8 sm:px-6 lg:px-8 transition-colors duration-200">
       <div className="max-w-md w-full mx-auto">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-[#080D2B] transition-colors mb-8"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back to ResuNova
-        </Link>
+        <div className="flex items-center justify-between mb-8">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-[#060B28] dark:hover:text-white transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back to ResuNova
+          </Link>
+          <ThemeToggle />
+        </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200/90 shadow-[0_20px_50px_-18px_rgba(8,13,43,0.14)] p-7 sm:p-9">
+        <div className="bg-white dark:bg-[#0B1442] rounded-2xl border border-slate-200/90 dark:border-white/15 shadow-[0_20px_50px_-18px_rgba(38,139,255,0.18)] dark:shadow-[0_24px_60px_-18px_rgba(0,0,0,0.65)] p-7 sm:p-9">
           <div className="mb-7">
-            <ResuNovaLogo size="md" />
-            <h1 className="font-display text-2xl font-bold text-[#080D2B] mt-6">
+            <ResuNovaLogo variant="auto" size="md" />
+            <h1 className="font-display text-2xl font-bold text-[#060B28] dark:text-white mt-6">
               {title}
             </h1>
-            <p className="text-sm text-slate-600 mt-1.5">{subtitle}</p>
+            <p className="text-sm text-slate-600 dark:text-slate-300 mt-1.5">{subtitle}</p>
           </div>
 
           {children}
 
-          <p className="mt-6 text-center text-sm text-slate-600">
+          <p className="mt-6 text-center text-sm text-slate-600 dark:text-slate-300">
             {footerText}{' '}
             <Link
               to={footerLinkTo}
-              className="font-semibold text-[#268BFF] hover:text-[#743BFF] transition-colors"
+              className="font-semibold text-[#268BFF] dark:text-[#38D0FF] hover:text-[#7C3BFF] transition-colors"
             >
               {footerLinkText}
             </Link>
@@ -83,7 +87,7 @@ export function LoginPage() {
         )}
 
         <div>
-          <label htmlFor="login-email" className="block text-xs font-semibold text-slate-700 mb-1.5">
+          <label htmlFor="login-email" className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
             Email Address
           </label>
           <input
@@ -94,12 +98,12 @@ export function LoginPage() {
             placeholder="you@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-[#080D2B] focus:outline-none focus:border-[#268BFF] focus:ring-2 focus:ring-[#268BFF]/20"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:outline-none focus:border-[#268BFF] focus:ring-2 focus:ring-[#268BFF]/20"
           />
         </div>
 
         <div>
-          <label htmlFor="login-password" className="block text-xs font-semibold text-slate-700 mb-1.5">
+          <label htmlFor="login-password" className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
             Password
           </label>
           <div className="relative">
@@ -111,7 +115,7 @@ export function LoginPage() {
               placeholder="Enter your password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-200 text-sm text-[#080D2B] focus:outline-none focus:border-[#268BFF] focus:ring-2 focus:ring-[#268BFF]/20"
+              className="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:outline-none focus:border-[#268BFF] focus:ring-2 focus:ring-[#268BFF]/20"
             />
             <button
               type="button"
@@ -176,7 +180,7 @@ export function SignupPage() {
         )}
 
         <div>
-          <label htmlFor="signup-name" className="block text-xs font-semibold text-slate-700 mb-1.5">
+          <label htmlFor="signup-name" className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
             Full Name
           </label>
           <input
@@ -187,12 +191,12 @@ export function SignupPage() {
             placeholder="Aarav Mehta"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-[#080D2B] focus:outline-none focus:border-[#268BFF] focus:ring-2 focus:ring-[#268BFF]/20"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:outline-none focus:border-[#268BFF] focus:ring-2 focus:ring-[#268BFF]/20"
           />
         </div>
 
         <div>
-          <label htmlFor="signup-email" className="block text-xs font-semibold text-slate-700 mb-1.5">
+          <label htmlFor="signup-email" className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
             Email Address
           </label>
           <input
@@ -203,12 +207,12 @@ export function SignupPage() {
             placeholder="you@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-[#080D2B] focus:outline-none focus:border-[#268BFF] focus:ring-2 focus:ring-[#268BFF]/20"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:outline-none focus:border-[#268BFF] focus:ring-2 focus:ring-[#268BFF]/20"
           />
         </div>
 
         <div>
-          <label htmlFor="signup-password" className="block text-xs font-semibold text-slate-700 mb-1.5">
+          <label htmlFor="signup-password" className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
             Password
           </label>
           <div className="relative">
@@ -220,20 +224,20 @@ export function SignupPage() {
               placeholder="At least 6 characters"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-200 text-sm text-[#080D2B] focus:outline-none focus:border-[#268BFF] focus:ring-2 focus:ring-[#268BFF]/20"
+              className="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:outline-none focus:border-[#268BFF] focus:ring-2 focus:ring-[#268BFF]/20"
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-slate-500 pt-0.5">
+        <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-300 pt-0.5">
           <CheckCircle2 className="w-4 h-4 text-[#268BFF] shrink-0" />
           <span>Access all four templates and instant PDF export.</span>
         </div>
