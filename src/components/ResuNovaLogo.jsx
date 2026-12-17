@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 
 /**
  * ResuNova brand logo:
@@ -9,11 +9,16 @@ import { useId } from 'react';
 export function ResuNovaLogo({
   variant = 'auto',
   size = 'md',
+  layout = 'horizontal',
   showWordmark = true,
   showTagline = false,
+  animateStar = false,
+  starTrigger,
   className = '',
 }) {
   const uid = useId().replace(/:/g, '');
+  const motionRef = useRef(null);
+  const opacityRef = useRef(null);
   const rGradId = `rn-r-grad-${uid}`;
   const swooshGradId = `rn-swoosh-grad-${uid}`;
   const sparkleGradId = `rn-sparkle-grad-${uid}`;
@@ -25,9 +30,45 @@ export function ResuNovaLogo({
     sm: { box: 42, text: 'text-[21px]', tagline: 'text-[10px]', gap: 'gap-2.5' },
     md: { box: 50, text: 'text-[26px] sm:text-[28px]', tagline: 'text-[11px]', gap: 'gap-3' },
     lg: { box: 66, text: 'text-[34px] sm:text-[38px]', tagline: 'text-[13px]', gap: 'gap-4' },
+    xl: { box: 132, text: 'text-[40px] sm:text-[44px]', tagline: 'text-[13px]', gap: 'gap-5' },
   };
 
   const current = sizes[size] || sizes.md;
+  const isStacked = layout === 'stacked';
+  const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const canAnimateStar = !prefersReducedMotion;
+  const [starActive, setStarActive] = useState(Boolean(animateStar) && canAnimateStar);
+  const [internalTapCount, setInternalTapCount] = useState(0);
+  const activeTrigger = starTrigger !== undefined ? starTrigger : internalTapCount;
+
+  const triggerStarAnimation = () => {
+    if (!canAnimateStar) return;
+    try {
+      motionRef.current?.beginElement?.();
+      opacityRef.current?.beginElement?.();
+    } catch {
+      // Ignore in environments without SVG SMIL methods
+    }
+  };
+
+  useEffect(() => {
+    if (!canAnimateStar) return;
+    if (animateStar && !starActive) {
+      setStarActive(true);
+    }
+  }, [animateStar, canAnimateStar, starActive]);
+
+  useLayoutEffect(() => {
+    if (!canAnimateStar || activeTrigger <= 0) return;
+    if (!starActive) {
+      setStarActive(true);
+      return;
+    }
+    triggerStarAnimation();
+  }, [activeTrigger, starActive, canAnimateStar]);
+
   const isLightText = variant === 'light';
   const wordmarkColorClass = isLightText
     ? 'text-white'
@@ -41,7 +82,14 @@ export function ResuNovaLogo({
       : 'text-slate-500 dark:text-slate-300';
 
   return (
-    <span className={`group inline-flex items-center ${current.gap} select-none ${className}`}>
+    <span
+      onClick={
+        canAnimateStar && starTrigger === undefined
+          ? () => setInternalTapCount((count) => count + 1)
+          : undefined
+      }
+      className={`group inline-flex ${isStacked ? 'flex-col items-center text-center' : 'items-center'} ${current.gap} select-none ${canAnimateStar && starTrigger === undefined ? 'cursor-pointer' : ''} ${className}`}
+    >
       <svg
         width={current.box}
         height={current.box}
@@ -76,7 +124,7 @@ export function ResuNovaLogo({
             <stop offset="100%" stopColor="#8AF0FF" />
           </linearGradient>
 
-          <linearGradient id={sparkleGradId} x1="53" y1="15" x2="64" y2="27" gradientUnits="userSpaceOnUse">
+          <linearGradient id={sparkleGradId} x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#FFFFFF" />
             <stop offset="100%" stopColor="#67E8F9" />
           </linearGradient>
@@ -152,14 +200,45 @@ export function ResuNovaLogo({
             fill={`url(#${swooshGradId})`}
           />
 
-          {/* Subtle Sparkle Halo */}
-          <circle cx="58.5" cy="21.2" r="5" fill="#67E8F9" opacity="0.25" />
+          {/* Star + Halo (glides smoothly along the swoosh line on login open or tap) */}
+          <g transform={starActive ? undefined : 'translate(58.5, 21.2)'}>
+            {/* Subtle Sparkle Halo */}
+            <circle cx="0" cy="0" r="5" fill="#67E8F9" opacity="0.25" />
 
-          {/* 4-Point Sparkle */}
-          <path
-            d="M 58.5 15.6 L 59.9 19.8 L 64.1 21.2 L 59.9 22.6 L 58.5 26.8 L 57.1 22.6 L 52.9 21.2 L 57.1 19.8 Z"
-            fill={`url(#${sparkleGradId})`}
-          />
+            {/* 4-Point Sparkle */}
+            <path
+              d="M 0 -5.6 L 1.4 -1.4 L 5.6 0 L 1.4 1.4 L 0 5.6 L -1.4 1.4 L -5.6 0 L -1.4 -1.4 Z"
+              fill={`url(#${sparkleGradId})`}
+            />
+
+            {starActive && (
+              <>
+                <animateMotion
+                  ref={motionRef}
+                  path="M 13.0 31.5 C 8.0 43.0, 12.5 50.0, 23.5 49.6 C 36.5 49.1, 49.5 39.5, 58.5 21.2"
+                  dur="2.6s"
+                  begin={animateStar ? '0s' : 'indefinite'}
+                  repeatCount="1"
+                  fill="freeze"
+                  rotate="0"
+                  calcMode="spline"
+                  keyPoints="0; 1"
+                  keyTimes="0; 1"
+                  keySplines="0.42 0 0.2 1"
+                />
+                <animate
+                  ref={opacityRef}
+                  attributeName="opacity"
+                  values="0; 1; 1"
+                  keyTimes="0; 0.14; 1"
+                  dur="2.6s"
+                  begin={animateStar ? '0s' : 'indefinite'}
+                  repeatCount="1"
+                  fill="freeze"
+                />
+              </>
+            )}
+          </g>
         </g>
       </svg>
 
@@ -174,7 +253,7 @@ export function ResuNovaLogo({
             </span>
           </span>
           {showTagline && (
-            <span className="inline-flex flex-col items-start">
+            <span className={`inline-flex flex-col ${isStacked ? 'items-center' : 'items-start'}`}>
               <span
                 className={`${current.tagline} font-medium tracking-wide mt-1.5 ${taglineColorClass}`}
               >
