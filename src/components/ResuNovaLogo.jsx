@@ -40,8 +40,11 @@ export function ResuNovaLogo({
     window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const canAnimateStar = !prefersReducedMotion;
   const [starActive, setStarActive] = useState(Boolean(animateStar) && canAnimateStar);
+  const [lineStarKey, setLineStarKey] = useState(Boolean(animateStar) && canAnimateStar ? 1 : 0);
   const [internalTapCount, setInternalTapCount] = useState(0);
   const activeTrigger = starTrigger !== undefined ? starTrigger : internalTapCount;
+  const prevTriggerRef = useRef(activeTrigger);
+  const pendingBeginRef = useRef(false);
 
   const triggerStarAnimation = () => {
     if (!canAnimateStar) return;
@@ -58,16 +61,28 @@ export function ResuNovaLogo({
     if (animateStar && !starActive) {
       setStarActive(true);
     }
-  }, [animateStar, canAnimateStar, starActive]);
+    if (animateStar && lineStarKey === 0) {
+      setLineStarKey(1);
+    }
+  }, [animateStar, canAnimateStar, starActive, lineStarKey]);
 
   useLayoutEffect(() => {
-    if (!canAnimateStar || activeTrigger <= 0) return;
-    if (!starActive) {
-      setStarActive(true);
-      return;
+    if (!canAnimateStar) return;
+
+    if (activeTrigger > prevTriggerRef.current) {
+      prevTriggerRef.current = activeTrigger;
+      setLineStarKey((k) => k + 1);
+      if (!starActive) {
+        pendingBeginRef.current = !animateStar;
+        setStarActive(true);
+        return;
+      }
+      triggerStarAnimation();
+    } else if (starActive && pendingBeginRef.current) {
+      pendingBeginRef.current = false;
+      triggerStarAnimation();
     }
-    triggerStarAnimation();
-  }, [activeTrigger, starActive, canAnimateStar]);
+  }, [activeTrigger, starActive, animateStar, canAnimateStar]);
 
   const isLightText = variant === 'light';
   const wordmarkColorClass = isLightText
@@ -216,7 +231,7 @@ export function ResuNovaLogo({
                 <animateMotion
                   ref={motionRef}
                   path="M 13.0 31.5 C 8.0 43.0, 12.5 50.0, 23.5 49.6 C 36.5 49.1, 49.5 39.5, 58.5 21.2"
-                  dur="2.6s"
+                  dur="2.4s"
                   begin={animateStar ? '0s' : 'indefinite'}
                   repeatCount="1"
                   fill="freeze"
@@ -229,9 +244,9 @@ export function ResuNovaLogo({
                 <animate
                   ref={opacityRef}
                   attributeName="opacity"
-                  values="0; 1; 1"
-                  keyTimes="0; 0.14; 1"
-                  dur="2.6s"
+                  values="1; 1"
+                  keyTimes="0; 1"
+                  dur="2.4s"
                   begin={animateStar ? '0s' : 'indefinite'}
                   repeatCount="1"
                   fill="freeze"
@@ -259,7 +274,31 @@ export function ResuNovaLogo({
               >
                 Your Experience. Your Future.
               </span>
-              <span className="mt-1.5 h-px w-full bg-gradient-to-r from-transparent via-[#38C8FF]/85 to-transparent" />
+              <span className="relative mt-2 h-px w-full bg-gradient-to-r from-transparent via-[#38C8FF]/85 to-transparent">
+                <span
+                  key={lineStarKey}
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute top-1/2 flex items-center justify-center ${
+                    lineStarKey > 0 && canAnimateStar
+                      ? 'animate-logo-line-star'
+                      : 'left-[96%] -translate-x-1/2 -translate-y-1/2 opacity-95'
+                  }`}
+                >
+                  <span className="absolute w-4 h-4 rounded-full bg-[#38D0FF]/35 blur-[3px]" />
+                  <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 12 12"
+                    fill="none"
+                    className="relative drop-shadow-[0_0_5px_rgba(103,232,249,0.9)]"
+                  >
+                    <path
+                      d="M 6 0.4 L 7.3 4.7 L 11.6 6 L 7.3 7.3 L 6 11.6 L 4.7 7.3 L 0.4 6 L 4.7 4.7 Z"
+                      fill="#E0F7FF"
+                    />
+                  </svg>
+                </span>
+              </span>
             </span>
           )}
         </span>

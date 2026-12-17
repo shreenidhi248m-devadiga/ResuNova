@@ -35,21 +35,32 @@
   }
 }
 
+@keyframes fade-up-fast {
+  from {
+    opacity: 1;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @keyframes logo-circle-draw {
   0% {
-    stroke-dashoffset: 220;
-    transform: rotate(-90deg);
+    stroke-dashoffset: 110;
+    transform: rotate(-45deg);
   }
   100% {
     stroke-dashoffset: 0;
-    transform: rotate(270deg);
+    transform: rotate(0deg);
   }
 }
 
 @keyframes logo-medallion-in {
   0% {
-    opacity: 0.4;
-    transform: scale(0.88);
+    opacity: 1;
+    transform: scale(0.96);
   }
   100% {
     opacity: 1;
@@ -57,17 +68,42 @@
   }
 }
 
+@keyframes logo-line-star-glide {
+  0% {
+    left: 2%;
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+  100% {
+    left: 96%;
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.95);
+  }
+}
+
 .animate-logo-ring {
   transform-origin: 38px 38px;
-  animation: logo-circle-draw 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: logo-circle-draw 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-logo-medallion {
-  animation: logo-medallion-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: logo-medallion-in 0.15s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-logo-line-star {
+  animation: logo-line-star-glide 2.4s cubic-bezier(0.35, 0, 0.2, 1) 1 both;
 }
 
 .animate-fade-up {
   animation: fade-up 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-fade-up-fast {
+  animation: fade-up-fast 0.15s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-fade-up-delay-1 {
@@ -88,7 +124,9 @@
   }
   .animate-logo-ring,
   .animate-logo-medallion,
+  .animate-logo-line-star,
   .animate-fade-up,
+  .animate-fade-up-fast,
   .animate-fade-up-delay-1,
   .animate-fade-up-delay-2,
   .animate-fade-up-delay-3 {

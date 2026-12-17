@@ -203,7 +203,7 @@ function AuthShell({
         </div>
 
         {/* Elevated Split-Panel Card */}
-        <div className="animate-fade-up grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden bg-white/95 dark:bg-[#0B1442]/95 backdrop-blur-xl border border-white/80 dark:border-white/15 shadow-[0_28px_80px_-20px_rgba(38,139,255,0.28)] dark:shadow-[0_32px_80px_-18px_rgba(0,0,0,0.75)]">
+        <div className="animate-fade-up-fast grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden bg-white/95 dark:bg-[#0B1442]/95 backdrop-blur-xl border border-white/80 dark:border-white/15 shadow-[0_28px_80px_-20px_rgba(38,139,255,0.28)] dark:shadow-[0_32px_80px_-18px_rgba(0,0,0,0.75)]">
           <StudioShowcasePanel mode={mode} />
 
           <div className="lg:col-span-7 relative p-7 sm:p-10 lg:p-11 flex flex-col justify-center">
@@ -382,7 +382,7 @@ export function LoginPage() {
           autoComplete="email"
           list={emailDatalistId}
           required
-          placeholder="alex.morgan@resunova.app"
+          placeholder="Enter your email ID"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
@@ -495,7 +495,7 @@ export function SignupPage() {
           icon={User}
           autoComplete="name"
           required
-          placeholder="Aarav Mehta"
+          placeholder="Enter your full name"
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
@@ -507,7 +507,7 @@ export function SignupPage() {
           icon={Mail}
           autoComplete="email"
           required
-          placeholder="aarav.mehta@example.com"
+          placeholder="Enter your email ID"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
@@ -519,7 +519,7 @@ export function SignupPage() {
           icon={Lock}
           autoComplete="new-password"
           required
-          placeholder="At least 6 characters"
+          placeholder="Enter your password (at least 6 characters)"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           trailing={
