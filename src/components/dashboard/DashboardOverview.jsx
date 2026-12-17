@@ -13,7 +13,11 @@ import {
 } from 'lucide-react';
 import { RESUME_TEMPLATES } from '../../data/templates';
 import { ResumeDocument } from '../ResumeDocument';
-import { calculateProfileProgress, formatRelativeDate } from '../../utils/resumeHelpers';
+import {
+  calculateProfileProgress,
+  formatDisplayName,
+  formatRelativeDate,
+} from '../../utils/resumeHelpers';
 import { StatCard } from './StatCard';
 import { ResumeCard } from './ResumeCard';
 import { ActionCard } from './ActionCard';
@@ -66,15 +70,23 @@ export function DashboardOverview({
   const lastEditedLabel = latestResume ? formatRelativeDate(latestResume.updatedAt) : 'No edits yet';
   const profileProgress = calculateProfileProgress(profile, latestResume);
 
-  const firstName = (user?.name || 'there').trim().split(/\s+/)[0];
+  const displayName = formatDisplayName(user?.name, user?.email);
+  const firstName = displayName.split(' ')[0];
+
+  const heroPreviewData = latestResume?.data || {
+    ...RESUME_TEMPLATES[0].sample,
+    fullName: displayName !== 'there' ? displayName : RESUME_TEMPLATES[0].sample.fullName,
+    email: user?.email || RESUME_TEMPLATES[0].sample.email,
+  };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-7">
       {/* Search Filter Banner when active */}
       {normalizedQuery && (
-        <div className="rounded-2xl bg-white dark:bg-[#0B1442] border border-[#268BFF]/30 px-4 py-3 flex items-center justify-between gap-3 text-xs">
+        <div className="rounded-2xl bg-white dark:bg-[#0B1442] border border-[#268BFF]/35 px-4 py-3 flex items-center justify-between gap-3 text-xs shadow-xs">
           <p className="text-slate-600 dark:text-slate-300">
-            Showing matches for <span className="font-bold text-[#080D2B] dark:text-white">“{searchQuery}”</span> —{' '}
+            Showing matches for{' '}
+            <span className="font-bold text-[#080D2B] dark:text-white">“{searchQuery}”</span> —{' '}
             {filteredResumes.length} resume(s) &amp; {filteredTemplates.length} template(s)
           </p>
           <button
@@ -87,30 +99,38 @@ export function DashboardOverview({
         </div>
       )}
 
-      {/* 4. Welcome Section */}
-      <section className="relative overflow-hidden rounded-3xl bg-white dark:bg-[#0B1442] border border-slate-200/85 dark:border-white/10 shadow-[0_12px_36px_-18px_rgba(8,13,43,0.12)] p-6 sm:p-8">
-        {/* Subtle Blue-Violet Ambient Accents */}
+      {/* 4. Welcome Section — Signature Midnight Navy Studio Banner */}
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#080D2B] via-[#0D174A] to-[#091138] text-white border border-white/10 shadow-[0_24px_60px_-24px_rgba(8,13,43,0.45)] p-6 sm:p-8 lg:px-9 lg:py-8">
+        {/* Precision Architectural Grid & Ambient Glows */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full bg-[#268BFF]/10 dark:bg-[#268BFF]/20 blur-3xl"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(56,200,255,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(116,59,255,0.06)_1px,transparent_1px)] [background-size:32px_32px] [mask-image:radial-gradient(ellipse_85%_85%_at_75%_40%,#000_45%,transparent_100%)]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 left-1/3 w-64 h-64 rounded-full bg-[#743BFF]/10 dark:bg-[#743BFF]/20 blur-3xl"
+          className="pointer-events-none absolute -top-24 -left-16 w-72 h-72 rounded-full bg-[#743BFF]/25 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 right-10 w-80 h-80 rounded-full bg-[#268BFF]/25 blur-3xl"
         />
 
-        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
           <div className="lg:col-span-7 space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F6F4FF] dark:bg-white/10 border border-[#743BFF]/20 dark:border-white/15 text-[11px] font-semibold text-[#743BFF] dark:text-[#38D0FF]">
-              <Sparkles className="w-3.5 h-3.5" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-[11px] font-semibold tracking-wide text-cyan-200">
+              <span className="w-1.5 h-1.5 rounded-full bg-gradient-to-r from-[#743BFF] to-[#38C8FF]" />
               ResuNova Career Studio
             </div>
 
-            <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#080D2B] dark:text-white leading-tight">
-              Welcome back, {firstName}!
+            <h2 className="font-display text-2xl sm:text-3xl lg:text-[32px] font-extrabold tracking-tight text-white leading-tight">
+              Welcome back,{' '}
+              <span className="bg-gradient-to-r from-[#93C5FD] via-[#38C8FF] to-[#A78BFA] bg-clip-text text-transparent">
+                {firstName}
+              </span>
+              !
             </h2>
 
-            <p className="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 max-w-xl leading-relaxed">
+            <p className="text-sm sm:text-[15px] text-slate-300 max-w-lg leading-relaxed">
               Your next opportunity starts with a resume that represents your potential.
             </p>
 
@@ -118,7 +138,7 @@ export function DashboardOverview({
               <button
                 type="button"
                 onClick={() => onOpenCreateModal('template')}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF] shadow-[0_10px_24px_-6px_rgba(38,139,255,0.45)] hover:brightness-105 active:scale-[0.98] transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF] shadow-[0_12px_28px_-6px_rgba(38,139,255,0.55)] hover:brightness-105 active:scale-[0.98] transition-all cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 Create New Resume
@@ -127,36 +147,36 @@ export function DashboardOverview({
               <button
                 type="button"
                 onClick={() => onNavigateSection('/dashboard/templates')}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-[#080D2B] dark:text-white bg-slate-50 dark:bg-white/10 border border-slate-200 dark:border-white/15 hover:border-[#268BFF]/50 hover:bg-white dark:hover:bg-white/15 transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-white/10 border border-white/15 backdrop-blur-md hover:bg-white/15 hover:border-[#38C8FF]/50 transition-all cursor-pointer"
               >
                 Explore Templates
-                <ArrowRight className="w-4 h-4 text-[#268BFF] dark:text-[#38D0FF]" />
+                <ArrowRight className="w-4 h-4 text-[#38C8FF]" />
               </button>
             </div>
           </div>
 
-          {/* Subtle Decorative Brand Visual: Floating Mini Resume Preview */}
+          {/* Subtle Brand Visual: Floating Resume Studio Card */}
           <div className="hidden lg:flex lg:col-span-5 justify-end">
-            <div className="relative w-full max-w-[300px]">
+            <div className="relative w-full max-w-[310px]">
               <div
                 aria-hidden="true"
-                className="absolute -inset-2 rounded-2xl bg-gradient-to-br from-[#743BFF]/20 via-[#268BFF]/15 to-[#38C8FF]/20 blur-md"
+                className="absolute -inset-2 rounded-2xl bg-gradient-to-tr from-[#743BFF]/35 via-[#268BFF]/25 to-[#38C8FF]/35 blur-lg"
               />
-              <div className="relative rounded-2xl bg-white dark:bg-[#080E30] border border-slate-200/90 dark:border-white/15 p-3 shadow-lg">
-                <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-100 dark:border-white/10">
+              <div className="relative rounded-2xl bg-white/[0.08] border border-white/15 backdrop-blur-xl p-2.5 shadow-2xl">
+                <div className="flex items-center justify-between gap-2 px-1.5 pb-2">
                   <div className="flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-[#743BFF]" />
                     <span className="w-2 h-2 rounded-full bg-[#268BFF]" />
                     <span className="w-2 h-2 rounded-full bg-[#38C8FF]" />
                   </div>
-                  <span className="text-[10px] font-semibold text-slate-400">
-                    {latestResume ? latestResume.title : 'ResuNova Preview'}
+                  <span className="text-[10px] font-semibold text-slate-300 truncate">
+                    {latestResume ? latestResume.title : 'ATS-Ready Preview'}
                   </span>
                 </div>
-                <div className="h-36 rounded-xl overflow-hidden border border-slate-200/70 bg-white">
+                <div className="h-36 rounded-xl overflow-hidden bg-white shadow-inner">
                   <ResumeDocument
                     templateId={latestResume?.templateId || RESUME_TEMPLATES[0].id}
-                    data={latestResume?.data || RESUME_TEMPLATES[0].sample}
+                    data={heroPreviewData}
                     thumbnail
                   />
                 </div>
@@ -180,7 +200,11 @@ export function DashboardOverview({
           value={completedCount}
           icon={CheckCircle2}
           accent="emerald"
-          hint={resumes.length > 0 ? `${resumes.length - completedCount} in progress` : 'Mark ready when finalized'}
+          hint={
+            resumes.length > 0
+              ? `${resumes.length - completedCount} in progress`
+              : 'Mark ready when finalized'
+          }
         />
         <StatCard
           label="Templates Available"
@@ -200,12 +224,12 @@ export function DashboardOverview({
 
       {/* 6. Recent Resumes Section */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-end justify-between gap-3">
           <div>
-            <h2 className="font-display text-lg font-bold text-[#080D2B] dark:text-white">
+            <h2 className="font-display text-lg font-bold tracking-tight text-[#080D2B] dark:text-white">
               Recent Resumes
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Continue editing, preview layouts, or manage your saved documents.
             </p>
           </div>
@@ -213,7 +237,7 @@ export function DashboardOverview({
             <button
               type="button"
               onClick={() => onNavigateSection('/dashboard/resumes')}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#268BFF] dark:text-[#38D0FF] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#268BFF] dark:text-[#38D0FF] hover:underline shrink-0"
             >
               View All ({resumes.length})
               <ArrowRight className="w-3.5 h-3.5" />
@@ -222,24 +246,60 @@ export function DashboardOverview({
         </div>
 
         {resumes.length === 0 ? (
-          <div className="rounded-3xl bg-white dark:bg-[#0B1442] border border-dashed border-slate-300/90 dark:border-white/15 px-6 py-12 text-center">
-            <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-[#743BFF]/12 via-[#268BFF]/12 to-[#38C8FF]/15 border border-[#268BFF]/20 flex items-center justify-center mb-4">
-              <FileText className="w-8 h-8 text-[#268BFF] dark:text-[#38D0FF]" />
+          <div className="relative overflow-hidden rounded-3xl bg-white dark:bg-[#0B1442] border border-slate-200/90 dark:border-white/10 shadow-[0_6px_26px_-14px_rgba(8,13,43,0.1)] px-6 py-9 sm:px-10">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(#268BFF_0.75px,transparent_0.75px)] [background-size:20px_20px] opacity-[0.06] dark:opacity-[0.08]"
+            />
+
+            <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
+              <div className="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-5">
+                {/* Crisp Layered Resume Illustration */}
+                <div className="relative w-20 h-24 shrink-0">
+                  <div className="absolute inset-0 translate-x-1.5 translate-y-1.5 rounded-xl bg-gradient-to-br from-[#743BFF]/20 to-[#268BFF]/25 border border-[#268BFF]/25" />
+                  <div className="relative w-full h-full rounded-xl bg-white dark:bg-[#080E30] border border-slate-200 dark:border-white/15 shadow-sm p-2.5 flex flex-col justify-between">
+                    <div className="flex items-center gap-1.5">
+                      <span className="w-5 h-5 rounded-md bg-gradient-to-br from-[#743BFF] to-[#268BFF] flex items-center justify-center">
+                        <FileText className="w-3 h-3 text-white" />
+                      </span>
+                      <div className="space-y-1 flex-1">
+                        <div className="h-1.5 w-full rounded-full bg-slate-800/80 dark:bg-white/70" />
+                        <div className="h-1 w-2/3 rounded-full bg-[#268BFF]/60" />
+                      </div>
+                    </div>
+                    <div className="space-y-1.5">
+                      <div className="h-1 w-full rounded-full bg-slate-200 dark:bg-white/15" />
+                      <div className="h-1 w-5/6 rounded-full bg-slate-200 dark:bg-white/15" />
+                      <div className="h-1 w-4/6 rounded-full bg-slate-200 dark:bg-white/15" />
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F6F4FF] dark:bg-white/10 text-[11px] font-semibold text-[#743BFF] dark:text-[#38D0FF] mb-2">
+                    <Sparkles className="w-3 h-3" />
+                    Ready in minutes
+                  </span>
+                  <h3 className="font-display text-lg font-bold text-[#080D2B] dark:text-white">
+                    Your career story starts here
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-300 max-w-md mt-1 leading-relaxed">
+                    Pick an ATS-clean template or start from scratch to build, customize, and export your first resume.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-2.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => onOpenCreateModal('template')}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF] shadow-[0_10px_24px_-6px_rgba(38,139,255,0.45)] hover:brightness-105 transition-all cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  Create Your First Resume
+                </button>
+              </div>
             </div>
-            <h3 className="font-display text-lg font-bold text-[#080D2B] dark:text-white">
-              Your career story starts here
-            </h3>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-300 max-w-md mx-auto mt-1.5">
-              You haven&apos;t saved any resumes yet. Pick an ATS-clean template or start from scratch to build your first resume in minutes.
-            </p>
-            <button
-              type="button"
-              onClick={() => onOpenCreateModal('template')}
-              className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF] shadow-md hover:brightness-105 transition-all cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              Create Your First Resume
-            </button>
           </div>
         ) : filteredResumes.length === 0 ? (
           <div className="rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200 dark:border-white/10 p-8 text-center">
@@ -275,10 +335,10 @@ export function DashboardOverview({
       {/* 7. Quick Actions */}
       <section className="space-y-4">
         <div>
-          <h2 className="font-display text-lg font-bold text-[#080D2B] dark:text-white">
+          <h2 className="font-display text-lg font-bold tracking-tight text-[#080D2B] dark:text-white">
             Quick Actions
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Jump straight into building, styling, or refining your resume.
           </p>
         </div>
@@ -332,19 +392,19 @@ export function DashboardOverview({
 
       {/* 9. Templates Recommendation Section */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-end justify-between gap-3">
           <div>
-            <h2 className="font-display text-lg font-bold text-[#080D2B] dark:text-white">
+            <h2 className="font-display text-lg font-bold tracking-tight text-[#080D2B] dark:text-white">
               Find Your Perfect Resume Style
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Preview realistic layouts and launch a new resume in one click.
             </p>
           </div>
           <button
             type="button"
             onClick={() => onNavigateSection('/dashboard/templates')}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-[#268BFF] dark:text-[#38D0FF] hover:underline"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#268BFF] dark:text-[#38D0FF] hover:underline shrink-0"
           >
             Full Gallery
             <ArrowRight className="w-3.5 h-3.5" />
@@ -355,9 +415,9 @@ export function DashboardOverview({
           {filteredTemplates.map((tpl) => (
             <article
               key={tpl.id}
-              className="group rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/85 dark:border-white/10 shadow-[0_4px_20px_-10px_rgba(8,13,43,0.08)] hover:border-[#268BFF]/45 transition-all flex flex-col overflow-hidden"
+              className="group rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/80 dark:border-white/10 shadow-[0_6px_22px_-12px_rgba(8,13,43,0.09)] hover:-translate-y-0.5 hover:border-[#268BFF]/50 hover:shadow-[0_18px_36px_-16px_rgba(38,139,255,0.22)] transition-all duration-200 flex flex-col overflow-hidden"
             >
-              <div className="relative h-44 bg-gradient-to-br from-[#F4F6FC] to-[#EEF1FF] dark:from-[#070D33] dark:to-[#0A1344] p-3 border-b border-slate-100 dark:border-white/10">
+              <div className="relative h-44 bg-gradient-to-br from-[#F2F5FC] to-[#EAEFFF] dark:from-[#070D33] dark:to-[#0A1344] p-3 border-b border-slate-100 dark:border-white/10">
                 <div
                   onClick={() => onPreviewTemplate(tpl)}
                   role="button"
@@ -373,7 +433,7 @@ export function DashboardOverview({
                 >
                   <ResumeDocument templateId={tpl.id} data={tpl.sample} thumbnail />
                 </div>
-                <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/95 dark:bg-[#080D2B]/90 text-[#743BFF] dark:text-[#38D0FF] border border-slate-200/80 dark:border-white/15">
+                <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-white/95 dark:bg-[#080D2B]/90 text-[#743BFF] dark:text-[#38D0FF] border border-slate-200/80 dark:border-white/15 shadow-xs">
                   {tpl.category}
                 </span>
               </div>
@@ -388,7 +448,7 @@ export function DashboardOverview({
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-white/10">
+                <div className="flex items-center gap-2 pt-2.5 border-t border-slate-100 dark:border-white/10">
                   <button
                     type="button"
                     onClick={() => onUseTemplate(tpl)}

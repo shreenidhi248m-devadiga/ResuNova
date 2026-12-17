@@ -4,7 +4,7 @@ export function ProfileCompletionCard({ progress, onContinueEditing }) {
   const { percentage, completedCount, totalCount, sections, missingSections } = progress;
 
   return (
-    <section className="rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/85 dark:border-white/10 p-5 sm:p-6 shadow-[0_4px_20px_-10px_rgba(8,13,43,0.08)] flex flex-col justify-between gap-4">
+    <section className="h-full rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/80 dark:border-white/10 p-5 sm:p-6 shadow-[0_6px_22px_-12px_rgba(8,13,43,0.09)] flex flex-col justify-between gap-4">
       <div>
         <div className="flex items-start justify-between gap-3">
           <div>

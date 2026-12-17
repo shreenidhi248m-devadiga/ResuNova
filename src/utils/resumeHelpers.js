@@ -332,3 +332,16 @@ export function formatShortDateTime(isoString) {
     minute: '2-digit',
   });
 }
+
+/**
+ * Formats a raw username or email prefix (e.g. "alex.morgan") into a clean display name ("Alex Morgan").
+ */
+export function formatDisplayName(rawName, email) {
+  const source = (rawName || email?.split('@')[0] || 'there').trim();
+  const cleaned = source.replace(/[._-]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!cleaned) return 'there';
+  return cleaned
+    .split(' ')
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ');
+}

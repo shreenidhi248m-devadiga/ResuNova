@@ -23,7 +23,7 @@ const ACTIVITY_ICONS = {
 
 export function RecentActivityCard({ activities }) {
   return (
-    <section className="rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/85 dark:border-white/10 p-5 sm:p-6 shadow-[0_4px_20px_-10px_rgba(8,13,43,0.08)] flex flex-col">
+    <section className="h-full rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/80 dark:border-white/10 p-5 sm:p-6 shadow-[0_6px_22px_-12px_rgba(8,13,43,0.09)] flex flex-col">
       <div className="flex items-center justify-between gap-2 mb-4">
         <div className="flex items-center gap-2">
           <Activity className="w-4 h-4 text-[#268BFF] dark:text-[#38D0FF]" />

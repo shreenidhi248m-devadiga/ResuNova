@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { ResuNovaLogo } from '../ResuNovaLogo';
+import { formatDisplayName } from '../../utils/resumeHelpers';
 
 export const DASHBOARD_NAV_ITEMS = [
   { id: 'overview', label: 'Dashboard', icon: LayoutDashboard, path: '/dashboard' },
@@ -50,7 +51,8 @@ export function DashboardSidebar({
   onLogout,
   resumeCount,
 }) {
-  const initials = getInitials(user?.name, user?.email);
+  const displayName = formatDisplayName(user?.name, user?.email);
+  const initials = getInitials(displayName, user?.email);
 
   const renderNavButton = (item) => {
     const Icon = item.icon;
@@ -171,7 +173,7 @@ export function DashboardSidebar({
           {!collapsed && (
             <div className="min-w-0 flex-1">
               <p className="text-xs font-semibold text-[#080D2B] dark:text-white truncate">
-                {user?.name || 'ResuNova User'}
+                {displayName}
               </p>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                 {user?.email}

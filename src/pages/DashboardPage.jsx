@@ -132,7 +132,7 @@ export function DashboardPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F6F7FC] dark:bg-[#050922] text-[#080D2B] dark:text-slate-100 transition-colors duration-200">
+    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top_right,_rgba(38,139,255,0.06),_transparent_50%),radial-gradient(ellipse_at_top_left,_rgba(116,59,255,0.05),_transparent_45%),linear-gradient(180deg,_#F4F6FD_0%,_#F7F8FD_100%)] dark:bg-[radial-gradient(ellipse_at_top_right,_rgba(38,139,255,0.12),_transparent_50%),linear-gradient(180deg,_#050922_0%,_#060B28_100%)] text-[#080D2B] dark:text-slate-100 transition-colors duration-200">
       <DashboardSidebar
         activeSection={activeSection}
         onNavigateSection={(path) => navigate(path)}

@@ -14,7 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { ThemeToggle } from '../ThemeToggle';
-import { formatRelativeDate } from '../../utils/resumeHelpers';
+import { formatDisplayName, formatRelativeDate } from '../../utils/resumeHelpers';
 
 function getInitials(name, email) {
   const source = (name || email || 'U').trim();
@@ -67,7 +67,8 @@ export function DashboardTopbar({
     };
   }, []);
 
-  const initials = getInitials(user?.name, user?.email);
+  const displayName = formatDisplayName(user?.name, user?.email);
+  const initials = getInitials(displayName, user?.email);
 
   return (
     <header className="sticky top-0 z-20 bg-white/90 dark:bg-[#080E30]/90 backdrop-blur-md border-b border-slate-200/80 dark:border-white/10">
@@ -257,7 +258,7 @@ export function DashboardTopbar({
               >
                 <div className="px-4 py-3 border-b border-slate-100 dark:border-white/10">
                   <p className="text-xs font-bold text-[#080D2B] dark:text-white truncate">
-                    {user?.name || 'ResuNova User'}
+                    {displayName}
                   </p>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
                     {user?.email}
