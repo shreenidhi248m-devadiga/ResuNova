@@ -30,32 +30,28 @@ export function ResumeDocument({
   if (templateId === 'creative-edge') {
     return (
       <div
-        className={`bg-white text-[#080D2B] w-full h-full overflow-hidden flex ${
-          thumbnail
-            ? 'text-[8.5px] leading-[1.35]'
-            : compact
-              ? 'text-[9px] leading-[1.36]'
-              : 'text-[11.5px] leading-[1.5]'
-        }`}
+        className={`bg-white text-[#080D2B] w-full h-full overflow-hidden flex ${thumbnail
+          ? 'text-[8.5px] leading-[1.35]'
+          : compact
+            ? 'text-[9px] leading-[1.36]'
+            : 'text-[11.5px] leading-[1.5]'
+          }`}
       >
         <aside
-          className={`${
-            thumbnail ? 'w-[36%] p-3' : 'w-[34%] p-3.5 sm:p-4'
-          } bg-[#F6F4FF] border-r border-[#743BFF]/15 flex flex-col justify-between shrink-0`}
+          className={`${thumbnail ? 'w-[36%] p-3' : 'w-[34%] p-3.5 sm:p-4'
+            } bg-[#F6F4FF] border-r border-[#743BFF]/15 flex flex-col justify-between shrink-0`}
         >
           <div>
             <div className="w-6 h-1 rounded-full bg-gradient-to-r from-[#7C3BFF] to-[#38C8FF] mb-2" />
             <h3
-              className={`font-display font-bold text-[#080D2B] tracking-tight ${
-                thumbnail ? 'text-[11px]' : compact ? 'text-[12.5px]' : 'text-[18px]'
-              }`}
+              className={`font-display font-bold text-[#080D2B] tracking-tight ${thumbnail ? 'text-[11px]' : compact ? 'text-[12.5px]' : 'text-[18px]'
+                }`}
             >
               {safeData.fullName}
             </h3>
             <p
-              className={`font-semibold text-[#7C3BFF] mt-0.5 ${
-                thumbnail ? 'text-[8.5px]' : compact ? 'text-[9px]' : 'text-[11.5px]'
-              }`}
+              className={`font-semibold text-[#7C3BFF] mt-0.5 ${thumbnail ? 'text-[8.5px]' : compact ? 'text-[9px]' : 'text-[11.5px]'
+                }`}
             >
               {safeData.role}
             </p>
@@ -153,20 +149,18 @@ export function ResumeDocument({
   if (templateId === 'minimal-classic') {
     return (
       <div
-        className={`bg-white text-[#080D2B] w-full h-full overflow-hidden flex flex-col justify-between ${
-          thumbnail
-            ? 'p-3.5 text-[8.5px] leading-[1.35]'
-            : compact
-              ? 'p-4 sm:p-5 text-[9px] leading-[1.36]'
-              : 'p-5 text-[11.5px] leading-[1.52]'
-        }`}
+        className={`bg-white text-[#080D2B] w-full h-full overflow-hidden flex flex-col justify-between ${thumbnail
+          ? 'p-3.5 text-[8.5px] leading-[1.35]'
+          : compact
+            ? 'p-4 sm:p-5 text-[9px] leading-[1.36]'
+            : 'p-5 text-[11.5px] leading-[1.52]'
+          }`}
       >
         <div>
           <header className="text-center border-b border-slate-300 pb-2 mb-2.5">
             <h3
-              className={`font-display font-bold tracking-tight text-[#080D2B] ${
-                thumbnail ? 'text-[12.5px]' : compact ? 'text-[14px]' : 'text-[21px]'
-              }`}
+              className={`font-display font-bold tracking-tight text-[#080D2B] ${thumbnail ? 'text-[12.5px]' : compact ? 'text-[14px]' : 'text-[21px]'
+                }`}
             >
               {safeData.fullName}
             </h3>
@@ -245,21 +239,19 @@ export function ResumeDocument({
   if (templateId === 'fresh-graduate') {
     return (
       <div
-        className={`bg-white text-[#080D2B] w-full h-full overflow-hidden flex flex-col justify-between ${
-          thumbnail
-            ? 'p-3.5 text-[8.5px] leading-[1.35]'
-            : compact
-              ? 'p-4 sm:p-5 text-[9px] leading-[1.35]'
-              : 'p-5 text-[11.5px] leading-[1.5]'
-        }`}
+        className={`bg-white text-[#080D2B] w-full h-full overflow-hidden flex flex-col justify-between ${thumbnail
+          ? 'p-3.5 text-[8.5px] leading-[1.35]'
+          : compact
+            ? 'p-4 sm:p-5 text-[9px] leading-[1.35]'
+            : 'p-5 text-[11.5px] leading-[1.5]'
+          }`}
       >
         <div>
           <header className="flex justify-between items-start gap-2 pb-2 border-b-2 border-[#268BFF]/30 mb-2.5">
             <div className="min-w-0">
               <h3
-                className={`font-display font-bold tracking-tight text-[#080D2B] truncate ${
-                  thumbnail ? 'text-[12px]' : compact ? 'text-[14px]' : 'text-[20px]'
-                }`}
+                className={`font-display font-bold tracking-tight text-[#080D2B] truncate ${thumbnail ? 'text-[12px]' : compact ? 'text-[14px]' : 'text-[20px]'
+                  }`}
               >
                 {safeData.fullName}
               </h3>
@@ -363,27 +355,24 @@ export function ResumeDocument({
   // Default: Modern Professional
   return (
     <div
-      className={`bg-white text-[#080D2B] w-full h-full overflow-hidden flex flex-col ${
-        thumbnail
-          ? 'text-[8.5px] leading-[1.35]'
-          : compact
-            ? 'text-[9.2px] leading-[1.38]'
-            : 'text-[11.5px] leading-[1.5]'
-      }`}
+      className={`bg-white text-[#080D2B] w-full h-full overflow-hidden flex flex-col ${thumbnail
+        ? 'text-[8.5px] leading-[1.35]'
+        : compact
+          ? 'text-[9.2px] leading-[1.38]'
+          : 'text-[11.5px] leading-[1.5]'
+        }`}
     >
       {/* Top Navy Header Band */}
       <header
-        className={`bg-[#060B28] text-white relative overflow-hidden shrink-0 ${
-          thumbnail ? 'px-3.5 py-2.5' : 'px-4 sm:px-5 py-3.5'
-        }`}
+        className={`bg-[#060B28] text-white relative overflow-hidden shrink-0 ${thumbnail ? 'px-3.5 py-2.5' : 'px-4 sm:px-5 py-3.5'
+          }`}
       >
         <div className="absolute right-0 top-0 w-36 h-36 bg-gradient-to-bl from-[#7C3BFF]/35 via-[#268BFF]/25 to-transparent rounded-full blur-xl pointer-events-none" />
         <div className="relative z-10 flex justify-between items-end gap-2">
           <div className="min-w-0">
             <h3
-              className={`font-display font-bold tracking-tight text-white truncate ${
-                thumbnail ? 'text-[12.5px]' : compact ? 'text-[14.5px]' : 'text-[21px]'
-              }`}
+              className={`font-display font-bold tracking-tight text-white truncate ${thumbnail ? 'text-[12.5px]' : compact ? 'text-[14.5px]' : 'text-[21px]'
+                }`}
             >
               {safeData.fullName}
             </h3>
