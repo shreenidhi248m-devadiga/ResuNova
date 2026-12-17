@@ -133,10 +133,10 @@ export function Navbar() {
                 {user?.name}
               </span>
               <Link
-                to="/builder"
+                to="/dashboard"
                 className="inline-flex items-center gap-1.5 px-4.5 py-2.5 rounded-xl text-[14px] font-semibold text-white bg-gradient-to-r from-[#7C3BFF] via-[#268BFF] to-[#38C8FF] shadow-[0_6px_18px_-4px_rgba(38,139,255,0.45)] hover:brightness-105 transition-all"
               >
-                Open Builder
+                Dashboard
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <button
@@ -213,10 +213,10 @@ export function Navbar() {
             {isAuthenticated ? (
               <>
                 <Link
-                  to="/builder"
+                  to="/dashboard"
                   className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[#7C3BFF] via-[#268BFF] to-[#38C8FF] shadow-md"
                 >
-                  Open Resume Builder
+                  Open Dashboard
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <button

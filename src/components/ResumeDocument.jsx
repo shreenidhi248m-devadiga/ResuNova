@@ -24,6 +24,10 @@ export function ResumeDocument({
   const projects = thumbnail ? allProjects.slice(0, 1) : allProjects;
   const allSkills = Array.isArray(safeData.skills) ? safeData.skills : [];
   const skills = thumbnail ? allSkills.slice(0, 4) : allSkills;
+  const certifications = Array.isArray(safeData.certifications) ? safeData.certifications : [];
+  const certNames = certifications
+    .map((c) => (typeof c === 'string' ? c : c?.name))
+    .filter(Boolean);
   const education = safeData.education || {};
 
   // Creative Edge: two-column sidebar layout
@@ -140,6 +144,15 @@ export function ResumeDocument({
               ))}
             </section>
           )}
+
+          {!thumbnail && certNames.length > 0 && (
+            <section className="pt-1.5 border-t border-slate-100">
+              <h4 className="font-bold uppercase tracking-wider text-[0.76em] text-[#080D2B] mb-0.5">
+                Certifications
+              </h4>
+              <p className="text-slate-600">{certNames.join(' • ')}</p>
+            </section>
+          )}
         </div>
       </div>
     );
@@ -228,6 +241,15 @@ export function ResumeDocument({
                 Core Skills
               </h4>
               <p className="text-slate-700 truncate">{skills.join(' • ')}</p>
+            </section>
+          )}
+
+          {!thumbnail && certNames.length > 0 && (
+            <section>
+              <h4 className="font-bold uppercase tracking-widest text-[0.75em] text-[#080D2B] mb-0.5">
+                Certifications
+              </h4>
+              <p className="text-slate-700">{certNames.join(' • ')}</p>
             </section>
           )}
         </div>
@@ -345,6 +367,15 @@ export function ResumeDocument({
                   </span>
                 ))}
               </div>
+            </section>
+          )}
+
+          {!thumbnail && certNames.length > 0 && (
+            <section>
+              <h4 className="font-bold uppercase tracking-wider text-[0.75em] text-[#268BFF] mb-0.5">
+                Certifications
+              </h4>
+              <p className="text-slate-700">{certNames.join(' • ')}</p>
             </section>
           )}
         </div>
@@ -489,6 +520,15 @@ export function ResumeDocument({
             </section>
           )}
         </div>
+
+        {!thumbnail && certNames.length > 0 && (
+          <section className="pt-1.5 border-t border-slate-100">
+            <h4 className="font-bold uppercase tracking-wider text-[0.75em] text-[#268BFF] mb-0.5">
+              Certifications
+            </h4>
+            <p className="text-slate-600">{certNames.join(' • ')}</p>
+          </section>
+        )}
 
         {!thumbnail && safeData.links && (
           <div className="pt-1.5 border-t border-slate-100 flex items-center gap-1.5 text-[0.84em] text-slate-500">

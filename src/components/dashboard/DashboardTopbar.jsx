@@ -1,0 +1,352 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  Bell,
+  CheckCheck,
+  ChevronDown,
+  ChevronRight,
+  Files,
+  LogOut,
+  Menu,
+  Plus,
+  Search,
+  Settings,
+  User,
+  X,
+} from 'lucide-react';
+import { ThemeToggle } from '../ThemeToggle';
+import { formatRelativeDate } from '../../utils/resumeHelpers';
+
+function getInitials(name, email) {
+  const source = (name || email || 'U').trim();
+  const parts = source.split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  }
+  return source.slice(0, 2).toUpperCase();
+}
+
+export function DashboardTopbar({
+  pageTitle,
+  breadcrumbLabel,
+  searchQuery,
+  onSearchChange,
+  onOpenMobileSidebar,
+  onCreateNewResume,
+  notifications,
+  unreadCount,
+  onMarkAllRead,
+  user,
+  onNavigateSection,
+  onLogout,
+}) {
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const notifRef = useRef(null);
+  const profileRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (notifRef.current && !notifRef.current.contains(e.target)) {
+        setNotifOpen(false);
+      }
+      if (profileRef.current && !profileRef.current.contains(e.target)) {
+        setProfileOpen(false);
+      }
+    };
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') {
+        setNotifOpen(false);
+        setProfileOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, []);
+
+  const initials = getInitials(user?.name, user?.email);
+
+  return (
+    <header className="sticky top-0 z-20 bg-white/90 dark:bg-[#080E30]/90 backdrop-blur-md border-b border-slate-200/80 dark:border-white/10">
+      <div className="px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        {/* Left: Mobile Menu + Breadcrumb & Title */}
+        <div className="flex items-center gap-3 min-w-0">
+          <button
+            type="button"
+            onClick={onOpenMobileSidebar}
+            aria-label="Open navigation menu"
+            className="lg:hidden p-2 rounded-xl text-slate-600 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+
+          <div className="min-w-0">
+            <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              <button
+                type="button"
+                onClick={() => onNavigateSection('/dashboard')}
+                className="hover:text-[#268BFF] transition-colors"
+              >
+                Home
+              </button>
+              <ChevronRight className="w-3 h-3 shrink-0" />
+              <button
+                type="button"
+                onClick={() => onNavigateSection('/dashboard')}
+                className={breadcrumbLabel ? 'hover:text-[#268BFF] transition-colors' : 'text-[#080D2B] dark:text-slate-200 font-semibold'}
+              >
+                Dashboard
+              </button>
+              {breadcrumbLabel && (
+                <>
+                  <ChevronRight className="w-3 h-3 shrink-0" />
+                  <span className="text-[#080D2B] dark:text-slate-200 font-semibold truncate">
+                    {breadcrumbLabel}
+                  </span>
+                </>
+              )}
+            </nav>
+            <h1 className="font-display text-base sm:text-lg font-bold text-[#080D2B] dark:text-white truncate leading-tight">
+              {pageTitle}
+            </h1>
+          </div>
+        </div>
+
+        {/* Center/Right: Search + Actions */}
+        <div className="flex items-center gap-2 sm:gap-3">
+          {/* Search Input */}
+          <div className="relative hidden md:block w-56 lg:w-72">
+            <Search className="pointer-events-none w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder="Search resumes or templates..."
+              aria-label="Search saved resumes or templates"
+              className="w-full pl-9 pr-8 py-2 rounded-xl bg-slate-50 dark:bg-[#0B1442] border border-slate-200/90 dark:border-white/15 text-xs sm:text-sm text-[#080D2B] dark:text-white placeholder:text-slate-400 focus:bg-white dark:focus:bg-[#0E184E] focus:outline-none focus:border-[#268BFF] focus:ring-2 focus:ring-[#268BFF]/15 transition-all"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => onSearchChange('')}
+                aria-label="Clear search"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          <ThemeToggle />
+
+          {/* Notifications Dropdown */}
+          <div ref={notifRef} className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                setNotifOpen((prev) => !prev);
+                setProfileOpen(false);
+              }}
+              aria-label="Notifications"
+              aria-expanded={notifOpen}
+              className="relative p-2 rounded-xl border border-slate-200/90 dark:border-white/15 bg-white dark:bg-[#0B1442] text-slate-600 dark:text-slate-200 hover:border-[#268BFF]/50 hover:text-[#268BFF] transition-colors"
+            >
+              <Bell className="w-4 h-4" />
+              {unreadCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-gradient-to-r from-[#743BFF] to-[#268BFF] text-white text-[10px] font-bold flex items-center justify-center">
+                  {unreadCount > 9 ? '9+' : unreadCount}
+                </span>
+              )}
+            </button>
+
+            {notifOpen && (
+              <div
+                role="region"
+                aria-label="Notifications"
+                className="absolute right-0 mt-2 w-80 rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200 dark:border-white/15 shadow-xl overflow-hidden z-40"
+              >
+                <div className="px-4 py-3 border-b border-slate-100 dark:border-white/10 flex items-center justify-between">
+                  <span className="text-xs font-bold text-[#080D2B] dark:text-white">
+                    Notifications
+                  </span>
+                  {unreadCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={onMarkAllRead}
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#268BFF] hover:underline"
+                    >
+                      <CheckCheck className="w-3.5 h-3.5" />
+                      Mark all read
+                    </button>
+                  )}
+                </div>
+
+                <div className="max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-white/10">
+                  {notifications.length === 0 ? (
+                    <div className="px-4 py-8 text-center">
+                      <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                        No notifications yet
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                        Your resume updates and exports will appear here.
+                      </p>
+                    </div>
+                  ) : (
+                    notifications.slice(0, 6).map((item) => (
+                      <div
+                        key={item.id}
+                        className={`px-4 py-3 text-left ${
+                          item.read ? 'opacity-75' : 'bg-[#268BFF]/[0.04] dark:bg-[#268BFF]/10'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-semibold text-[#080D2B] dark:text-white">
+                            {item.title}
+                          </span>
+                          <span className="text-[10px] text-slate-400 shrink-0">
+                            {formatRelativeDate(item.timestamp)}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-300 mt-0.5 truncate">
+                          {item.detail}
+                        </p>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Primary Create CTA */}
+          <button
+            type="button"
+            onClick={onCreateNewResume}
+            className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF] shadow-[0_6px_18px_-4px_rgba(38,139,255,0.45)] hover:brightness-105 active:scale-[0.98] transition-all cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            <span className="hidden sm:inline">Create New Resume</span>
+            <span className="sm:hidden">New</span>
+          </button>
+
+          {/* Profile Avatar Dropdown */}
+          <div ref={profileRef} className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                setProfileOpen((prev) => !prev);
+                setNotifOpen(false);
+              }}
+              aria-label="User profile menu"
+              aria-expanded={profileOpen}
+              className="inline-flex items-center gap-2 p-1 pr-2 rounded-xl border border-slate-200/90 dark:border-white/15 bg-white dark:bg-[#0B1442] hover:border-[#268BFF]/50 transition-colors"
+            >
+              <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#743BFF] to-[#268BFF] text-white text-[11px] font-bold flex items-center justify-center">
+                {initials}
+              </span>
+              <ChevronDown className="w-3.5 h-3.5 text-slate-400 hidden sm:block" />
+            </button>
+
+            {profileOpen && (
+              <div
+                role="menu"
+                className="absolute right-0 mt-2 w-60 rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200 dark:border-white/15 shadow-xl overflow-hidden z-40"
+              >
+                <div className="px-4 py-3 border-b border-slate-100 dark:border-white/10">
+                  <p className="text-xs font-bold text-[#080D2B] dark:text-white truncate">
+                    {user?.name || 'ResuNova User'}
+                  </p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                    {user?.email}
+                  </p>
+                </div>
+
+                <div className="p-1.5 space-y-0.5">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setProfileOpen(false);
+                      onNavigateSection('/dashboard/settings');
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors"
+                  >
+                    <User className="w-3.5 h-3.5 text-[#268BFF]" />
+                    Profile &amp; Settings
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setProfileOpen(false);
+                      onNavigateSection('/dashboard/resumes');
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors"
+                  >
+                    <Files className="w-3.5 h-3.5 text-[#743BFF]" />
+                    My Resumes
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setProfileOpen(false);
+                      onNavigateSection('/dashboard/settings');
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors"
+                  >
+                    <Settings className="w-3.5 h-3.5 text-slate-400" />
+                    Workspace Settings
+                  </button>
+                </div>
+
+                <div className="p-1.5 border-t border-slate-100 dark:border-white/10">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setProfileOpen(false);
+                      onLogout();
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition-colors"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    Logout
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Search Bar */}
+      <div className="md:hidden px-4 pb-3">
+        <div className="relative">
+          <Search className="pointer-events-none w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => onSearchChange(e.target.value)}
+            placeholder="Search saved resumes or templates..."
+            aria-label="Search saved resumes or templates"
+            className="w-full pl-9 pr-8 py-2 rounded-xl bg-slate-50 dark:bg-[#0B1442] border border-slate-200/90 dark:border-white/15 text-xs text-[#080D2B] dark:text-white placeholder:text-slate-400 focus:bg-white dark:focus:bg-[#0E184E] focus:outline-none focus:border-[#268BFF]"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => onSearchChange('')}
+              aria-label="Clear search"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}

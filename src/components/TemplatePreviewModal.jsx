@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { X, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { ResumeDocument } from './ResumeDocument';
 
-export function TemplatePreviewModal({ template, onClose }) {
+export function TemplatePreviewModal({ template, onClose, onUseTemplate }) {
   useEffect(() => {
     if (!template) return;
     const onKeyDown = (e) => {
@@ -78,13 +78,24 @@ export function TemplatePreviewModal({ template, onClose }) {
             >
               Close
             </button>
-            <Link
-              to={`/builder?template=${template.id}`}
-              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[#7C3BFF] via-[#268BFF] to-[#38C8FF] shadow-md hover:brightness-105 transition-all"
-            >
-              Use Template
-              <ArrowRight className="w-4 h-4" />
-            </Link>
+            {onUseTemplate ? (
+              <button
+                type="button"
+                onClick={() => onUseTemplate(template)}
+                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[#7C3BFF] via-[#268BFF] to-[#38C8FF] shadow-md hover:brightness-105 transition-all cursor-pointer"
+              >
+                Use Template
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            ) : (
+              <Link
+                to={`/builder?template=${template.id}`}
+                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[#7C3BFF] via-[#268BFF] to-[#38C8FF] shadow-md hover:brightness-105 transition-all"
+              >
+                Use Template
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            )}
           </div>
         </div>
       </div>

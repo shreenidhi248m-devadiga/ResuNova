@@ -47,7 +47,7 @@ const STUDIO_STATS = [
 
 function getSafeRedirect(raw) {
   if (!raw || !raw.startsWith('/') || raw.startsWith('//')) {
-    return '/builder';
+    return '/dashboard';
   }
   return raw;
 }

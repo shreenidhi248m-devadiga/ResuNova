@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   AlertCircle,
   LogOut,
+  Save,
   User,
 } from 'lucide-react';
 import { RESUME_TEMPLATES } from '../data/templates';
@@ -17,23 +18,127 @@ import { ResumeDocument } from '../components/ResumeDocument';
 import { ResuNovaLogo } from '../components/ResuNovaLogo';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { useAuth } from '../context/AuthContext';
+import { useResumeWorkspace } from '../context/ResumeWorkspaceContext';
+import { calculateResumeProgress, createTemplateResumeData } from '../utils/resumeHelpers';
 
 export function BuilderPage() {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const {
+    resumes,
+    createResume,
+    updateResume,
+    toggleResumeComplete,
+    recordResumeExport,
+  } = useResumeWorkspace();
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialTemplateId = searchParams.get('template') || RESUME_TEMPLATES[0].id;
+
+  const resumeIdParam = searchParams.get('resumeId');
+  const existingResume = useMemo(
+    () => resumes.find((r) => r.id === resumeIdParam) || null,
+    [resumes, resumeIdParam],
+  );
+
+  const initialTemplateId =
+    existingResume?.templateId ||
+    searchParams.get('template') ||
+    RESUME_TEMPLATES[0].id;
   const matchedTemplate =
     RESUME_TEMPLATES.find((t) => t.id === initialTemplateId) || RESUME_TEMPLATES[0];
 
+  const [activeResumeId, setActiveResumeId] = useState(existingResume?.id || null);
+  const [resumeTitle, setResumeTitle] = useState(
+    () => existingResume?.title || `${matchedTemplate.name} Resume`,
+  );
   const [templateId, setTemplateId] = useState(matchedTemplate.id);
-  const [resume, setResume] = useState(() => structuredClone(matchedTemplate.sample));
+  const [resume, setResume] = useState(() =>
+    existingResume
+      ? structuredClone(existingResume.data)
+      : createTemplateResumeData(matchedTemplate.id, user),
+  );
   const [newSkill, setNewSkill] = useState('');
+  const [newCert, setNewCert] = useState('');
   const [isExporting, setIsExporting] = useState(false);
+  const [saveNotice, setSaveNotice] = useState('');
+  const autoSaveTimerRef = useRef(null);
+  const printTriggeredRef = useRef(false);
+
+  // Sync when navigating between resumeId query params
+  useEffect(() => {
+    if (resumeIdParam && existingResume && resumeIdParam !== activeResumeId) {
+      setActiveResumeId(existingResume.id);
+      setResumeTitle(existingResume.title);
+      setTemplateId(existingResume.templateId);
+      setResume(structuredClone(existingResume.data));
+    }
+  }, [resumeIdParam, existingResume, activeResumeId]);
+
+  // Auto-save edits back to saved resume in workspace
+  useEffect(() => {
+    if (!activeResumeId) return;
+    if (autoSaveTimerRef.current) {
+      clearTimeout(autoSaveTimerRef.current);
+    }
+    autoSaveTimerRef.current = setTimeout(() => {
+      updateResume(
+        activeResumeId,
+        {
+          title: resumeTitle.trim() || 'Untitled Resume',
+          templateId,
+          data: resume,
+        },
+        { logUpdate: false },
+      );
+    }, 450);
+
+    return () => {
+      if (autoSaveTimerRef.current) {
+        clearTimeout(autoSaveTimerRef.current);
+      }
+    };
+  }, [activeResumeId, resumeTitle, templateId, resume, updateResume]);
+
+  // Support automatic print trigger from Preview modal Export button
+  useEffect(() => {
+    if (searchParams.get('print') === '1' && !printTriggeredRef.current) {
+      printTriggeredRef.current = true;
+      const timer = setTimeout(() => {
+        window.print();
+      }, 250);
+      return () => clearTimeout(timer);
+    }
+  }, [searchParams]);
+
+  const handleSaveToWorkspace = () => {
+    const cleanTitle = resumeTitle.trim() || 'Untitled Resume';
+    if (activeResumeId) {
+      updateResume(activeResumeId, {
+        title: cleanTitle,
+        templateId,
+        data: resume,
+      });
+      setSaveNotice('Saved changes to your workspace.');
+    } else {
+      const created = createResume({
+        title: cleanTitle,
+        templateId,
+        mode: 'template',
+        initialData: resume,
+      });
+      setActiveResumeId(created.id);
+      setSearchParams({ resumeId: created.id }, { replace: true });
+      setSaveNotice('Saved to My Resumes.');
+    }
+    setTimeout(() => setSaveNotice(''), 2500);
+  };
 
   const handleTemplateSwitch = (id) => {
     setTemplateId(id);
-    setSearchParams({ template: id }, { replace: true });
+    if (activeResumeId) {
+      setSearchParams({ resumeId: activeResumeId }, { replace: true });
+    } else {
+      setSearchParams({ template: id }, { replace: true });
+    }
   };
 
   const handleFieldChange = (field, value) => {
@@ -82,6 +187,31 @@ export function BuilderPage() {
     }));
   };
 
+  const handleAddProject = () => {
+    setResume((prev) => ({
+      ...prev,
+      projects: [
+        ...(Array.isArray(prev.projects) ? prev.projects : []),
+        { name: 'Project Name', detail: 'Brief summary of impact and stack used.' },
+      ],
+    }));
+  };
+
+  const handleProjectChange = (idx, field, value) => {
+    setResume((prev) => {
+      const next = [...(Array.isArray(prev.projects) ? prev.projects : [])];
+      next[idx] = { ...next[idx], [field]: value };
+      return { ...prev, projects: next };
+    });
+  };
+
+  const handleRemoveProject = (idx) => {
+    setResume((prev) => ({
+      ...prev,
+      projects: (Array.isArray(prev.projects) ? prev.projects : []).filter((_, i) => i !== idx),
+    }));
+  };
+
   const handleAddSkill = (e) => {
     e.preventDefault();
     const trimmed = newSkill.trim();
@@ -97,6 +227,26 @@ export function BuilderPage() {
     }));
   };
 
+  const handleAddCert = (e) => {
+    e.preventDefault();
+    const trimmed = newCert.trim();
+    if (!trimmed) return;
+    const current = Array.isArray(resume.certifications) ? resume.certifications : [];
+    setResume((prev) => ({
+      ...prev,
+      certifications: [...current, { name: trimmed }],
+    }));
+    setNewCert('');
+  };
+
+  const handleRemoveCert = (idx) => {
+    const current = Array.isArray(resume.certifications) ? resume.certifications : [];
+    setResume((prev) => ({
+      ...prev,
+      certifications: current.filter((_, i) => i !== idx),
+    }));
+  };
+
   const handleEnhanceSummary = () => {
     const roleLabel = resume.role?.trim() || 'professional';
     setResume((prev) => ({
@@ -107,70 +257,111 @@ export function BuilderPage() {
 
   const handlePrintPdf = () => {
     setIsExporting(true);
+    let targetId = activeResumeId;
+    if (!targetId) {
+      const created = createResume({
+        title: resumeTitle.trim() || 'Untitled Resume',
+        templateId,
+        mode: 'template',
+        initialData: resume,
+      });
+      targetId = created.id;
+      setActiveResumeId(created.id);
+      setSearchParams({ resumeId: created.id }, { replace: true });
+    }
+    recordResumeExport(targetId, resumeTitle);
+
     setTimeout(() => {
       window.print();
       setIsExporting(false);
     }, 150);
   };
 
-  // Real client-side completeness check
-  const strength = useMemo(() => {
-    const checks = [
-      { label: 'Full name & role provided', pass: Boolean(resume.fullName?.trim() && resume.role?.trim()), pts: 20 },
-      { label: 'Contact email added', pass: Boolean(resume.email?.trim()), pts: 15 },
-      { label: 'Clear professional summary (40+ chars)', pass: (resume.summary?.trim().length || 0) >= 40, pts: 20 },
-      { label: 'At least one experience entry', pass: resume.experience.length > 0, pts: 20 },
-      { label: 'Education details included', pass: Boolean(resume.education?.degree?.trim()), pts: 15 },
-      { label: '3+ relevant skills listed', pass: resume.skills.length >= 3, pts: 10 },
-    ];
-    const score = checks.reduce((sum, item) => sum + (item.pass ? item.pts : 0), 0);
-    return { score, checks };
-  }, [resume]);
+  const strength = useMemo(() => calculateResumeProgress(resume), [resume]);
+  const isCompleted = Boolean(existingResume?.isCompleted);
+  const certifications = Array.isArray(resume.certifications) ? resume.certifications : [];
+  const projects = Array.isArray(resume.projects) ? resume.projects : [];
 
   return (
     <div className="min-h-screen bg-[radial-gradient(ellipse_at_top_left,_rgba(124,59,255,0.12),_transparent_50%),radial-gradient(ellipse_at_bottom_right,_rgba(56,200,255,0.14),_transparent_50%),linear-gradient(180deg,_#EDF2FF_0%,_#F5F3FF_55%,_#E9F4FF_100%)] dark:bg-[radial-gradient(ellipse_at_top_left,_rgba(124,59,255,0.2),_transparent_50%),linear-gradient(180deg,_#081038_0%,_#050922_100%)] text-[#060B28] dark:text-slate-100 flex flex-col transition-colors duration-200">
       {/* Builder Header */}
       <header className="no-print sticky top-0 z-40 bg-white/90 dark:bg-[#060B28]/90 backdrop-blur-md border-b border-slate-200 dark:border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 sm:gap-4 min-w-0">
             <Link
-              to="/"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-[#060B28] dark:hover:text-white transition-colors"
+              to="/dashboard"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-[#268BFF] dark:hover:text-white transition-colors shrink-0"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span className="hidden sm:inline">Back to Home</span>
+              <span className="hidden sm:inline">Back to Dashboard</span>
             </Link>
             <div className="h-5 w-px bg-slate-200 dark:bg-white/15 hidden sm:block" />
-            <ResuNovaLogo variant="auto" size="sm" />
+            <ResuNovaLogo variant="auto" size="sm" showWordmark={false} />
+            <input
+              type="text"
+              value={resumeTitle}
+              onChange={(e) => setResumeTitle(e.target.value)}
+              aria-label="Resume title"
+              className="hidden md:block w-56 px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-white/10 border border-slate-200/80 dark:border-white/15 text-xs font-semibold text-[#060B28] dark:text-white focus:outline-none focus:border-[#268BFF]"
+            />
           </div>
 
-          <div className="flex items-center gap-2.5 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            {saveNotice && (
+              <span className="hidden xl:inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-300">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                {saveNotice}
+              </span>
+            )}
             <ThemeToggle />
             {user && (
-              <span className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-white/10 text-xs font-semibold text-[#060B28] dark:text-slate-100">
+              <span className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-white/10 text-xs font-semibold text-[#060B28] dark:text-slate-100">
                 <User className="w-3.5 h-3.5 text-[#268BFF] dark:text-[#38D0FF]" />
                 {user.name}
               </span>
             )}
+            {activeResumeId && (
+              <button
+                type="button"
+                onClick={() => toggleResumeComplete(activeResumeId)}
+                className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-colors ${
+                  isCompleted
+                    ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-400/30 text-emerald-700 dark:text-emerald-200'
+                    : 'border-slate-200 dark:border-white/15 text-slate-600 dark:text-slate-300 hover:border-[#268BFF]'
+                }`}
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                {isCompleted ? 'Completed' : 'Mark Complete'}
+              </button>
+            )}
             <button
               type="button"
-              onClick={() => {
-                logout();
-                navigate('/');
-              }}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors"
+              onClick={handleSaveToWorkspace}
+              className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#060B28] dark:text-white bg-slate-100 dark:bg-white/10 hover:bg-slate-200/80 dark:hover:bg-white/15 transition-colors"
             >
-              <LogOut className="w-3.5 h-3.5" />
-              Log Out
+              <Save className="w-4 h-4 text-[#268BFF] dark:text-[#38D0FF]" />
+              <span className="hidden sm:inline">Save</span>
             </button>
             <button
               type="button"
               onClick={handlePrintPdf}
               disabled={isExporting}
-              className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[#7C3BFF] via-[#268BFF] to-[#38C8FF] shadow-md hover:brightness-105 disabled:opacity-60 transition-all"
+              className="inline-flex items-center gap-2 px-3.5 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#7C3BFF] via-[#268BFF] to-[#38C8FF] shadow-md hover:brightness-105 disabled:opacity-60 transition-all"
             >
               <Download className="w-4 h-4" />
               {isExporting ? 'Preparing PDF…' : 'Export PDF'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                logout();
+                navigate('/login');
+              }}
+              aria-label="Log Out"
+              title="Log Out"
+              className="hidden sm:inline-flex items-center p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition-colors"
+            >
+              <LogOut className="w-4 h-4" />
             </button>
           </div>
         </div>
@@ -181,8 +372,20 @@ export function BuilderPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Editor Panel */}
           <div className="no-print lg:col-span-5 space-y-6">
-            {/* Template Switcher */}
+            {/* Resume Title (mobile/tablet) & Template Switcher */}
             <section className="rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200 dark:border-white/10 p-5 shadow-xs space-y-3">
+              <div className="md:hidden">
+                <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                  Resume Title
+                </label>
+                <input
+                  type="text"
+                  value={resumeTitle}
+                  onChange={(e) => setResumeTitle(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white"
+                />
+              </div>
+
               <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
                 1. Template Style
               </h2>
@@ -225,7 +428,7 @@ export function BuilderPage() {
               </div>
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
                 {strength.checks.map((item) => (
-                  <li key={item.label} className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
+                  <li key={item.key} className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
                     {item.pass ? (
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                     ) : (
@@ -376,10 +579,57 @@ export function BuilderPage() {
               </div>
             </section>
 
-            {/* Education & Skills */}
+            {/* Projects */}
+            <section className="rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200 dark:border-white/10 p-5 shadow-xs space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
+                  4. Projects
+                </h2>
+                <button
+                  type="button"
+                  onClick={handleAddProject}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#268BFF] dark:text-[#38D0FF] hover:underline"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Add Project
+                </button>
+              </div>
+              <div className="space-y-3">
+                {projects.map((proj, idx) => (
+                  <div key={idx} className="p-3 rounded-xl bg-slate-50 dark:bg-[#081038] border border-slate-200/80 dark:border-white/10 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <input
+                        type="text"
+                        placeholder="Project Name"
+                        value={proj.name}
+                        onChange={(e) => handleProjectChange(idx, 'name', e.target.value)}
+                        className="flex-1 px-3 py-1.5 rounded-lg bg-white dark:bg-[#0E184E] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveProject(idx)}
+                        aria-label={`Remove project ${idx + 1}`}
+                        className="text-slate-400 hover:text-rose-500"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <input
+                      type="text"
+                      placeholder="Short description"
+                      value={proj.detail}
+                      onChange={(e) => handleProjectChange(idx, 'detail', e.target.value)}
+                      className="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-[#0E184E] border border-slate-200 dark:border-white/15 text-xs text-[#060B28] dark:text-white"
+                    />
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Education, Skills & Certifications */}
             <section className="rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200 dark:border-white/10 p-5 shadow-xs space-y-4">
               <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
-                4. Education &amp; Skills
+                5. Education, Skills &amp; Certifications
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <input
@@ -427,6 +677,38 @@ export function BuilderPage() {
                   </button>
                 ))}
               </div>
+
+              <form onSubmit={handleAddCert} className="flex gap-2 pt-1">
+                <input
+                  type="text"
+                  placeholder="Add certification (e.g. AWS Cloud Practitioner)"
+                  value={newCert}
+                  onChange={(e) => setNewCert(e.target.value)}
+                  className="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white"
+                />
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-[#060B28] dark:text-white text-xs font-semibold hover:bg-slate-200 transition-colors"
+                >
+                  Add
+                </button>
+              </form>
+
+              {certifications.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {certifications.map((cert, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => handleRemoveCert(idx)}
+                      title="Click to remove"
+                      className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/15 text-xs font-medium text-[#060B28] dark:text-slate-100 hover:bg-rose-50"
+                    >
+                      {typeof cert === 'string' ? cert : cert.name} &times;
+                    </button>
+                  ))}
+                </div>
+              )}
             </section>
           </div>
 
@@ -435,7 +717,7 @@ export function BuilderPage() {
             <div className="print-only-sheet rounded-2xl bg-white border border-slate-200 dark:border-white/15 shadow-[0_24px_60px_-18px_rgba(8,13,43,0.16)] dark:shadow-[0_24px_60px_-18px_rgba(0,0,0,0.65)] overflow-hidden">
               <div className="no-print px-5 py-3 bg-slate-50 dark:bg-[#0B1442] border-b border-slate-200 dark:border-white/10 flex items-center justify-between text-xs text-slate-500 dark:text-slate-300">
                 <span className="font-semibold text-[#060B28] dark:text-white">Live Resume Preview</span>
-                <span>Updates automatically as you type</span>
+                <span>{activeResumeId ? 'Auto-saved to workspace' : 'Updates automatically as you type'}</span>
               </div>
               <div className="min-h-[680px]">
                 <ResumeDocument templateId={templateId} data={resume} />

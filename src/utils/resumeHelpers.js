@@ -1,0 +1,334 @@
+import { RESUME_TEMPLATES } from '../data/templates';
+
+/**
+ * Creates a clean blank resume data payload prefilled with user contact info when available.
+ */
+export function createBlankResumeData(user) {
+  return {
+    fullName: user?.name || '',
+    role: '',
+    email: user?.email || '',
+    phone: '',
+    location: '',
+    links: '',
+    summary: '',
+    experience: [],
+    education: {
+      degree: '',
+      school: '',
+      year: '',
+    },
+    skills: [],
+    projects: [],
+    certifications: [],
+  };
+}
+
+/**
+ * Creates resume data cloned from a template sample, optionally overriding owner identity.
+ */
+export function createTemplateResumeData(templateId, user) {
+  const tpl = RESUME_TEMPLATES.find((item) => item.id === templateId) || RESUME_TEMPLATES[0];
+  const sample = structuredClone(tpl.sample);
+  return {
+    ...sample,
+    certifications: Array.isArray(sample.certifications) ? sample.certifications : [],
+    ...(user?.name ? { fullName: user.name } : {}),
+    ...(user?.email ? { email: user.email } : {}),
+  };
+}
+
+/**
+ * Calculates real completeness percentage and itemized checks for a single resume object.
+ */
+export function calculateResumeProgress(data) {
+  const safe = data || {};
+  const experience = Array.isArray(safe.experience) ? safe.experience : [];
+  const skills = Array.isArray(safe.skills) ? safe.skills : [];
+  const projects = Array.isArray(safe.projects) ? safe.projects : [];
+  const certifications = Array.isArray(safe.certifications) ? safe.certifications : [];
+  const education = safe.education || {};
+
+  const checks = [
+    {
+      key: 'contact',
+      label: 'Contact information',
+      pass: Boolean(safe.fullName?.trim() && safe.email?.trim() && (safe.phone?.trim() || safe.location?.trim())),
+      pts: 20,
+    },
+    {
+      key: 'summary',
+      label: 'Professional summary',
+      pass: (safe.summary?.trim().length || 0) >= 35,
+      pts: 15,
+    },
+    {
+      key: 'experience',
+      label: 'Experience',
+      pass: experience.some((e) => Boolean(e?.title?.trim() && e?.company?.trim())),
+      pts: 20,
+    },
+    {
+      key: 'education',
+      label: 'Education',
+      pass: Boolean(education.degree?.trim() && education.school?.trim()),
+      pts: 15,
+    },
+    {
+      key: 'skills',
+      label: 'Skills',
+      pass: skills.length >= 3,
+      pts: 15,
+    },
+    {
+      key: 'projects',
+      label: 'Projects',
+      pass: projects.some((p) => Boolean(p?.name?.trim())),
+      pts: 10,
+    },
+    {
+      key: 'certifications',
+      label: 'Certifications',
+      pass: certifications.some((c) => Boolean(c?.name?.trim() || (typeof c === 'string' && c.trim()))),
+      pts: 5,
+    },
+  ];
+
+  const score = checks.reduce((sum, item) => sum + (item.pass ? item.pts : 0), 0);
+  const completedCount = checks.filter((item) => item.pass).length;
+
+  return {
+    score,
+    completedCount,
+    totalCount: checks.length,
+    checks,
+    missing: checks.filter((item) => !item.pass),
+  };
+}
+
+/**
+ * Calculates profile completion from actual user profile fields across the 6 core sections.
+ */
+export function calculateProfileProgress(profile, latestResume) {
+  const p = profile || {};
+  const r = latestResume?.data || {};
+
+  const fullName = p.fullName?.trim() || r.fullName?.trim();
+  const email = p.email?.trim() || r.email?.trim();
+  const phoneOrLocation = p.phone?.trim() || p.location?.trim() || r.phone?.trim() || r.location?.trim();
+
+  const educationList = Array.isArray(p.education) ? p.education : [];
+  const hasProfileEdu = educationList.some((ed) => Boolean(ed?.degree?.trim() && ed?.school?.trim()));
+  const hasResumeEdu = Boolean(r.education?.degree?.trim() && r.education?.school?.trim());
+
+  const profileSkills = Array.isArray(p.skills) ? p.skills : [];
+  const resumeSkills = Array.isArray(r.skills) ? r.skills : [];
+
+  const profileProjects = Array.isArray(p.projects) ? p.projects : [];
+  const resumeProjects = Array.isArray(r.projects) ? r.projects : [];
+
+  const profileExp = Array.isArray(p.experience) ? p.experience : [];
+  const resumeExp = Array.isArray(r.experience) ? r.experience : [];
+
+  const profileCerts = Array.isArray(p.certifications) ? p.certifications : [];
+  const resumeCerts = Array.isArray(r.certifications) ? r.certifications : [];
+
+  const sections = [
+    {
+      key: 'contact',
+      label: 'Contact information',
+      completed: Boolean(fullName && email && phoneOrLocation),
+      hint: 'Add your name, email, and phone or location',
+    },
+    {
+      key: 'education',
+      label: 'Education',
+      completed: hasProfileEdu || hasResumeEdu,
+      hint: 'Add your degree and institution',
+    },
+    {
+      key: 'skills',
+      label: 'Skills',
+      completed: profileSkills.length >= 3 || resumeSkills.length >= 3,
+      hint: 'List at least 3 key skills',
+    },
+    {
+      key: 'projects',
+      label: 'Projects',
+      completed:
+        profileProjects.some((item) => Boolean(item?.name?.trim())) ||
+        resumeProjects.some((item) => Boolean(item?.name?.trim())),
+      hint: 'Highlight at least 1 relevant project',
+    },
+    {
+      key: 'experience',
+      label: 'Experience',
+      completed:
+        profileExp.some((item) => Boolean(item?.title?.trim())) ||
+        resumeExp.some((item) => Boolean(item?.title?.trim())),
+      hint: 'Add work, internship, or leadership experience',
+    },
+    {
+      key: 'certifications',
+      label: 'Certifications',
+      completed:
+        profileCerts.some((item) => Boolean(item?.name?.trim() || (typeof item === 'string' && item.trim()))) ||
+        resumeCerts.some((item) => Boolean(item?.name?.trim() || (typeof item === 'string' && item.trim()))),
+      hint: 'Include certifications or credentials',
+    },
+  ];
+
+  const completedCount = sections.filter((s) => s.completed).length;
+  const percentage = Math.round((completedCount / sections.length) * 100);
+
+  return {
+    percentage,
+    completedCount,
+    totalCount: sections.length,
+    sections,
+    missingSections: sections.filter((s) => !s.completed),
+  };
+}
+
+/**
+ * Deterministic client-side resume structure & readability analyzer.
+ */
+export function analyzeResumeData(data) {
+  const safe = data || {};
+  const progress = calculateResumeProgress(safe);
+  const experience = Array.isArray(safe.experience) ? safe.experience : [];
+  const skills = Array.isArray(safe.skills) ? safe.skills : [];
+  const projects = Array.isArray(safe.projects) ? safe.projects : [];
+  const allBullets = experience.flatMap((exp) => (Array.isArray(exp.bullets) ? exp.bullets : []));
+
+  const wordCount = [
+    safe.fullName,
+    safe.role,
+    safe.summary,
+    safe.education?.degree,
+    safe.education?.school,
+    ...allBullets,
+    ...projects.map((p) => `${p.name || ''} ${p.detail || ''}`),
+    ...skills,
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean).length;
+
+  const hasMetrics = allBullets.some((b) => /\d+%|\d+\+|\$\d+|\d+x|\b\d{2,}\b/i.test(b));
+  const hasActionVerbs = allBullets.some((b) =>
+    /^(built|led|designed|developed|implemented|created|improved|launched|managed|analyzed|coordinated|optimized|standardized|maintained|hosted|reviewed|wrote)/i.test(
+      b.trim(),
+    ),
+  );
+
+  const findings = [
+    {
+      id: 'contact',
+      title: 'Contact & Identity Completeness',
+      status: progress.checks.find((c) => c.key === 'contact')?.pass ? 'pass' : 'warning',
+      detail: progress.checks.find((c) => c.key === 'contact')?.pass
+        ? 'Full name, email, and location/phone are clearly present.'
+        : 'Add complete contact details (name, email, phone or location) so recruiters can reach you.',
+    },
+    {
+      id: 'summary',
+      title: 'Summary Clarity & Length',
+      status: (safe.summary?.trim().length || 0) >= 60 ? 'pass' : 'warning',
+      detail:
+        (safe.summary?.trim().length || 0) >= 60
+          ? `Strong summary length (${safe.summary.trim().length} characters).`
+          : 'Expand your professional summary to 2–3 concise sentences tailored to your target role.',
+    },
+    {
+      id: 'bullets',
+      title: 'Action Verbs in Experience Bullets',
+      status: allBullets.length > 0 && hasActionVerbs ? 'pass' : 'warning',
+      detail:
+        allBullets.length === 0
+          ? 'No experience bullets found yet. Add bullet points describing your impact.'
+          : hasActionVerbs
+            ? 'Experience bullets lead with clear action verbs.'
+            : 'Start experience bullets with strong action verbs (e.g., Built, Led, Designed, Optimized).',
+    },
+    {
+      id: 'metrics',
+      title: 'Quantified Outcomes & Metrics',
+      status: hasMetrics ? 'pass' : 'info',
+      detail: hasMetrics
+        ? 'Includes measurable numbers or scope indicators.'
+        : 'Consider adding numbers (%, users, team size, time saved) to strengthen impact.',
+    },
+    {
+      id: 'skills',
+      title: 'ATS Keyword & Skills Coverage',
+      status: skills.length >= 5 ? 'pass' : skills.length >= 3 ? 'info' : 'warning',
+      detail:
+        skills.length >= 5
+          ? `${skills.length} relevant skills listed for ATS keyword matching.`
+          : `Currently ${skills.length} skill(s) listed. Aim for 5–8 focused technical or domain skills.`,
+    },
+    {
+      id: 'length',
+      title: 'Overall Document Density',
+      status: wordCount >= 90 && wordCount <= 550 ? 'pass' : 'info',
+      detail:
+        wordCount < 90
+          ? `Currently ${wordCount} words. Add more project or experience detail for a balanced one-page resume.`
+          : wordCount > 550
+            ? `Currently ${wordCount} words. Trim older bullets to keep your one-page layout scannable.`
+            : `Balanced content density (${wordCount} words) suited for a clean single-page resume.`,
+    },
+  ];
+
+  const passCount = findings.filter((f) => f.status === 'pass').length;
+  const infoCount = findings.filter((f) => f.status === 'info').length;
+  const overallScore = Math.round(((passCount + infoCount * 0.5) / findings.length) * 100);
+
+  return {
+    overallScore,
+    wordCount,
+    bulletCount: allBullets.length,
+    skillCount: skills.length,
+    findings,
+  };
+}
+
+/**
+ * Formats an ISO timestamp into a clean human-readable date or relative string.
+ */
+export function formatRelativeDate(isoString) {
+  if (!isoString) return 'Never';
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return 'Unknown';
+
+  const diffMs = Date.now() - date.getTime();
+  const diffSec = Math.floor(diffMs / 1000);
+  if (diffSec < 45) return 'Just now';
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin}m ago`;
+  const diffHrs = Math.floor(diffMin / 60);
+  if (diffHrs < 24) return `${diffHrs}h ago`;
+  const diffDays = Math.floor(diffHrs / 24);
+  if (diffDays < 7) return `${diffDays}d ago`;
+
+  return date.toLocaleDateString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+}
+
+export function formatShortDateTime(isoString) {
+  if (!isoString) return '—';
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return '—';
+  return date.toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+}

@@ -1,0 +1,412 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useAuth } from './AuthContext';
+import { RESUME_TEMPLATES } from '../data/templates';
+import { createBlankResumeData, createTemplateResumeData } from '../utils/resumeHelpers';
+
+const WORKSPACE_STORAGE_PREFIX = 'resunova-workspace-v1:';
+
+function getStorageKey(email) {
+  if (!email) return null;
+  return `${WORKSPACE_STORAGE_PREFIX}${email.trim().toLowerCase()}`;
+}
+
+function createInitialProfile(user) {
+  return {
+    fullName: user?.name || '',
+    email: user?.email || '',
+    phone: '',
+    location: '',
+    headline: '',
+    links: '',
+    education: [],
+    skills: [],
+    projects: [],
+    experience: [],
+    certifications: [],
+  };
+}
+
+function createDefaultWorkspace(user) {
+  return {
+    resumes: [],
+    profile: createInitialProfile(user),
+    activities: [],
+    notifications: [],
+    feedbacks: [],
+  };
+}
+
+function loadUserWorkspace(user) {
+  const key = getStorageKey(user?.email);
+  if (!key || typeof window === 'undefined') {
+    return createDefaultWorkspace(user);
+  }
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return createDefaultWorkspace(user);
+    const parsed = JSON.parse(raw);
+    return {
+      resumes: Array.isArray(parsed.resumes) ? parsed.resumes : [],
+      profile: {
+        ...createInitialProfile(user),
+        ...(parsed.profile || {}),
+      },
+      activities: Array.isArray(parsed.activities) ? parsed.activities : [],
+      notifications: Array.isArray(parsed.notifications) ? parsed.notifications : [],
+      feedbacks: Array.isArray(parsed.feedbacks) ? parsed.feedbacks : [],
+    };
+  } catch {
+    return createDefaultWorkspace(user);
+  }
+}
+
+function makeId(prefix = 'id') {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return `${prefix}-${crypto.randomUUID()}`;
+  }
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+const ResumeWorkspaceContext = createContext(null);
+
+export function ResumeWorkspaceProvider({ children }) {
+  const { user } = useAuth();
+  const [workspace, setWorkspace] = useState(() => loadUserWorkspace(user));
+
+  // Reload workspace whenever the authenticated user changes
+  useEffect(() => {
+    setWorkspace(loadUserWorkspace(user));
+  }, [user?.email, user?.name]);
+
+  // Persist workspace strictly scoped to the authenticated user's key
+  useEffect(() => {
+    const key = getStorageKey(user?.email);
+    if (!key || typeof window === 'undefined') return;
+    try {
+      window.localStorage.setItem(key, JSON.stringify(workspace));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [workspace, user?.email]);
+
+  const appendEvent = (prev, { type, title, detail }) => {
+    const now = new Date().toISOString();
+    const activity = {
+      id: makeId('act'),
+      type,
+      title,
+      detail,
+      timestamp: now,
+    };
+    const notification = {
+      id: makeId('notif'),
+      title,
+      detail,
+      timestamp: now,
+      read: false,
+    };
+    return {
+      activities: [activity, ...prev.activities].slice(0, 30),
+      notifications: [notification, ...prev.notifications].slice(0, 15),
+    };
+  };
+
+  const createResume = useCallback(
+    ({ title, templateId = RESUME_TEMPLATES[0].id, mode = 'template', initialData } = {}) => {
+      const now = new Date().toISOString();
+      const tpl = RESUME_TEMPLATES.find((t) => t.id === templateId) || RESUME_TEMPLATES[0];
+      const data =
+        initialData ||
+        (mode === 'blank'
+          ? createBlankResumeData(user)
+          : createTemplateResumeData(tpl.id, user));
+
+      const cleanTitle =
+        title?.trim() ||
+        (mode === 'blank' ? 'Untitled Resume' : `${tpl.name} Resume`);
+
+      const newResume = {
+        id: makeId('res'),
+        title: cleanTitle,
+        templateId: tpl.id,
+        data,
+        isCompleted: false,
+        createdAt: now,
+        updatedAt: now,
+        lastExportedAt: null,
+      };
+
+      setWorkspace((prev) => {
+        const logs = appendEvent(prev, {
+          type: mode === 'blank' ? 'resume_created' : 'template_selected',
+          title: mode === 'blank' ? 'Resume created' : 'Template selected',
+          detail: `"${cleanTitle}" using ${tpl.name}`,
+        });
+        return {
+          ...prev,
+          resumes: [newResume, ...prev.resumes],
+          ...logs,
+        };
+      });
+
+      return newResume;
+    },
+    [user],
+  );
+
+  const updateResume = useCallback((resumeId, patch, { logUpdate = true } = {}) => {
+    const now = new Date().toISOString();
+    setWorkspace((prev) => {
+      const target = prev.resumes.find((r) => r.id === resumeId);
+      if (!target) return prev;
+
+      const updatedTitle = patch.title !== undefined ? patch.title : target.title;
+      const updated = prev.resumes.map((r) =>
+        r.id === resumeId
+          ? {
+              ...r,
+              ...patch,
+              updatedAt: now,
+            }
+          : r,
+      );
+
+      let nextEvents = {};
+      if (logUpdate) {
+        nextEvents = appendEvent(prev, {
+          type: 'resume_updated',
+          title: 'Resume updated',
+          detail: `Saved changes to "${updatedTitle}"`,
+        });
+      }
+
+      return {
+        ...prev,
+        resumes: updated,
+        ...nextEvents,
+      };
+    });
+  }, []);
+
+  const renameResume = useCallback((resumeId, nextTitle) => {
+    const clean = nextTitle?.trim();
+    if (!clean) return false;
+    const now = new Date().toISOString();
+
+    setWorkspace((prev) => {
+      const target = prev.resumes.find((r) => r.id === resumeId);
+      if (!target || target.title === clean) return prev;
+
+      const logs = appendEvent(prev, {
+        type: 'resume_renamed',
+        title: 'Resume renamed',
+        detail: `Renamed "${target.title}" to "${clean}"`,
+      });
+
+      return {
+        ...prev,
+        resumes: prev.resumes.map((r) =>
+          r.id === resumeId ? { ...r, title: clean, updatedAt: now } : r,
+        ),
+        ...logs,
+      };
+    });
+    return true;
+  }, []);
+
+  const duplicateResume = useCallback(
+    (resumeId) => {
+      const source = workspace.resumes.find((r) => r.id === resumeId);
+      if (!source) return null;
+
+      const now = new Date().toISOString();
+      const copyTitle = `${source.title} (Copy)`;
+      const createdCopy = {
+        ...structuredClone(source),
+        id: makeId('res'),
+        title: copyTitle,
+        createdAt: now,
+        updatedAt: now,
+        lastExportedAt: null,
+      };
+
+      setWorkspace((prev) => {
+        const logs = appendEvent(prev, {
+          type: 'resume_created',
+          title: 'Resume duplicated',
+          detail: `Created "${copyTitle}" from "${source.title}"`,
+        });
+
+        return {
+          ...prev,
+          resumes: [createdCopy, ...prev.resumes],
+          ...logs,
+        };
+      });
+
+      return createdCopy;
+    },
+    [workspace.resumes],
+  );
+
+  const deleteResume = useCallback((resumeId) => {
+    setWorkspace((prev) => {
+      const target = prev.resumes.find((r) => r.id === resumeId);
+      if (!target) return prev;
+
+      const logs = appendEvent(prev, {
+        type: 'resume_deleted',
+        title: 'Resume deleted',
+        detail: `Removed "${target.title}"`,
+      });
+
+      return {
+        ...prev,
+        resumes: prev.resumes.filter((r) => r.id !== resumeId),
+        ...logs,
+      };
+    });
+  }, []);
+
+  const toggleResumeComplete = useCallback((resumeId) => {
+    const now = new Date().toISOString();
+    setWorkspace((prev) => {
+      const target = prev.resumes.find((r) => r.id === resumeId);
+      if (!target) return prev;
+      const nextState = !target.isCompleted;
+
+      const logs = appendEvent(prev, {
+        type: 'resume_updated',
+        title: nextState ? 'Resume marked complete' : 'Resume marked in progress',
+        detail: `"${target.title}"`,
+      });
+
+      return {
+        ...prev,
+        resumes: prev.resumes.map((r) =>
+          r.id === resumeId ? { ...r, isCompleted: nextState, updatedAt: now } : r,
+        ),
+        ...logs,
+      };
+    });
+  }, []);
+
+  const recordResumeExport = useCallback((resumeId, fallbackTitle = 'Resume') => {
+    const now = new Date().toISOString();
+    setWorkspace((prev) => {
+      const target = resumeId ? prev.resumes.find((r) => r.id === resumeId) : null;
+      const label = target?.title || fallbackTitle;
+
+      const logs = appendEvent(prev, {
+        type: 'resume_exported',
+        title: 'Resume exported',
+        detail: `Exported "${label}" as PDF`,
+      });
+
+      return {
+        ...prev,
+        resumes: target
+          ? prev.resumes.map((r) =>
+              r.id === resumeId ? { ...r, lastExportedAt: now, updatedAt: now } : r,
+            )
+          : prev.resumes,
+        ...logs,
+      };
+    });
+  }, []);
+
+  const updateProfile = useCallback((nextProfile) => {
+    setWorkspace((prev) => {
+      const logs = appendEvent(prev, {
+        type: 'profile_updated',
+        title: 'Profile updated',
+        detail: 'Saved career profile details',
+      });
+      return {
+        ...prev,
+        profile: {
+          ...prev.profile,
+          ...nextProfile,
+        },
+        ...logs,
+      };
+    });
+  }, []);
+
+  const markAllNotificationsRead = useCallback(() => {
+    setWorkspace((prev) => ({
+      ...prev,
+      notifications: prev.notifications.map((n) => ({ ...n, read: true })),
+    }));
+  }, []);
+
+  const submitFeedback = useCallback(({ category, rating, message }) => {
+    const now = new Date().toISOString();
+    const entry = {
+      id: makeId('fb'),
+      category,
+      rating,
+      message: message.trim(),
+      createdAt: now,
+    };
+    setWorkspace((prev) => ({
+      ...prev,
+      feedbacks: [entry, ...prev.feedbacks],
+    }));
+    return entry;
+  }, []);
+
+  const unreadNotificationsCount = useMemo(
+    () => workspace.notifications.filter((n) => !n.read).length,
+    [workspace.notifications],
+  );
+
+  const value = useMemo(
+    () => ({
+      resumes: workspace.resumes,
+      profile: workspace.profile,
+      activities: workspace.activities,
+      notifications: workspace.notifications,
+      feedbacks: workspace.feedbacks,
+      unreadNotificationsCount,
+      createResume,
+      updateResume,
+      renameResume,
+      duplicateResume,
+      deleteResume,
+      toggleResumeComplete,
+      recordResumeExport,
+      updateProfile,
+      markAllNotificationsRead,
+      submitFeedback,
+    }),
+    [
+      workspace,
+      unreadNotificationsCount,
+      createResume,
+      updateResume,
+      renameResume,
+      duplicateResume,
+      deleteResume,
+      toggleResumeComplete,
+      recordResumeExport,
+      updateProfile,
+      markAllNotificationsRead,
+      submitFeedback,
+    ],
+  );
+
+  return (
+    <ResumeWorkspaceContext.Provider value={value}>
+      {children}
+    </ResumeWorkspaceContext.Provider>
+  );
+}
+
+export function useResumeWorkspace() {
+  const ctx = useContext(ResumeWorkspaceContext);
+  if (!ctx) {
+    throw new Error('useResumeWorkspace must be used inside ResumeWorkspaceProvider');
+  }
+  return ctx;
+}
