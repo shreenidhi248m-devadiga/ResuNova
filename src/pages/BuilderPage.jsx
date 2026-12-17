@@ -19,7 +19,12 @@ import { ResuNovaLogo } from '../components/ResuNovaLogo';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { useAuth } from '../context/AuthContext';
 import { useResumeWorkspace } from '../context/ResumeWorkspaceContext';
-import { calculateResumeProgress, createTemplateResumeData } from '../utils/resumeHelpers';
+import { SectionHeroBanner } from '../components/dashboard/SectionHeroBanner';
+import {
+  calculateResumeProgress,
+  createTemplateResumeData,
+  formatDisplayName,
+} from '../utils/resumeHelpers';
 
 export function BuilderPage() {
   const navigate = useNavigate();
@@ -283,7 +288,7 @@ export function BuilderPage() {
   const projects = Array.isArray(resume.projects) ? resume.projects : [];
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top_left,_rgba(124,59,255,0.12),_transparent_50%),radial-gradient(ellipse_at_bottom_right,_rgba(56,200,255,0.14),_transparent_50%),linear-gradient(180deg,_#EDF2FF_0%,_#F5F3FF_55%,_#E9F4FF_100%)] dark:bg-[radial-gradient(ellipse_at_top_left,_rgba(124,59,255,0.2),_transparent_50%),linear-gradient(180deg,_#081038_0%,_#050922_100%)] text-[#060B28] dark:text-slate-100 flex flex-col transition-colors duration-200">
+    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top_right,_rgba(38,139,255,0.06),_transparent_50%),radial-gradient(ellipse_at_top_left,_rgba(116,59,255,0.05),_transparent_45%),linear-gradient(180deg,_#F4F6FD_0%,_#F7F8FD_100%)] dark:bg-[radial-gradient(ellipse_at_top_left,_rgba(124,59,255,0.2),_transparent_50%),linear-gradient(180deg,_#081038_0%,_#050922_100%)] text-[#060B28] dark:text-slate-100 flex flex-col transition-colors duration-200">
       {/* Builder Header */}
       <header className="no-print sticky top-0 z-40 bg-white/90 dark:bg-[#060B28]/90 backdrop-blur-md border-b border-slate-200 dark:border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
@@ -317,7 +322,7 @@ export function BuilderPage() {
             {user && (
               <span className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-white/10 text-xs font-semibold text-[#060B28] dark:text-slate-100">
                 <User className="w-3.5 h-3.5 text-[#268BFF] dark:text-[#38D0FF]" />
-                {user.name}
+                {formatDisplayName(user.name, user.email)}
               </span>
             )}
             {activeResumeId && (
@@ -368,7 +373,17 @@ export function BuilderPage() {
       </header>
 
       {/* Main Split Workspace */}
-      <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+        <div className="no-print">
+          <SectionHeroBanner
+            badge="Live Resume Studio"
+            icon={Sparkles}
+            title={resumeTitle.trim() || 'Untitled Resume'}
+            highlight={`· ${strength.score}% Ready`}
+            description="Edit any section on the left to update your print-sharp resume preview in real time."
+          />
+        </div>
+
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Editor Panel */}
           <div className="no-print lg:col-span-5 space-y-6">

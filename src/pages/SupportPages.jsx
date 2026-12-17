@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { CheckCircle2, Send } from 'lucide-react';
+import { CheckCircle2, LifeBuoy, Scale, Send, Shield } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
+import { SectionHeroBanner } from '../components/dashboard/SectionHeroBanner';
 
 export function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
@@ -16,20 +17,18 @@ export function ContactPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-b from-[#EDF2FF] via-[#F6F3FF] to-[#EAF5FF] dark:from-[#081038] dark:via-[#050922] dark:to-[#050922] text-[#060B28] dark:text-slate-100 transition-colors duration-200">
+    <div className="min-h-screen flex flex-col bg-[radial-gradient(ellipse_at_top_right,_rgba(38,139,255,0.08),_transparent_50%),linear-gradient(180deg,_#F4F6FD_0%,_#F7F8FD_100%)] dark:bg-[#050922] text-[#060B28] dark:text-slate-100 transition-colors duration-200">
       <Navbar />
-      <main className="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-        <span className="text-xs font-semibold uppercase tracking-widest text-[#268BFF] dark:text-[#38D0FF]">
-          Support
-        </span>
-        <h1 className="font-display text-3xl sm:text-4xl font-bold mt-2">
-          Contact ResuNova
-        </h1>
-        <p className="text-slate-600 dark:text-slate-300 mt-3">
-          Questions about templates, resume formatting, or your account? Send us a note and our team will respond promptly.
-        </p>
+      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-6">
+        <SectionHeroBanner
+          badge="Support"
+          icon={LifeBuoy}
+          title="Contact"
+          highlight="ResuNova"
+          description="Questions about templates, resume formatting, or your account? Send us a note and our team will respond promptly."
+        />
 
-        <div className="mt-8 rounded-2xl border border-slate-200 dark:border-white/15 bg-slate-50/60 dark:bg-[#0B1442] p-6 sm:p-8">
+        <div className="rounded-2xl border border-slate-200/85 dark:border-white/15 bg-white dark:bg-[#0B1442] shadow-[0_8px_28px_-14px_rgba(8,13,43,0.12)] p-6 sm:p-8">
           {submitted ? (
             <div className="text-center py-8 space-y-3">
               <CheckCircle2 className="w-10 h-10 text-emerald-500 mx-auto" />
@@ -42,48 +41,51 @@ export function ContactPage() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="contact-name" className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">
+                  <label htmlFor="contact-name" className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
                     Name
                   </label>
                   <input
                     id="contact-name"
                     type="text"
                     required
+                    placeholder="Enter your name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:outline-none focus:border-[#268BFF]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:bg-white focus:outline-none focus:border-[#268BFF]"
                   />
                 </div>
                 <div>
-                  <label htmlFor="contact-email" className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">
+                  <label htmlFor="contact-email" className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
                     Email
                   </label>
                   <input
                     id="contact-email"
                     type="email"
                     required
+                    placeholder="Enter your email ID"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:outline-none focus:border-[#268BFF]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:bg-white focus:outline-none focus:border-[#268BFF]"
                   />
                 </div>
               </div>
               <div>
-                <label htmlFor="contact-message" className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">
+                <label htmlFor="contact-message" className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
                   Message
                 </label>
                 <textarea
                   id="contact-message"
                   rows={4}
                   required
+                  placeholder="How can we help?"
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:outline-none focus:border-[#268BFF]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:bg-white focus:outline-none focus:border-[#268BFF]"
                 />
               </div>
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[#7C3BFF] via-[#268BFF] to-[#38C8FF] shadow-md hover:brightness-105 transition-all"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[#7C3BFF] via-[#268BFF] to-[#38C8FF] shadow-md hover:brightness-105 transition-all cursor-pointer"
               >
                 <Send className="w-4 h-4" />
                 Send Message
@@ -99,17 +101,18 @@ export function ContactPage() {
 
 export function PrivacyPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-b from-[#EDF2FF] via-[#F6F3FF] to-[#EAF5FF] dark:from-[#081038] dark:via-[#050922] dark:to-[#050922] text-[#060B28] dark:text-slate-100 transition-colors duration-200">
+    <div className="min-h-screen flex flex-col bg-[radial-gradient(ellipse_at_top_right,_rgba(38,139,255,0.08),_transparent_50%),linear-gradient(180deg,_#F4F6FD_0%,_#F7F8FD_100%)] dark:bg-[#050922] text-[#060B28] dark:text-slate-100 transition-colors duration-200">
       <Navbar />
-      <main className="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 space-y-6">
-        <span className="text-xs font-semibold uppercase tracking-widest text-[#268BFF] dark:text-[#38D0FF]">
-          Legal
-        </span>
-        <h1 className="font-display text-3xl sm:text-4xl font-bold">
-          Privacy Policy
-        </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">Effective Date: 2026</p>
-        <div className="space-y-4 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-6">
+        <SectionHeroBanner
+          badge="Legal"
+          icon={Shield}
+          title="Privacy"
+          highlight="Policy"
+          description="Effective Date: 2026 — How ResuNova protects and handles your career information."
+        />
+
+        <div className="rounded-2xl border border-slate-200/85 dark:border-white/15 bg-white dark:bg-[#0B1442] shadow-[0_8px_28px_-14px_rgba(8,13,43,0.12)] p-6 sm:p-8 space-y-4 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
           <p>
             ResuNova respects your privacy and handles the career information you provide solely to help you build, preview, and export your resume documents.
           </p>
@@ -125,17 +128,18 @@ export function PrivacyPage() {
 
 export function TermsPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-b from-[#EDF2FF] via-[#F6F3FF] to-[#EAF5FF] dark:from-[#081038] dark:via-[#050922] dark:to-[#050922] text-[#060B28] dark:text-slate-100 transition-colors duration-200">
+    <div className="min-h-screen flex flex-col bg-[radial-gradient(ellipse_at_top_right,_rgba(38,139,255,0.08),_transparent_50%),linear-gradient(180deg,_#F4F6FD_0%,_#F7F8FD_100%)] dark:bg-[#050922] text-[#060B28] dark:text-slate-100 transition-colors duration-200">
       <Navbar />
-      <main className="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 space-y-6">
-        <span className="text-xs font-semibold uppercase tracking-widest text-[#7C3BFF] dark:text-[#38D0FF]">
-          Legal
-        </span>
-        <h1 className="font-display text-3xl sm:text-4xl font-bold">
-          Terms of Service
-        </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">Effective Date: 2026</p>
-        <div className="space-y-4 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-6">
+        <SectionHeroBanner
+          badge="Legal"
+          icon={Scale}
+          title="Terms of"
+          highlight="Service"
+          description="Effective Date: 2026 — Clear ownership and usage terms for your ResuNova workspace."
+        />
+
+        <div className="rounded-2xl border border-slate-200/85 dark:border-white/15 bg-white dark:bg-[#0B1442] shadow-[0_8px_28px_-14px_rgba(8,13,43,0.12)] p-6 sm:p-8 space-y-4 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
           <p>
             By using ResuNova, you retain full ownership of all resume content, project descriptions, and exported PDF documents you create.
           </p>

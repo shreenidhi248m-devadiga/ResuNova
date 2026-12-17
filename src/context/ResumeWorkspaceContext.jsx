@@ -340,12 +340,14 @@ export function ResumeWorkspaceProvider({ children }) {
     }));
   }, []);
 
-  const submitFeedback = useCallback(({ category, rating, message }) => {
+  const submitFeedback = useCallback(({ category, rating, title, tags = [], message }) => {
     const now = new Date().toISOString();
     const entry = {
       id: makeId('fb'),
       category,
       rating,
+      title: title?.trim() || '',
+      tags: Array.isArray(tags) ? tags : [],
       message: message.trim(),
       createdAt: now,
     };
@@ -354,6 +356,13 @@ export function ResumeWorkspaceProvider({ children }) {
       feedbacks: [entry, ...prev.feedbacks],
     }));
     return entry;
+  }, []);
+
+  const deleteFeedback = useCallback((feedbackId) => {
+    setWorkspace((prev) => ({
+      ...prev,
+      feedbacks: prev.feedbacks.filter((f) => f.id !== feedbackId),
+    }));
   }, []);
 
   const unreadNotificationsCount = useMemo(
@@ -379,6 +388,7 @@ export function ResumeWorkspaceProvider({ children }) {
       updateProfile,
       markAllNotificationsRead,
       submitFeedback,
+      deleteFeedback,
     }),
     [
       workspace,
@@ -393,6 +403,7 @@ export function ResumeWorkspaceProvider({ children }) {
       updateProfile,
       markAllNotificationsRead,
       submitFeedback,
+      deleteFeedback,
     ],
   );
 

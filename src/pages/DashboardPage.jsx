@@ -56,6 +56,7 @@ export function DashboardPage() {
     updateProfile,
     markAllNotificationsRead,
     submitFeedback,
+    deleteFeedback,
   } = useResumeWorkspace();
 
   const activeSection = section && SECTION_META[section] ? section : 'overview';
@@ -253,7 +254,11 @@ export function DashboardPage() {
           )}
 
           {activeSection === 'feedback' && (
-            <FeedbackView feedbacks={feedbacks} onSubmitFeedback={submitFeedback} />
+            <FeedbackView
+              feedbacks={feedbacks}
+              onSubmitFeedback={submitFeedback}
+              onDeleteFeedback={deleteFeedback}
+            />
           )}
 
           {activeSection === 'settings' && (
