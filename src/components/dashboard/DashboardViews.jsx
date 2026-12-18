@@ -32,6 +32,7 @@ import {
   calculateProfileProgress,
   calculateResumeProgress,
   formatRelativeDate,
+  sanitizePhoneInput,
 } from '../../utils/resumeHelpers';
 import { ResumeCard } from './ResumeCard';
 import { SectionHeroBanner } from './SectionHeroBanner';
@@ -550,7 +551,7 @@ export function SettingsProfileView({ profile, latestResume, onUpdateProfile }) 
   const [form, setForm] = useState(() => ({
     fullName: profile.fullName || '',
     email: profile.email || '',
-    phone: profile.phone || '',
+    phone: sanitizePhoneInput(profile.phone || ''),
     location: profile.location || '',
     headline: profile.headline || '',
     degree: profile.education?.[0]?.degree || '',
@@ -564,6 +565,7 @@ export function SettingsProfileView({ profile, latestResume, onUpdateProfile }) 
     certIssuer: profile.certifications?.[0]?.issuer || '',
   }));
   const [savedMsg, setSavedMsg] = useState('');
+  const [phoneError, setPhoneError] = useState('');
 
   const liveProfilePayload = useMemo(
     () => ({
@@ -600,6 +602,11 @@ export function SettingsProfileView({ profile, latestResume, onUpdateProfile }) 
 
   const handleSave = (e) => {
     e.preventDefault();
+    if (form.phone && form.phone.length !== 10) {
+      setPhoneError('Phone number must be exactly 10 digits.');
+      return;
+    }
+    setPhoneError('');
     onUpdateProfile(liveProfilePayload);
     setSavedMsg('Career profile saved successfully.');
     setTimeout(() => setSavedMsg(''), 3000);
@@ -658,13 +665,25 @@ export function SettingsProfileView({ profile, latestResume, onUpdateProfile }) 
               onChange={(e) => setForm({ ...form, email: e.target.value })}
               className="px-3.5 py-2.5 rounded-xl bg-slate-50/70 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#080D2B] dark:text-white focus:bg-white focus:outline-none focus:border-[#268BFF]"
             />
-            <input
-              type="text"
-              placeholder="Phone Number"
-              value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              className="px-3.5 py-2.5 rounded-xl bg-slate-50/70 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#080D2B] dark:text-white focus:bg-white focus:outline-none focus:border-[#268BFF]"
-            />
+            <div>
+              <input
+                type="tel"
+                inputMode="numeric"
+                maxLength={10}
+                pattern="[0-9]{10}"
+                placeholder="Phone Number (10 digits)"
+                value={form.phone}
+                onChange={(e) => {
+                  const digits = sanitizePhoneInput(e.target.value);
+                  setForm({ ...form, phone: digits });
+                  if (phoneError) setPhoneError('');
+                }}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#080D2B] dark:text-white focus:bg-white focus:outline-none focus:border-[#268BFF]"
+              />
+              {phoneError && (
+                <p className="text-xs text-rose-600 mt-1 font-medium">{phoneError}</p>
+              )}
+            </div>
             <input
               type="text"
               placeholder="City, Country"

@@ -345,3 +345,10 @@ export function formatDisplayName(rawName, email) {
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(' ');
 }
+
+/**
+ * Keeps numeric digits only, capped at 10 digits for phone fields.
+ */
+export function sanitizePhoneInput(value) {
+  return String(value || '').replace(/\D/g, '').slice(0, 10);
+}

@@ -24,6 +24,7 @@ import {
   calculateResumeProgress,
   createTemplateResumeData,
   formatDisplayName,
+  sanitizePhoneInput,
 } from '../utils/resumeHelpers';
 
 export function BuilderPage() {
@@ -489,11 +490,15 @@ export function BuilderPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Phone</label>
+                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Phone (10 digits)</label>
                   <input
-                    type="text"
+                    type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
+                    pattern="[0-9]{10}"
+                    placeholder="10-digit phone number"
                     value={resume.phone}
-                    onChange={(e) => handleFieldChange('phone', e.target.value)}
+                    onChange={(e) => handleFieldChange('phone', sanitizePhoneInput(e.target.value))}
                     className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:outline-none focus:border-[#268BFF]"
                   />
                 </div>
