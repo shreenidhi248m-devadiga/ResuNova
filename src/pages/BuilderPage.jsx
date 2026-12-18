@@ -20,6 +20,7 @@ import { ThemeToggle } from '../components/ThemeToggle';
 import { useAuth } from '../context/AuthContext';
 import { useResumeWorkspace } from '../context/ResumeWorkspaceContext';
 import { SectionHeroBanner } from '../components/dashboard/SectionHeroBanner';
+import { DegreeSearchInput } from '../components/DegreeSearchInput';
 import {
   calculateResumeProgress,
   createTemplateResumeData,
@@ -652,12 +653,11 @@ export function BuilderPage() {
                 5. Education, Skills &amp; Certifications
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <input
-                  type="text"
-                  placeholder="Degree"
+                <DegreeSearchInput
                   value={resume.education?.degree || ''}
-                  onChange={(e) => handleEducationChange('degree', e.target.value)}
-                  className="px-3 py-2 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white"
+                  onChange={(nextDegree) => handleEducationChange('degree', nextDegree)}
+                  placeholder="Search course / degree..."
+                  className="py-2 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:outline-none focus:border-[#268BFF]"
                 />
                 <input
                   type="text"

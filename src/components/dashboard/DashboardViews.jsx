@@ -37,6 +37,7 @@ import {
 import { ResumeCard } from './ResumeCard';
 import { SectionHeroBanner } from './SectionHeroBanner';
 import { TemplateCard } from './TemplateCard';
+import { DegreeSearchInput } from '../DegreeSearchInput';
 
 function EmptyWorkspaceState({ icon: Icon, badge, title, description, actionLabel, onAction }) {
   return (
@@ -699,12 +700,11 @@ export function SettingsProfileView({ profile, latestResume, onUpdateProfile }) 
             <h3 className="font-display text-sm font-bold text-[#080D2B] dark:text-white">
               2. Education &amp; Skills
             </h3>
-            <input
-              type="text"
-              placeholder="Degree (e.g. B.S. in Computer Science)"
+            <DegreeSearchInput
               value={form.degree}
-              onChange={(e) => setForm({ ...form, degree: e.target.value })}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#080D2B] dark:text-white focus:bg-white focus:outline-none focus:border-[#268BFF]"
+              onChange={(nextDegree) => setForm({ ...form, degree: nextDegree })}
+              placeholder="Search course / degree (e.g. B.Tech, BCA, MBA)..."
+              className="py-2.5 rounded-xl bg-slate-50/70 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#080D2B] dark:text-white focus:bg-white focus:outline-none focus:border-[#268BFF]"
             />
             <input
               type="text"
