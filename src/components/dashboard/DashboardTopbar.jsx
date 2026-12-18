@@ -4,17 +4,39 @@ import {
   CheckCheck,
   ChevronDown,
   ChevronRight,
+  Download,
+  FilePlus2,
   Files,
+  LayoutTemplate,
   LogOut,
   Menu,
+  MessageSquareText,
+  Pencil,
   Plus,
   Search,
   Settings,
+  Sparkles,
+  Trash2,
   User,
+  UserCheck,
   X,
 } from 'lucide-react';
 import { ThemeToggle } from '../ThemeToggle';
 import { formatDisplayName, formatRelativeDate } from '../../utils/resumeHelpers';
+
+const NOTIF_META = {
+  welcome: { icon: Sparkles, style: 'bg-[#743BFF]/12 text-[#743BFF] dark:text-[#A78BFA]' },
+  profile: { icon: UserCheck, style: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-300' },
+  profile_updated: { icon: UserCheck, style: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-300' },
+  template: { icon: LayoutTemplate, style: 'bg-[#268BFF]/12 text-[#268BFF] dark:text-[#38D0FF]' },
+  template_selected: { icon: LayoutTemplate, style: 'bg-[#268BFF]/12 text-[#268BFF] dark:text-[#38D0FF]' },
+  resume_created: { icon: FilePlus2, style: 'bg-[#268BFF]/12 text-[#268BFF] dark:text-[#38D0FF]' },
+  resume_updated: { icon: Pencil, style: 'bg-[#743BFF]/12 text-[#743BFF] dark:text-[#A78BFA]' },
+  resume_renamed: { icon: Pencil, style: 'bg-indigo-500/12 text-indigo-600 dark:text-indigo-300' },
+  resume_exported: { icon: Download, style: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-300' },
+  resume_deleted: { icon: Trash2, style: 'bg-rose-500/12 text-rose-600 dark:text-rose-400' },
+  feedback: { icon: MessageSquareText, style: 'bg-amber-500/12 text-amber-600 dark:text-amber-300' },
+};
 
 function getInitials(name, email) {
   const source = (name || email || 'U').trim();
@@ -34,7 +56,9 @@ export function DashboardTopbar({
   onCreateNewResume,
   notifications,
   unreadCount,
+  onMarkNotificationRead,
   onMarkAllRead,
+  onClearNotifications,
   user,
   onNavigateSection,
   onLogout,
@@ -167,55 +191,99 @@ export function DashboardTopbar({
               <div
                 role="region"
                 aria-label="Notifications"
-                className="absolute right-0 mt-2 w-80 rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200 dark:border-white/15 shadow-xl overflow-hidden z-40"
+                className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200 dark:border-white/15 shadow-2xl overflow-hidden z-40"
               >
-                <div className="px-4 py-3 border-b border-slate-100 dark:border-white/10 flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#080D2B] dark:text-white">
-                    Notifications
-                  </span>
-                  {unreadCount > 0 && (
-                    <button
-                      type="button"
-                      onClick={onMarkAllRead}
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#268BFF] hover:underline"
-                    >
-                      <CheckCheck className="w-3.5 h-3.5" />
-                      Mark all read
-                    </button>
-                  )}
+                <div className="px-4 py-3 border-b border-slate-100 dark:border-white/10 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-bold text-[#080D2B] dark:text-white">
+                      Notifications
+                    </span>
+                    {unreadCount > 0 && (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#268BFF]/12 text-[#268BFF] dark:text-[#38D0FF]">
+                        {unreadCount} new
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-2.5">
+                    {unreadCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={onMarkAllRead}
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#268BFF] hover:underline cursor-pointer"
+                      >
+                        <CheckCheck className="w-3.5 h-3.5" />
+                        Mark read
+                      </button>
+                    )}
+                    {notifications.length > 0 && onClearNotifications && (
+                      <button
+                        type="button"
+                        onClick={onClearNotifications}
+                        className="text-[11px] font-medium text-slate-400 hover:text-rose-500 transition-colors cursor-pointer"
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
                 </div>
 
-                <div className="max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-white/10">
+                <div className="max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-white/10">
                   {notifications.length === 0 ? (
-                    <div className="px-4 py-8 text-center">
+                    <div className="px-4 py-9 text-center">
+                      <Bell className="w-6 h-6 text-slate-300 dark:text-slate-600 mx-auto mb-2" />
                       <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-                        No notifications yet
+                        All caught up
                       </p>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-                        Your resume updates and exports will appear here.
+                        Resume updates, exports, and workspace tips will appear here.
                       </p>
                     </div>
                   ) : (
-                    notifications.slice(0, 6).map((item) => (
-                      <div
-                        key={item.id}
-                        className={`px-4 py-3 text-left ${
-                          item.read ? 'opacity-75' : 'bg-[#268BFF]/[0.04] dark:bg-[#268BFF]/10'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-semibold text-[#080D2B] dark:text-white">
-                            {item.title}
+                    notifications.slice(0, 8).map((item) => {
+                      const meta = NOTIF_META[item.type] || NOTIF_META.template;
+                      const Icon = meta.icon;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => {
+                            if (!item.read && onMarkNotificationRead) {
+                              onMarkNotificationRead(item.id);
+                            }
+                            setNotifOpen(false);
+                            if (item.actionPath) {
+                              onNavigateSection(item.actionPath);
+                            }
+                          }}
+                          className={`w-full px-4 py-3 text-left flex items-start gap-3 hover:bg-slate-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer ${
+                            item.read ? 'opacity-75' : 'bg-[#268BFF]/[0.04] dark:bg-[#268BFF]/10'
+                          }`}
+                        >
+                          <span
+                            className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${meta.style}`}
+                          >
+                            <Icon className="w-4 h-4" />
                           </span>
-                          <span className="text-[10px] text-slate-400 shrink-0">
-                            {formatRelativeDate(item.timestamp)}
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-300 mt-0.5 truncate">
-                          {item.detail}
-                        </p>
-                      </div>
-                    ))
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-semibold text-[#080D2B] dark:text-white truncate flex items-center gap-1.5">
+                                {!item.read && (
+                                  <span className="w-1.5 h-1.5 rounded-full bg-[#268BFF] shrink-0" />
+                                )}
+                                {item.title}
+                              </span>
+                              <span className="text-[10px] text-slate-400 shrink-0">
+                                {formatRelativeDate(item.timestamp)}
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-slate-500 dark:text-slate-300 mt-0.5 line-clamp-2 leading-relaxed">
+                              {item.detail}
+                            </p>
+                          </div>
+                        </button>
+                      );
+                    })
                   )}
                 </div>
               </div>

@@ -26,12 +26,46 @@ function createInitialProfile(user) {
   };
 }
 
+function createDefaultNotifications() {
+  const now = new Date().toISOString();
+  return [
+    {
+      id: 'notif-welcome',
+      type: 'welcome',
+      title: 'Welcome to ResuNova Studio',
+      detail: 'Start from a curated template or blank layout to build your first resume.',
+      actionPath: '/dashboard/create',
+      timestamp: now,
+      read: false,
+    },
+    {
+      id: 'notif-profile-tip',
+      type: 'profile',
+      title: 'Complete your career profile',
+      detail: 'Add education, skills, and projects to reach 100% profile readiness.',
+      actionPath: '/dashboard/settings',
+      timestamp: now,
+      read: false,
+    },
+    {
+      id: 'notif-templates-tip',
+      type: 'template',
+      title: 'Explore 4 ATS-ready templates',
+      detail: 'Preview Modern Professional, Minimal Classic, Creative Edge & Fresh Graduate.',
+      actionPath: '/dashboard/templates',
+      timestamp: now,
+      read: false,
+    },
+  ];
+}
+
 function createDefaultWorkspace(user) {
   return {
     resumes: [],
     profile: createInitialProfile(user),
     activities: [],
-    notifications: [],
+    notifications: createDefaultNotifications(),
+    onboardingSeeded: true,
     feedbacks: [],
   };
 }
@@ -45,6 +79,8 @@ function loadUserWorkspace(user) {
     const raw = window.localStorage.getItem(key);
     if (!raw) return createDefaultWorkspace(user);
     const parsed = JSON.parse(raw);
+    const existingNotifications = Array.isArray(parsed.notifications) ? parsed.notifications : [];
+    const shouldSeed = !parsed.onboardingSeeded && existingNotifications.length === 0;
     return {
       resumes: Array.isArray(parsed.resumes) ? parsed.resumes : [],
       profile: {
@@ -52,7 +88,8 @@ function loadUserWorkspace(user) {
         ...(parsed.profile || {}),
       },
       activities: Array.isArray(parsed.activities) ? parsed.activities : [],
-      notifications: Array.isArray(parsed.notifications) ? parsed.notifications : [],
+      notifications: shouldSeed ? createDefaultNotifications() : existingNotifications,
+      onboardingSeeded: true,
       feedbacks: Array.isArray(parsed.feedbacks) ? parsed.feedbacks : [],
     };
   } catch {
@@ -89,7 +126,7 @@ export function ResumeWorkspaceProvider({ children }) {
     }
   }, [workspace, user?.email]);
 
-  const appendEvent = (prev, { type, title, detail }) => {
+  const appendEvent = (prev, { type, title, detail, actionPath = '/dashboard/resumes' }) => {
     const now = new Date().toISOString();
     const activity = {
       id: makeId('act'),
@@ -100,8 +137,10 @@ export function ResumeWorkspaceProvider({ children }) {
     };
     const notification = {
       id: makeId('notif'),
+      type,
       title,
       detail,
+      actionPath,
       timestamp: now,
       read: false,
     };
@@ -321,6 +360,7 @@ export function ResumeWorkspaceProvider({ children }) {
         type: 'profile_updated',
         title: 'Profile updated',
         detail: 'Saved career profile details',
+        actionPath: '/dashboard/settings',
       });
       return {
         ...prev,
@@ -333,10 +373,27 @@ export function ResumeWorkspaceProvider({ children }) {
     });
   }, []);
 
+  const markNotificationRead = useCallback((notificationId) => {
+    setWorkspace((prev) => ({
+      ...prev,
+      notifications: prev.notifications.map((n) =>
+        n.id === notificationId ? { ...n, read: true } : n,
+      ),
+    }));
+  }, []);
+
   const markAllNotificationsRead = useCallback(() => {
     setWorkspace((prev) => ({
       ...prev,
       notifications: prev.notifications.map((n) => ({ ...n, read: true })),
+    }));
+  }, []);
+
+  const clearNotifications = useCallback(() => {
+    setWorkspace((prev) => ({
+      ...prev,
+      notifications: [],
+      onboardingSeeded: true,
     }));
   }, []);
 
@@ -351,9 +408,19 @@ export function ResumeWorkspaceProvider({ children }) {
       message: message.trim(),
       createdAt: now,
     };
+    const notif = {
+      id: makeId('notif'),
+      type: 'feedback',
+      title: 'Feedback saved',
+      detail: `Recorded your ${category} note (${rating}/5).`,
+      actionPath: '/dashboard/feedback',
+      timestamp: now,
+      read: false,
+    };
     setWorkspace((prev) => ({
       ...prev,
       feedbacks: [entry, ...prev.feedbacks],
+      notifications: [notif, ...prev.notifications].slice(0, 15),
     }));
     return entry;
   }, []);
@@ -386,7 +453,9 @@ export function ResumeWorkspaceProvider({ children }) {
       toggleResumeComplete,
       recordResumeExport,
       updateProfile,
+      markNotificationRead,
       markAllNotificationsRead,
+      clearNotifications,
       submitFeedback,
       deleteFeedback,
     }),
@@ -401,7 +470,9 @@ export function ResumeWorkspaceProvider({ children }) {
       toggleResumeComplete,
       recordResumeExport,
       updateProfile,
+      markNotificationRead,
       markAllNotificationsRead,
+      clearNotifications,
       submitFeedback,
       deleteFeedback,
     ],

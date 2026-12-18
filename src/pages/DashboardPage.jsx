@@ -54,7 +54,9 @@ export function DashboardPage() {
     toggleResumeComplete,
     recordResumeExport,
     updateProfile,
+    markNotificationRead,
     markAllNotificationsRead,
+    clearNotifications,
     submitFeedback,
     deleteFeedback,
   } = useResumeWorkspace();
@@ -161,7 +163,9 @@ export function DashboardPage() {
           }
           notifications={notifications}
           unreadCount={unreadNotificationsCount}
+          onMarkNotificationRead={markNotificationRead}
           onMarkAllRead={markAllNotificationsRead}
+          onClearNotifications={clearNotifications}
           user={user}
           onNavigateSection={(path) => navigate(path)}
           onLogout={handleLogout}
