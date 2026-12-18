@@ -174,9 +174,7 @@ export function DegreeSearchInput({
           <div className="px-3.5 py-2 border-b border-slate-100 dark:border-white/10 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-[#080E30]">
             <span className="inline-flex items-center gap-1.5 font-semibold">
               <GraduationCap className="w-3.5 h-3.5 text-[#268BFF]" />
-              {filteredOptions.length > 0
-                ? `${filteredOptions.length} matching course${filteredOptions.length === 1 ? '' : 's'}`
-                : 'No preset match — custom course allowed'}
+              Select Course
             </span>
           </div>
 
