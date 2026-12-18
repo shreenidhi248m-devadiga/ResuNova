@@ -5,6 +5,8 @@ import {
   ArrowRight,
   Bug,
   CheckCircle2,
+  ChevronDown,
+  Download,
   Edit3,
   Eye,
   FilePlus2,
@@ -18,6 +20,7 @@ import {
   Save,
   ScanSearch,
   Send,
+  ShieldCheck,
   Sparkles,
   Star,
   Trash2,
@@ -1210,21 +1213,26 @@ export function FeedbackView({ feedbacks, onSubmitFeedback, onDeleteFeedback }) 
   );
 }
 
+const HELP_FAQS = [
+  {
+    q: 'How do I export my resume as a PDF?',
+    a: 'Open any resume in the editor or Preview modal and click Export PDF. ResuNova formats the print sheet cleanly without dashboard chrome.',
+    icon: Download,
+  },
+  {
+    q: 'Where are my saved resumes stored?',
+    a: 'Your resumes, career profile, and activity logs are saved privately per signed-in account in your browser workspace.',
+    icon: ShieldCheck,
+  },
+  {
+    q: 'Can I switch templates without losing my text?',
+    a: 'Yes. Selecting a different template style in the Resume Builder updates the layout immediately while keeping all your entered content.',
+    icon: LayoutTemplate,
+  },
+];
+
 export function HelpSupportView() {
-  const faqs = [
-    {
-      q: 'How do I export my resume as a PDF?',
-      a: 'Open any resume in the editor (or click Preview) and select Export PDF. ResuNova formats the print sheet cleanly without dashboard chrome.',
-    },
-    {
-      q: 'Where are my saved resumes stored?',
-      a: 'Your resumes, profile fields, and activity history are saved locally per signed-in account in your browser workspace.',
-    },
-    {
-      q: 'Can I switch templates without losing my text?',
-      a: 'Yes! Inside the Resume Builder, selecting a different template style updates the visual layout immediately while preserving your entered content.',
-    },
-  ];
+  const [openIndex, setOpenIndex] = useState(0);
 
   return (
     <div className="space-y-6">
@@ -1233,7 +1241,7 @@ export function HelpSupportView() {
         icon={LifeBuoy}
         title="Help &"
         highlight="Support"
-        description="Quick answers on editing, switching templates, and exporting print-ready PDF resumes."
+        description="Quick answers for building, styling, and exporting your resumes."
         rightContent={
           <Link
             to="/contact"
@@ -1245,18 +1253,134 @@ export function HelpSupportView() {
         }
       />
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {faqs.map((item) => (
-          <div
-            key={item.q}
-            className="rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/80 dark:border-white/10 shadow-[0_6px_22px_-12px_rgba(8,13,43,0.09)] p-5 space-y-2"
-          >
-            <h3 className="font-display text-sm font-bold text-[#080D2B] dark:text-white">
-              {item.q}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left: Clean Collapsible FAQ List */}
+        <div className="lg:col-span-7 rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/80 dark:border-white/10 shadow-[0_6px_22px_-12px_rgba(8,13,43,0.09)] p-6 space-y-4">
+          <div>
+            <h3 className="font-display text-base font-bold text-[#080D2B] dark:text-white">
+              Common Questions
             </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{item.a}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Select a topic below to view details.
+            </p>
           </div>
-        ))}
+
+          <div className="divide-y divide-slate-100 dark:divide-white/10 border border-slate-200/75 dark:border-white/10 rounded-2xl overflow-hidden">
+            {HELP_FAQS.map((item, idx) => {
+              const Icon = item.icon;
+              const isOpen = openIndex === idx;
+              return (
+                <div key={item.q} className="bg-white dark:bg-[#0B1442]">
+                  <button
+                    type="button"
+                    onClick={() => setOpenIndex(isOpen ? -1 : idx)}
+                    aria-expanded={isOpen}
+                    className="w-full flex items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-slate-50/80 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
+                  >
+                    <span className="flex items-center gap-3 min-w-0">
+                      <span
+                        className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                          isOpen
+                            ? 'bg-gradient-to-br from-[#743BFF]/15 to-[#268BFF]/20 text-[#268BFF] dark:text-[#38D0FF]'
+                            : 'bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-slate-300'
+                        }`}
+                      >
+                        <Icon className="w-4 h-4" />
+                      </span>
+                      <span className="text-xs sm:text-sm font-semibold text-[#080D2B] dark:text-white truncate">
+                        {item.q}
+                      </span>
+                    </span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${
+                        isOpen ? 'rotate-180 text-[#268BFF]' : ''
+                      }`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className="px-4 pb-4 pl-[60px] text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                      {item.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Right: Minimalist Support & Legal Card */}
+        <div className="lg:col-span-5 rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/80 dark:border-white/10 shadow-[0_6px_22px_-12px_rgba(8,13,43,0.09)] p-6 space-y-4">
+          <div>
+            <h3 className="font-display text-base font-bold text-[#080D2B] dark:text-white">
+              Need Direct Help?
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Reach our team or review workspace policies.
+            </p>
+          </div>
+
+          <div className="space-y-2.5">
+            <Link
+              to="/contact"
+              className="group flex items-center justify-between gap-3 p-3.5 rounded-xl bg-gradient-to-r from-[#743BFF]/[0.06] to-[#268BFF]/[0.08] border border-[#268BFF]/20 hover:border-[#268BFF]/50 transition-all"
+            >
+              <div className="flex items-center gap-3">
+                <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#743BFF] to-[#268BFF] text-white flex items-center justify-center shrink-0 shadow-xs">
+                  <Send className="w-4 h-4" />
+                </span>
+                <div>
+                  <p className="text-xs font-bold text-[#080D2B] dark:text-white">
+                    Message Support
+                  </p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-300">
+                    Questions about templates or exports
+                  </p>
+                </div>
+              </div>
+              <ArrowRight className="w-4 h-4 text-[#268BFF] transition-transform group-hover:translate-x-0.5" />
+            </Link>
+
+            <Link
+              to="/privacy"
+              className="group flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.04] border border-slate-200/75 dark:border-white/10 hover:border-[#268BFF]/40 transition-all"
+            >
+              <div className="flex items-center gap-3">
+                <span className="w-9 h-9 rounded-xl bg-white dark:bg-white/10 border border-slate-200/80 dark:border-white/10 text-[#268BFF] dark:text-[#38D0FF] flex items-center justify-center shrink-0">
+                  <ShieldCheck className="w-4 h-4" />
+                </span>
+                <div>
+                  <p className="text-xs font-bold text-[#080D2B] dark:text-white">
+                    Privacy Policy
+                  </p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    How your resume data is handled
+                  </p>
+                </div>
+              </div>
+              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#268BFF] transition-transform group-hover:translate-x-0.5" />
+            </Link>
+
+            <Link
+              to="/terms"
+              className="group flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.04] border border-slate-200/75 dark:border-white/10 hover:border-[#268BFF]/40 transition-all"
+            >
+              <div className="flex items-center gap-3">
+                <span className="w-9 h-9 rounded-xl bg-white dark:bg-white/10 border border-slate-200/80 dark:border-white/10 text-[#743BFF] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+                  <FileText className="w-4 h-4" />
+                </span>
+                <div>
+                  <p className="text-xs font-bold text-[#080D2B] dark:text-white">
+                    Terms of Service
+                  </p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    Content ownership &amp; usage
+                  </p>
+                </div>
+              </div>
+              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#268BFF] transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          </div>
+        </div>
       </div>
     </div>
   );
