@@ -141,7 +141,6 @@ export function DashboardPage() {
         onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
         mobileOpen={mobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}
-        user={user}
         onLogout={handleLogout}
         resumeCount={resumes.length}
       />

@@ -14,7 +14,6 @@ import {
   X,
 } from 'lucide-react';
 import { ResuNovaLogo } from '../ResuNovaLogo';
-import { formatDisplayName } from '../../utils/resumeHelpers';
 
 export const DASHBOARD_NAV_ITEMS = [
   { id: 'overview', label: 'Dashboard', icon: LayoutDashboard, path: '/dashboard' },
@@ -31,15 +30,6 @@ export const DASHBOARD_BOTTOM_ITEMS = [
   { id: 'help', label: 'Help & Support', icon: LifeBuoy, path: '/dashboard/help' },
 ];
 
-function getInitials(name, email) {
-  const source = (name || email || 'U').trim();
-  const parts = source.split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) {
-    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  }
-  return source.slice(0, 2).toUpperCase();
-}
-
 export function DashboardSidebar({
   activeSection,
   onNavigateSection,
@@ -47,12 +37,9 @@ export function DashboardSidebar({
   onToggleCollapse,
   mobileOpen,
   onCloseMobile,
-  user,
   onLogout,
   resumeCount,
 }) {
-  const displayName = formatDisplayName(user?.name, user?.email);
-  const initials = getInitials(displayName, user?.email);
 
   const renderNavButton = (item) => {
     const Icon = item.icon;
@@ -154,33 +141,9 @@ export function DashboardSidebar({
         {DASHBOARD_NAV_ITEMS.map(renderNavButton)}
       </nav>
 
-      {/* Bottom Utility Navigation & Profile */}
+      {/* Bottom Utility Navigation */}
       <div className="px-3 py-3 border-t border-slate-100 dark:border-white/10 space-y-1 shrink-0">
         {DASHBOARD_BOTTOM_ITEMS.map(renderNavButton)}
-
-        {/* User Profile Card */}
-        <div
-          className={`mt-2 pt-2.5 border-t border-slate-100 dark:border-white/10 flex items-center ${
-            collapsed ? 'justify-center' : 'gap-2.5 px-2'
-          }`}
-        >
-          <div
-            title={user?.name || user?.email}
-            className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#743BFF] to-[#268BFF] text-white text-xs font-bold flex items-center justify-center shrink-0 shadow-sm"
-          >
-            {initials}
-          </div>
-          {!collapsed && (
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-[#080D2B] dark:text-white truncate">
-                {displayName}
-              </p>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                {user?.email}
-              </p>
-            </div>
-          )}
-        </div>
 
         <button
           type="button"
