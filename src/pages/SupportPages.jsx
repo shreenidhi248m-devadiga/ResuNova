@@ -1,8 +1,36 @@
 import { useState } from 'react';
-import { CheckCircle2, LifeBuoy, Scale, Send, Shield } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowLeft, CheckCircle2, LifeBuoy, Scale, Send, Shield } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { SectionHeroBanner } from '../components/dashboard/SectionHeroBanner';
+import { useAuth } from '../context/AuthContext';
+
+function SupportBackButton() {
+  const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
+
+  const handleBack = () => {
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate(isAuthenticated ? '/dashboard/help' : '/');
+    }
+  };
+
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={handleBack}
+        className="group inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/90 dark:bg-white/10 backdrop-blur-md border border-slate-200/85 dark:border-white/15 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 shadow-xs hover:border-[#268BFF]/50 hover:text-[#060B28] dark:hover:text-white transition-all cursor-pointer"
+      >
+        <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-0.5" />
+        Back
+      </button>
+    </div>
+  );
+}
 
 export function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
@@ -19,7 +47,8 @@ export function ContactPage() {
   return (
     <div className="min-h-screen flex flex-col bg-[radial-gradient(ellipse_at_top_right,_rgba(38,139,255,0.08),_transparent_50%),linear-gradient(180deg,_#F4F6FD_0%,_#F7F8FD_100%)] dark:bg-[#050922] text-[#060B28] dark:text-slate-100 transition-colors duration-200">
       <Navbar />
-      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-6">
+      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-6">
+        <SupportBackButton />
         <SectionHeroBanner
           badge="Support"
           icon={LifeBuoy}
@@ -103,7 +132,8 @@ export function PrivacyPage() {
   return (
     <div className="min-h-screen flex flex-col bg-[radial-gradient(ellipse_at_top_right,_rgba(38,139,255,0.08),_transparent_50%),linear-gradient(180deg,_#F4F6FD_0%,_#F7F8FD_100%)] dark:bg-[#050922] text-[#060B28] dark:text-slate-100 transition-colors duration-200">
       <Navbar />
-      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-6">
+      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-6">
+        <SupportBackButton />
         <SectionHeroBanner
           badge="Legal"
           icon={Shield}
@@ -130,7 +160,8 @@ export function TermsPage() {
   return (
     <div className="min-h-screen flex flex-col bg-[radial-gradient(ellipse_at_top_right,_rgba(38,139,255,0.08),_transparent_50%),linear-gradient(180deg,_#F4F6FD_0%,_#F7F8FD_100%)] dark:bg-[#050922] text-[#060B28] dark:text-slate-100 transition-colors duration-200">
       <Navbar />
-      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-6">
+      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-6">
+        <SupportBackButton />
         <SectionHeroBanner
           badge="Legal"
           icon={Scale}
