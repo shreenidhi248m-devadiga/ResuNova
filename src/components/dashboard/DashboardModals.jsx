@@ -391,18 +391,18 @@ export function ResumePreviewModal({ resume, onClose, onEdit, onExport }) {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl max-h-[90vh] rounded-2xl bg-white dark:bg-[#09113B] border border-slate-200 dark:border-white/15 shadow-2xl flex flex-col overflow-hidden"
+        className="w-full max-w-4xl max-h-[92vh] rounded-3xl bg-white dark:bg-[#09113B] border border-white/20 dark:border-white/15 shadow-[0_32px_90px_-20px_rgba(5,9,34,0.75)] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-5 sm:px-6 py-4 border-b border-slate-200 dark:border-white/10 bg-slate-50/80 dark:bg-[#060B28] flex items-center justify-between gap-3">
+        <div className="px-5 sm:px-7 py-4 border-b border-white/10 bg-gradient-to-br from-[#080D2B] via-[#0D174A] to-[#091138] text-white flex items-center justify-between gap-3 shrink-0">
           <div className="min-w-0">
             <h3
               id="resume-preview-modal-title"
-              className="font-display text-base sm:text-lg font-bold text-[#080D2B] dark:text-white truncate"
+              className="font-display text-base sm:text-lg font-extrabold text-white truncate"
             >
               {resume.title}
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-slate-300 mt-0.5">
               {tpl.name} · {resume.isCompleted ? 'Completed' : 'In Progress'}
             </p>
           </div>
@@ -410,14 +410,14 @@ export function ResumePreviewModal({ resume, onClose, onEdit, onExport }) {
             type="button"
             onClick={onClose}
             aria-label="Close resume preview"
-            className="p-2 rounded-xl text-slate-500 hover:bg-slate-200/60 dark:hover:bg-white/10"
+            className="p-2 rounded-xl bg-white/10 border border-white/15 text-slate-200 hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto bg-slate-100/80 dark:bg-[#050922] p-4 sm:p-8 flex justify-center">
-          <div className="w-full max-w-[680px] rounded-xl overflow-hidden shadow-xl border border-slate-200 bg-white">
+        <div className="flex-1 overflow-y-auto bg-[radial-gradient(ellipse_at_top,_rgba(38,139,255,0.08),_transparent_60%),linear-gradient(180deg,_#EEF2FB_0%,_#E8EEF9_100%)] dark:bg-[#050922] p-5 sm:p-8 flex justify-center items-start">
+          <div className="w-full max-w-[680px] self-start rounded-2xl overflow-hidden shadow-[0_24px_60px_-15px_rgba(8,13,43,0.28)] ring-1 ring-slate-200/90 bg-white">
             <ResumeDocument templateId={resume.templateId} data={resume.data} />
           </div>
         </div>
