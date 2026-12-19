@@ -4,8 +4,9 @@ import { RESUME_TEMPLATES } from '../data/templates';
  * Creates a clean blank resume data payload prefilled with user contact info when available.
  */
 export function createBlankResumeData(user) {
+  const formattedName = user?.name ? formatDisplayName(user.name, user.email) : '';
   return {
-    fullName: user?.name || '',
+    fullName: formattedName,
     role: '',
     email: user?.email || '',
     phone: '',
@@ -30,10 +31,11 @@ export function createBlankResumeData(user) {
 export function createTemplateResumeData(templateId, user) {
   const tpl = RESUME_TEMPLATES.find((item) => item.id === templateId) || RESUME_TEMPLATES[0];
   const sample = structuredClone(tpl.sample);
+  const formattedName = user?.name ? formatDisplayName(user.name, user.email) : '';
   return {
     ...sample,
     certifications: Array.isArray(sample.certifications) ? sample.certifications : [],
-    ...(user?.name ? { fullName: user.name } : {}),
+    ...(formattedName ? { fullName: formattedName } : {}),
     ...(user?.email ? { email: user.email } : {}),
   };
 }

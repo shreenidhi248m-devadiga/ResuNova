@@ -734,13 +734,34 @@ export function BuilderPage() {
 
           {/* Right Live Resume Document */}
           <div className="lg:col-span-7 lg:sticky lg:top-24">
-            <div className="print-only-sheet rounded-2xl bg-white border border-slate-200 dark:border-white/15 shadow-[0_24px_60px_-18px_rgba(8,13,43,0.16)] dark:shadow-[0_24px_60px_-18px_rgba(0,0,0,0.65)] overflow-hidden">
-              <div className="no-print px-5 py-3 bg-slate-50 dark:bg-[#0B1442] border-b border-slate-200 dark:border-white/10 flex items-center justify-between text-xs text-slate-500 dark:text-slate-300">
-                <span className="font-semibold text-[#060B28] dark:text-white">Live Resume Preview</span>
-                <span>{activeResumeId ? 'Auto-saved to workspace' : 'Updates automatically as you type'}</span>
+            <div className="rounded-3xl bg-white dark:bg-[#0B1442] border border-slate-200/90 dark:border-white/15 shadow-[0_26px_65px_-20px_rgba(8,13,43,0.22)] dark:shadow-[0_26px_65px_-20px_rgba(0,0,0,0.7)] overflow-hidden">
+              {/* Studio Preview Top Bar */}
+              <div className="no-print px-5 py-3.5 bg-gradient-to-r from-[#060B28] via-[#0D174A] to-[#081038] text-white border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#7C3BFF]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#268BFF]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#38C8FF]" />
+                  </div>
+                  <span className="text-xs font-semibold tracking-wide text-white">
+                    Live Resume Preview
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-[10.5px] font-medium text-cyan-200">
+                    {RESUME_TEMPLATES.find((t) => t.id === templateId)?.name || 'Template'}
+                  </span>
+                </div>
+
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-300">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  {activeResumeId ? 'Auto-saved to workspace' : 'Updates live as you type'}
+                </span>
               </div>
-              <div className="min-h-[680px]">
-                <ResumeDocument templateId={templateId} data={resume} />
+
+              {/* Studio Paper Stage */}
+              <div className="bg-[radial-gradient(ellipse_at_top,_rgba(38,139,255,0.08),_transparent_60%),linear-gradient(180deg,_#EEF2FB_0%,_#E8EEF9_100%)] dark:bg-[#050922] p-4 sm:p-7">
+                <div className="print-only-sheet rounded-2xl overflow-hidden bg-white shadow-[0_22px_55px_-16px_rgba(8,13,43,0.24)] ring-1 ring-slate-200/90">
+                  <ResumeDocument templateId={templateId} data={resume} />
+                </div>
               </div>
             </div>
           </div>
