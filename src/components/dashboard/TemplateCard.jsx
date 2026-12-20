@@ -10,6 +10,22 @@ const STAGE_THEMES = {
     'from-[#EFE9FF] via-[#F4EEFF] to-[#EAEFFF] dark:from-[#1B124A] dark:via-[#181552] dark:to-[#0F1947]',
   'fresh-graduate':
     'from-[#E6F3FF] via-[#ECF6FF] to-[#EEF0FF] dark:from-[#0C1D4A] dark:via-[#0F2054] dark:to-[#13184A]',
+  'executive-slate':
+    'from-[#FEF3C7]/75 via-[#F8FAFC] to-[#E2E8F0] dark:from-[#1E293B] dark:via-[#172033] dark:to-[#0F172A]',
+  'tech-blueprint':
+    'from-[#E0F2FE] via-[#EEF2FF] to-[#E0E7FF] dark:from-[#0C214A] dark:via-[#161B52] dark:to-[#0F172A]',
+  'emerald-impact':
+    'from-[#D1FAE5]/75 via-[#ECFDF5] to-[#E0F2FE] dark:from-[#06392F] dark:via-[#0A2E38] dark:to-[#0B1442]',
+  'nordic-grid':
+    'from-[#DBEAFE] via-[#EFF6FF] to-[#F1F5F9] dark:from-[#0F2147] dark:via-[#132957] dark:to-[#0B1442]',
+  'academic-scholar':
+    'from-[#E0E7FF] via-[#EEF2FF] to-[#F5F3FF] dark:from-[#191654] dark:via-[#1C1B4D] dark:to-[#0B1442]',
+  'consultant-brief':
+    'from-[#DBEAFE]/80 via-[#F1F5F9] to-[#E2E8F0] dark:from-[#0F1E42] dark:via-[#15223B] dark:to-[#0B1442]',
+  'product-studio':
+    'from-[#EDE9FE] via-[#E0F2FE] to-[#EFF6FF] dark:from-[#1D134F] dark:via-[#0F2257] dark:to-[#0B1442]',
+  'midnight-mono':
+    'from-[#E2E8F0] via-[#E0F2FE] to-[#EEF2FF] dark:from-[#091138] dark:via-[#0D1A4D] dark:to-[#060B28]',
 };
 
 export function TemplateCard({
