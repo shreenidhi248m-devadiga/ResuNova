@@ -790,13 +790,62 @@ export function SettingsProfileView({ profile, latestResume, onUpdateProfile }) 
 }
 
 const FEEDBACK_TOPICS = [
-  { id: 'Feature Request', label: 'Feature Request', icon: Sparkles },
-  { id: 'Template Design', label: 'Template Design', icon: LayoutTemplate },
-  { id: 'Editor Experience', label: 'Editor Experience', icon: Edit3 },
-  { id: 'Bug Report', label: 'Bug Report', icon: Bug },
+  {
+    id: 'Feature Request',
+    label: 'Feature Request',
+    icon: Sparkles,
+    badge: 'bg-[#743BFF]/12 text-[#743BFF] dark:text-[#A78BFA]',
+    activeCard: 'border-[#743BFF] bg-gradient-to-br from-[#743BFF]/10 to-[#A855F7]/10 ring-2 ring-[#743BFF]/15',
+    pill: 'bg-[#743BFF]/10 text-[#743BFF] dark:text-[#A78BFA]',
+  },
+  {
+    id: 'Template Design',
+    label: 'Template Design',
+    icon: LayoutTemplate,
+    badge: 'bg-[#268BFF]/12 text-[#268BFF] dark:text-[#38D0FF]',
+    activeCard: 'border-[#268BFF] bg-gradient-to-br from-[#268BFF]/10 to-[#38C8FF]/12 ring-2 ring-[#268BFF]/15',
+    pill: 'bg-[#268BFF]/10 text-[#268BFF] dark:text-[#38D0FF]',
+  },
+  {
+    id: 'Editor Experience',
+    label: 'Editor Experience',
+    icon: Edit3,
+    badge: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-300',
+    activeCard: 'border-emerald-500 bg-gradient-to-br from-emerald-500/10 to-teal-400/10 ring-2 ring-emerald-500/15',
+    pill: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300',
+  },
+  {
+    id: 'Bug Report',
+    label: 'Bug Report',
+    icon: Bug,
+    badge: 'bg-rose-500/12 text-rose-600 dark:text-rose-400',
+    activeCard: 'border-rose-500 bg-gradient-to-br from-rose-500/10 to-orange-400/10 ring-2 ring-rose-500/15',
+    pill: 'bg-rose-500/10 text-rose-600 dark:text-rose-400',
+  },
 ];
 
 const FEEDBACK_TAGS = ['Templates', 'Resume Builder', 'PDF Export', 'Dashboard', 'Analyzer'];
+
+const IDEA_STARTERS = [
+  {
+    category: 'Template Design',
+    title: 'Add accent color picker for templates',
+    tag: 'Templates',
+    message: 'Would love a quick color swatch selector inside the builder to customize template accents.',
+  },
+  {
+    category: 'Feature Request',
+    title: 'One-click tailored resume checklist',
+    tag: 'Analyzer',
+    message: 'Adding a job-description keyword check inside Resume Analyzer would make tailoring faster.',
+  },
+  {
+    category: 'Editor Experience',
+    title: 'Reorder experience and project items',
+    tag: 'Resume Builder',
+    message: 'Being able to move experience or project cards up and down in the editor would be helpful.',
+  },
+];
 
 const RATING_LABELS = {
   1: 'Needs work',
@@ -835,6 +884,14 @@ export function FeedbackView({ feedbacks, onSubmitFeedback, onDeleteFeedback }) 
     setSelectedTags((prev) =>
       prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag],
     );
+  };
+
+  const handleUseIdeaStarter = (starter) => {
+    setCategory(starter.category);
+    setTitle(starter.title);
+    setSelectedTags([starter.tag]);
+    setMessage(starter.message);
+    setError('');
   };
 
   const handleSubmit = (e) => {
@@ -893,13 +950,16 @@ export function FeedbackView({ feedbacks, onSubmitFeedback, onDeleteFeedback }) 
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left: Refined Feedback Composer */}
-        <div className="lg:col-span-7 relative overflow-hidden rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/80 dark:border-white/10 shadow-[0_6px_22px_-12px_rgba(8,13,43,0.09)] p-6 space-y-5">
+        <div className="lg:col-span-7 relative overflow-hidden rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/80 dark:border-white/10 shadow-[0_10px_30px_-14px_rgba(8,13,43,0.12)] p-6 space-y-5">
           <div
             aria-hidden="true"
             className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF]"
           />
 
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#743BFF]/15 to-[#268BFF]/20 text-[#268BFF] dark:text-[#38D0FF] ring-1 ring-[#268BFF]/20 flex items-center justify-center shrink-0">
+              <MessageSquareText className="w-5 h-5" />
+            </span>
             <div>
               <h3 className="font-display text-base font-bold text-[#080D2B] dark:text-white">
                 Share Product Feedback
@@ -921,30 +981,28 @@ export function FeedbackView({ feedbacks, onSubmitFeedback, onDeleteFeedback }) 
           )}
 
           <form onSubmit={handleSubmit} className="space-y-5">
-            {/* Topic Selector Pills */}
+            {/* Color-Coded Topic Selector */}
             <div>
               <span className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-2">
                 Topic
               </span>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {FEEDBACK_TOPICS.map(({ id, label, icon: Icon }) => {
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                {FEEDBACK_TOPICS.map(({ id, label, icon: Icon, badge, activeCard }) => {
                   const active = category === id;
                   return (
                     <button
                       key={id}
                       type="button"
                       onClick={() => setCategory(id)}
-                      className={`flex flex-col items-start gap-1.5 p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                      className={`flex flex-col items-start gap-2 p-3 rounded-xl border text-left transition-all cursor-pointer ${
                         active
-                          ? 'border-[#268BFF] bg-gradient-to-br from-[#743BFF]/10 to-[#268BFF]/12 text-[#080D2B] dark:text-white shadow-xs'
-                          : 'border-slate-200/90 dark:border-white/15 bg-slate-50/70 dark:bg-[#081038] text-slate-600 dark:text-slate-300 hover:border-slate-300'
+                          ? `${activeCard} text-[#080D2B] dark:text-white shadow-xs`
+                          : 'border-slate-200/90 dark:border-white/15 bg-slate-50/70 dark:bg-[#081038] text-slate-600 dark:text-slate-300 hover:border-slate-300 hover:bg-white'
                       }`}
                     >
-                      <Icon
-                        className={`w-4 h-4 ${
-                          active ? 'text-[#268BFF] dark:text-[#38D0FF]' : 'text-slate-400'
-                        }`}
-                      />
+                      <span className={`w-7 h-7 rounded-lg flex items-center justify-center ${badge}`}>
+                        <Icon className="w-3.5 h-3.5" />
+                      </span>
                       <span className="text-[11.5px] font-semibold leading-tight">{label}</span>
                     </button>
                   );
@@ -952,9 +1010,9 @@ export function FeedbackView({ feedbacks, onSubmitFeedback, onDeleteFeedback }) 
               </div>
             </div>
 
-            {/* Interactive Star Rating */}
-            <div className="rounded-xl bg-slate-50/80 dark:bg-[#081038] border border-slate-200/80 dark:border-white/10 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+            {/* Gradient-Tinted Star Rating Strip */}
+            <div className="rounded-xl bg-gradient-to-r from-[#743BFF]/[0.06] via-[#268BFF]/[0.06] to-[#38C8FF]/[0.09] dark:from-[#743BFF]/15 dark:to-[#268BFF]/15 border border-[#268BFF]/20 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-[#080D2B] dark:text-slate-100">
                 Overall Experience
               </span>
               <div className="flex items-center gap-3">
@@ -969,9 +1027,9 @@ export function FeedbackView({ feedbacks, onSubmitFeedback, onDeleteFeedback }) 
                       onClick={() => setRating(num)}
                       onMouseEnter={() => setHoverRating(num)}
                       aria-label={`Rate ${num} out of 5`}
-                      className={`p-1 rounded-lg transition-transform hover:scale-110 cursor-pointer ${
+                      className={`p-1 rounded-lg transition-transform hover:scale-115 cursor-pointer ${
                         num <= activeRating
-                          ? 'text-amber-400'
+                          ? 'text-amber-400 drop-shadow-[0_2px_6px_rgba(251,191,36,0.45)]'
                           : 'text-slate-300 dark:text-slate-600'
                       }`}
                     >
@@ -979,7 +1037,7 @@ export function FeedbackView({ feedbacks, onSubmitFeedback, onDeleteFeedback }) 
                     </button>
                   ))}
                 </div>
-                <span className="min-w-[74px] text-right text-xs font-semibold text-[#268BFF] dark:text-[#38D0FF]">
+                <span className="px-2.5 py-0.5 rounded-full bg-white/90 dark:bg-[#081038] border border-[#268BFF]/20 text-[11px] font-bold text-[#268BFF] dark:text-[#38D0FF]">
                   {RATING_LABELS[activeRating]}
                 </span>
               </div>
@@ -1000,7 +1058,7 @@ export function FeedbackView({ feedbacks, onSubmitFeedback, onDeleteFeedback }) 
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Add spacing controls in Creative Edge template"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#080D2B] dark:text-white placeholder:text-slate-400 focus:bg-white dark:focus:bg-[#0A1342] focus:outline-none focus:border-[#268BFF] focus:ring-2 focus:ring-[#268BFF]/15"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#080D2B] dark:text-white placeholder:text-slate-400 focus:bg-white dark:focus:bg-[#0A1342] focus:outline-none focus:border-[#268BFF] focus:ring-4 focus:ring-[#268BFF]/15 transition-all"
               />
             </div>
 
@@ -1017,10 +1075,10 @@ export function FeedbackView({ feedbacks, onSubmitFeedback, onDeleteFeedback }) 
                       key={tag}
                       type="button"
                       onClick={() => toggleTag(tag)}
-                      className={`px-3 py-1 rounded-full text-[11.5px] font-medium border transition-colors cursor-pointer ${
+                      className={`px-3 py-1 rounded-full text-[11.5px] font-semibold border transition-all cursor-pointer ${
                         selected
-                          ? 'bg-[#268BFF] text-white border-[#268BFF]'
-                          : 'bg-slate-50 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/15 hover:border-[#268BFF]/50'
+                          ? 'bg-gradient-to-r from-[#743BFF] to-[#268BFF] text-white border-transparent shadow-xs'
+                          : 'bg-slate-50 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/15 hover:border-[#268BFF]/50 hover:text-[#268BFF]'
                       }`}
                     >
                       {tag}
@@ -1053,7 +1111,7 @@ export function FeedbackView({ feedbacks, onSubmitFeedback, onDeleteFeedback }) 
                   if (error) setError('');
                 }}
                 placeholder="Tell us what works well or what we should improve..."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#080D2B] dark:text-white placeholder:text-slate-400 focus:bg-white dark:focus:bg-[#0A1342] focus:outline-none focus:border-[#268BFF] focus:ring-2 focus:ring-[#268BFF]/15"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#080D2B] dark:text-white placeholder:text-slate-400 focus:bg-white dark:focus:bg-[#0A1342] focus:outline-none focus:border-[#268BFF] focus:ring-4 focus:ring-[#268BFF]/15 transition-all"
               />
               {error && <p className="text-xs text-rose-600 mt-1.5 font-medium">{error}</p>}
             </div>
@@ -1073,107 +1131,157 @@ export function FeedbackView({ feedbacks, onSubmitFeedback, onDeleteFeedback }) 
           </form>
         </div>
 
-        {/* Right: Submitted Notes History */}
-        <div className="lg:col-span-5 rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/80 dark:border-white/10 shadow-[0_6px_22px_-12px_rgba(8,13,43,0.09)] p-6 space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="font-display text-base font-bold text-[#080D2B] dark:text-white">
-              Your Submitted Notes ({feedbacks.length})
-            </h3>
-            {feedbacks.length > 0 && (
-              <select
-                value={historyFilter}
-                onChange={(e) => setHistoryFilter(e.target.value)}
-                aria-label="Filter submitted feedback"
-                className="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-[11px] font-semibold text-[#080D2B] dark:text-white"
-              >
-                <option value="All">All Topics</option>
-                {FEEDBACK_TOPICS.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.label}
-                  </option>
-                ))}
-              </select>
+        {/* Right: Submitted Notes + Quick Idea Starters */}
+        <div className="lg:col-span-5 space-y-5">
+          <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/80 dark:border-white/10 shadow-[0_10px_30px_-14px_rgba(8,13,43,0.12)] p-6 space-y-4">
+            <div
+              aria-hidden="true"
+              className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#268BFF] to-[#38C8FF]"
+            />
+
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="font-display text-base font-bold text-[#080D2B] dark:text-white">
+                Your Submitted Notes ({feedbacks.length})
+              </h3>
+              {feedbacks.length > 0 && (
+                <select
+                  value={historyFilter}
+                  onChange={(e) => setHistoryFilter(e.target.value)}
+                  aria-label="Filter submitted feedback"
+                  className="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-[11px] font-semibold text-[#080D2B] dark:text-white"
+                >
+                  <option value="All">All Topics</option>
+                  {FEEDBACK_TOPICS.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.label}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+
+            {feedbacks.length === 0 ? (
+              <div className="rounded-2xl bg-gradient-to-br from-[#F4F7FF] to-[#F7F3FF] dark:from-white/[0.04] dark:to-white/[0.02] border border-indigo-100 dark:border-white/10 px-5 py-8 text-center space-y-2.5">
+                <span className="w-11 h-11 mx-auto rounded-xl bg-gradient-to-br from-[#743BFF] to-[#268BFF] text-white flex items-center justify-center shadow-md">
+                  <MessageSquareText className="w-5 h-5" />
+                </span>
+                <p className="text-xs font-bold text-[#080D2B] dark:text-white">
+                  No feedback submitted yet
+                </p>
+                <p className="text-[11.5px] text-slate-500 dark:text-slate-400 max-w-xs mx-auto leading-relaxed">
+                  Submit your thoughts on the left or pick a quick starter below.
+                </p>
+              </div>
+            ) : filteredFeedbacks.length === 0 ? (
+              <p className="text-xs text-slate-500 dark:text-slate-400 py-8 text-center">
+                No notes found for “{historyFilter}”.
+              </p>
+            ) : (
+              <ul className="space-y-3 max-h-[360px] overflow-y-auto pr-0.5">
+                {filteredFeedbacks.map((item) => {
+                  const topicMeta = FEEDBACK_TOPICS.find((t) => t.id === item.category);
+                  return (
+                    <li
+                      key={item.id}
+                      className="group p-4 rounded-xl bg-slate-50/80 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/10 space-y-2"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold ${
+                            topicMeta?.pill || 'bg-[#268BFF]/10 text-[#268BFF]'
+                          }`}
+                        >
+                          {item.category}
+                        </span>
+
+                        <div className="flex items-center gap-2">
+                          <span className="inline-flex items-center gap-0.5 text-amber-400 text-[11px] font-bold">
+                            <Star className="w-3.5 h-3.5 fill-current" />
+                            <span className="text-slate-600 dark:text-slate-300 ml-0.5">
+                              {item.rating}/5
+                            </span>
+                          </span>
+                          {onDeleteFeedback && (
+                            <button
+                              type="button"
+                              onClick={() => onDeleteFeedback(item.id)}
+                              aria-label="Delete feedback note"
+                              className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition-colors"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      {item.title && (
+                        <p className="text-xs font-bold text-[#080D2B] dark:text-white">
+                          {item.title}
+                        </p>
+                      )}
+
+                      <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        {item.message}
+                      </p>
+
+                      <div className="flex items-center justify-between gap-2 pt-1">
+                        <div className="flex flex-wrap gap-1">
+                          {Array.isArray(item.tags) &&
+                            item.tags.map((tag) => (
+                              <span
+                                key={tag}
+                                className="px-2 py-0.5 rounded-md bg-white dark:bg-white/10 border border-slate-200/80 dark:border-white/10 text-[10px] font-medium text-slate-500 dark:text-slate-300"
+                              >
+                                {tag}
+                              </span>
+                            ))}
+                        </div>
+                        <span className="text-[10.5px] text-slate-400 shrink-0">
+                          {formatRelativeDate(item.createdAt)}
+                        </span>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
             )}
           </div>
 
-          {feedbacks.length === 0 ? (
-            <div className="rounded-xl bg-slate-50/80 dark:bg-white/[0.03] border border-dashed border-slate-200 dark:border-white/10 px-5 py-10 text-center space-y-2.5">
-              <span className="w-11 h-11 mx-auto rounded-xl bg-gradient-to-br from-[#743BFF]/12 to-[#268BFF]/15 text-[#268BFF] dark:text-[#38D0FF] flex items-center justify-center">
-                <MessageSquareText className="w-5 h-5" />
+          {/* Quick Idea Starters Studio Card */}
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#080D2B] via-[#0D174A] to-[#091138] text-white border border-white/10 shadow-[0_18px_40px_-20px_rgba(8,13,43,0.45)] p-5 space-y-3">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-12 -right-10 w-36 h-36 rounded-full bg-[#38C8FF]/20 blur-2xl"
+            />
+            <div className="relative z-10 flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-white">
+                <Wand2 className="w-3.5 h-3.5 text-[#38C8FF]" />
+                Quick Idea Starters
               </span>
-              <p className="text-xs font-bold text-[#080D2B] dark:text-white">
-                No feedback submitted yet
-              </p>
-              <p className="text-[11.5px] text-slate-500 dark:text-slate-400 max-w-xs mx-auto leading-relaxed">
-                Your feature suggestions, design notes, and bug reports will be organized here once submitted.
-              </p>
+              <span className="text-[10.5px] text-cyan-200/80">Tap to pre-fill</span>
             </div>
-          ) : filteredFeedbacks.length === 0 ? (
-            <p className="text-xs text-slate-500 dark:text-slate-400 py-8 text-center">
-              No notes found for “{historyFilter}”.
-            </p>
-          ) : (
-            <ul className="space-y-3 max-h-[520px] overflow-y-auto pr-0.5">
-              {filteredFeedbacks.map((item) => (
-                <li
-                  key={item.id}
-                  className="group p-4 rounded-xl bg-slate-50/80 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/10 space-y-2"
+
+            <div className="relative z-10 space-y-2">
+              {IDEA_STARTERS.map((starter) => (
+                <button
+                  key={starter.title}
+                  type="button"
+                  onClick={() => handleUseIdeaStarter(starter)}
+                  className="w-full text-left p-2.5 rounded-xl bg-white/[0.07] hover:bg-white/[0.13] border border-white/10 hover:border-[#38C8FF]/45 transition-all flex items-center justify-between gap-2 cursor-pointer group"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold bg-[#268BFF]/10 text-[#268BFF] dark:text-[#38D0FF]">
-                      {item.category}
-                    </span>
-
-                    <div className="flex items-center gap-2">
-                      <span className="inline-flex items-center gap-0.5 text-amber-400 text-[11px] font-bold">
-                        <Star className="w-3.5 h-3.5 fill-current" />
-                        <span className="text-slate-600 dark:text-slate-300 ml-0.5">
-                          {item.rating}/5
-                        </span>
-                      </span>
-                      {onDeleteFeedback && (
-                        <button
-                          type="button"
-                          onClick={() => onDeleteFeedback(item.id)}
-                          aria-label="Delete feedback note"
-                          className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition-colors"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-
-                  {item.title && (
-                    <p className="text-xs font-bold text-[#080D2B] dark:text-white">
-                      {item.title}
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-white truncate">
+                      {starter.title}
                     </p>
-                  )}
-
-                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                    {item.message}
-                  </p>
-
-                  <div className="flex items-center justify-between gap-2 pt-1">
-                    <div className="flex flex-wrap gap-1">
-                      {Array.isArray(item.tags) &&
-                        item.tags.map((tag) => (
-                          <span
-                            key={tag}
-                            className="px-2 py-0.5 rounded-md bg-white dark:bg-white/10 border border-slate-200/80 dark:border-white/10 text-[10px] font-medium text-slate-500 dark:text-slate-300"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                    </div>
-                    <span className="text-[10.5px] text-slate-400 shrink-0">
-                      {formatRelativeDate(item.createdAt)}
-                    </span>
+                    <p className="text-[10.5px] text-slate-300/85 truncate">
+                      {starter.category} · {starter.tag}
+                    </p>
                   </div>
-                </li>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#38C8FF] shrink-0 transition-transform group-hover:translate-x-0.5" />
+                </button>
               ))}
-            </ul>
-          )}
+            </div>
+          </div>
         </div>
       </div>
     </div>
