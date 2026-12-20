@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
+  Camera,
   ChevronDown,
   Download,
   FileDown,
@@ -14,7 +15,9 @@ import {
   AlertCircle,
   LogOut,
   Save,
+  Upload,
   User,
+  X,
 } from 'lucide-react';
 import { RESUME_TEMPLATES } from '../data/templates';
 import { ResumeDocument } from '../components/ResumeDocument';
@@ -29,6 +32,7 @@ import {
   calculateResumeProgress,
   createTemplateResumeData,
   formatDisplayName,
+  processResumePhotoFile,
   sanitizePhoneInput,
 } from '../utils/resumeHelpers';
 
@@ -69,6 +73,7 @@ export function BuilderPage() {
   );
   const [newSkill, setNewSkill] = useState('');
   const [newCert, setNewCert] = useState('');
+  const [photoError, setPhotoError] = useState('');
   const [isExporting, setIsExporting] = useState(false);
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
   const [saveNotice, setSaveNotice] = useState('');
@@ -76,6 +81,7 @@ export function BuilderPage() {
   const printTriggeredRef = useRef(false);
   const exportMenuRef = useRef(null);
   const previewSheetRef = useRef(null);
+  const photoInputRef = useRef(null);
 
   useEffect(() => {
     if (!exportMenuOpen) return;
@@ -175,6 +181,24 @@ export function BuilderPage() {
 
   const handleFieldChange = (field, value) => {
     setResume((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handlePhotoUpload = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setPhotoError('');
+    try {
+      const dataUrl = await processResumePhotoFile(file);
+      setResume((prev) => ({ ...prev, photo: dataUrl }));
+    } catch (err) {
+      setPhotoError(err?.message || 'Unable to process this image.');
+    }
+  };
+
+  const handleRemovePhoto = () => {
+    setPhotoError('');
+    setResume((prev) => ({ ...prev, photo: '' }));
   };
 
   const handleEducationChange = (field, value) => {
@@ -576,6 +600,65 @@ export function BuilderPage() {
               <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
                 2. Personal Details
               </h2>
+
+              {/* Optional Resume Photo */}
+              <div className="rounded-xl bg-slate-50/80 dark:bg-[#081038] border border-slate-200/80 dark:border-white/10 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-12 h-12 rounded-xl overflow-hidden bg-white dark:bg-[#0E184E] border border-slate-200 dark:border-white/15 flex items-center justify-center shrink-0">
+                    {resume.photo ? (
+                      <img
+                        src={resume.photo}
+                        alt={resume.fullName || 'Resume profile'}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <Camera className="w-5 h-5 text-slate-400" />
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-[#060B28] dark:text-white">
+                      Profile Photo <span className="font-normal text-slate-400">(optional)</span>
+                    </p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                      {resume.photo ? 'Photo added to resume header' : 'JPG, PNG, or WebP square portrait'}
+                    </p>
+                    {photoError && (
+                      <p className="text-[11px] text-rose-600 font-medium mt-0.5">{photoError}</p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <input
+                    ref={photoInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handlePhotoUpload}
+                    className="hidden"
+                    aria-label="Upload resume photo"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => photoInputRef.current?.click()}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-gradient-to-r from-[#7C3BFF] to-[#268BFF] hover:brightness-105 transition-all cursor-pointer"
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    {resume.photo ? 'Change' : 'Add Photo'}
+                  </button>
+                  {resume.photo && (
+                    <button
+                      type="button"
+                      onClick={handleRemovePhoto}
+                      aria-label="Remove photo"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/15 hover:bg-rose-100 dark:hover:bg-rose-500/25 transition-colors cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                      Remove
+                    </button>
+                  )}
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Full Name</label>

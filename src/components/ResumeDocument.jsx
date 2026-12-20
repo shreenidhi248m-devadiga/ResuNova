@@ -11,6 +11,31 @@ import { Mail, Phone, MapPin, Globe } from 'lucide-react';
  * `thumbnail` renders a simplified, airy card preview so thumbnails never look cramped.
  * `compact` renders a tighter full preview for modals/inline studio.
  */
+function ResumePhoto({
+  src,
+  alt,
+  thumbnail = false,
+  compact = false,
+  shape = 'circle',
+  className = '',
+}) {
+  if (!src) return null;
+  const sizeClass = thumbnail
+    ? 'w-7 h-7'
+    : compact
+      ? 'w-9 h-9'
+      : 'w-14 h-14 sm:w-16 sm:h-16';
+  const radiusClass = shape === 'rounded' ? 'rounded-xl' : 'rounded-full';
+
+  return (
+    <img
+      src={src}
+      alt={alt || 'Profile photo'}
+      className={`${sizeClass} ${radiusClass} object-cover shrink-0 ${className}`}
+    />
+  );
+}
+
 export function ResumeDocument({
   templateId = 'modern-professional',
   data,
@@ -47,6 +72,14 @@ export function ResumeDocument({
         >
           <div>
             <div className="w-6 h-1 rounded-full bg-gradient-to-r from-[#7C3BFF] to-[#38C8FF] mb-2" />
+            <ResumePhoto
+              src={safeData.photo}
+              alt={safeData.fullName}
+              thumbnail={thumbnail}
+              compact={compact}
+              shape="rounded"
+              className="mb-2.5 ring-2 ring-[#743BFF]/25 shadow-xs"
+            />
             <h3
               className={`font-display font-bold text-[#080D2B] tracking-tight ${thumbnail ? 'text-[11px]' : compact ? 'text-[12.5px]' : 'text-[18px]'
                 }`}
@@ -182,6 +215,13 @@ export function ResumeDocument({
                 : 'px-7 sm:px-9 pt-6 pb-5'
               }`}
           >
+            <ResumePhoto
+              src={safeData.photo}
+              alt={safeData.fullName}
+              thumbnail={thumbnail}
+              compact={compact}
+              className="mx-auto mb-2 ring-2 ring-[#268BFF]/25 shadow-xs"
+            />
             <h3
               className={`font-display font-extrabold tracking-tight text-[#080D2B] ${thumbnail ? 'text-[12.5px]' : compact ? 'text-[15px]' : 'text-[23px]'
                 }`}
@@ -380,15 +420,25 @@ export function ResumeDocument({
           }`}
       >
         <div>
-          <header className="flex justify-between items-start gap-2 pb-2 border-b-2 border-[#268BFF]/30 mb-2.5">
-            <div className="min-w-0">
-              <h3
-                className={`font-display font-bold tracking-tight text-[#080D2B] truncate ${thumbnail ? 'text-[12px]' : compact ? 'text-[14px]' : 'text-[20px]'
-                  }`}
-              >
-                {safeData.fullName}
-              </h3>
-              <p className="font-semibold text-[#268BFF] truncate">{safeData.role}</p>
+          <header className="flex justify-between items-center gap-2 pb-2 border-b-2 border-[#268BFF]/30 mb-2.5">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <ResumePhoto
+                src={safeData.photo}
+                alt={safeData.fullName}
+                thumbnail={thumbnail}
+                compact={compact}
+                shape="rounded"
+                className="ring-2 ring-[#268BFF]/25"
+              />
+              <div className="min-w-0">
+                <h3
+                  className={`font-display font-bold tracking-tight text-[#080D2B] truncate ${thumbnail ? 'text-[12px]' : compact ? 'text-[14px]' : 'text-[20px]'
+                    }`}
+                >
+                  {safeData.fullName}
+                </h3>
+                <p className="font-semibold text-[#268BFF] truncate">{safeData.role}</p>
+              </div>
             </div>
             <div className="text-right text-[0.84em] text-slate-600 space-y-0.5 shrink-0">
               {safeData.email && <p>{safeData.email}</p>}
@@ -507,12 +557,21 @@ export function ResumeDocument({
       >
         <div>
           <header className={`bg-[#0F172A] text-white border-b-[3px] border-[#D97706] ${thumbnail ? 'px-3.5 py-2.5' : 'px-6 sm:px-8 py-5'}`}>
-            <div className="flex justify-between items-end gap-2">
-              <div className="min-w-0">
-                <h3 className={`font-display font-extrabold tracking-tight text-white truncate ${thumbnail ? 'text-[12.5px]' : compact ? 'text-[15px]' : 'text-[22px]'}`}>
-                  {safeData.fullName}
-                </h3>
-                <p className="text-[#FBBF24] font-semibold mt-0.5 truncate">{safeData.role}</p>
+            <div className="flex justify-between items-center gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <ResumePhoto
+                  src={safeData.photo}
+                  alt={safeData.fullName}
+                  thumbnail={thumbnail}
+                  compact={compact}
+                  className="ring-2 ring-[#FBBF24]/70"
+                />
+                <div className="min-w-0">
+                  <h3 className={`font-display font-extrabold tracking-tight text-white truncate ${thumbnail ? 'text-[12.5px]' : compact ? 'text-[15px]' : 'text-[22px]'}`}>
+                    {safeData.fullName}
+                  </h3>
+                  <p className="text-[#FBBF24] font-semibold mt-0.5 truncate">{safeData.role}</p>
+                </div>
               </div>
               {!thumbnail ? (
                 <div className="text-right text-[0.84em] text-slate-300 space-y-0.5 shrink-0">
@@ -615,12 +674,22 @@ export function ResumeDocument({
       >
         <div>
           <header className={`bg-gradient-to-r from-[#1E1B4B] via-[#1E293B] to-[#0F172A] text-white ${thumbnail ? 'px-3.5 py-2.5' : 'px-6 sm:px-8 py-4.5'}`}>
-            <div className="flex justify-between items-start gap-2">
-              <div className="min-w-0">
-                <h3 className={`font-display font-extrabold tracking-tight text-white truncate ${thumbnail ? 'text-[12.5px]' : compact ? 'text-[15px]' : 'text-[22px]'}`}>
-                  {safeData.fullName}
-                </h3>
-                <p className="text-[#38BDF8] font-semibold mt-0.5 truncate">{safeData.role}</p>
+            <div className="flex justify-between items-center gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <ResumePhoto
+                  src={safeData.photo}
+                  alt={safeData.fullName}
+                  thumbnail={thumbnail}
+                  compact={compact}
+                  shape="rounded"
+                  className="ring-2 ring-[#38BDF8]/65"
+                />
+                <div className="min-w-0">
+                  <h3 className={`font-display font-extrabold tracking-tight text-white truncate ${thumbnail ? 'text-[12.5px]' : compact ? 'text-[15px]' : 'text-[22px]'}`}>
+                    {safeData.fullName}
+                  </h3>
+                  <p className="text-[#38BDF8] font-semibold mt-0.5 truncate">{safeData.role}</p>
+                </div>
               </div>
               {!thumbnail && (
                 <div className="text-right text-[0.83em] text-slate-300 space-y-0.5 shrink-0">
@@ -722,14 +791,23 @@ export function ResumeDocument({
       >
         <div className={`${thumbnail ? 'p-3.5 space-y-2' : 'p-6 sm:p-8 space-y-4'} flex-1 flex flex-col justify-between`}>
           <div className={thumbnail ? 'space-y-2' : 'space-y-4'}>
-            <header className="flex justify-between items-start gap-2 pb-2.5 border-b border-emerald-100">
-              <div className="min-w-0">
-                <h3 className={`font-display font-extrabold tracking-tight text-[#064E3B] truncate ${thumbnail ? 'text-[12.5px]' : compact ? 'text-[15px]' : 'text-[22px]'}`}>
-                  {safeData.fullName}
-                </h3>
-                <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-emerald-50 text-[#059669] font-semibold text-[0.88em]">
-                  {safeData.role}
-                </span>
+            <header className="flex justify-between items-center gap-3 pb-2.5 border-b border-emerald-100">
+              <div className="flex items-center gap-3 min-w-0">
+                <ResumePhoto
+                  src={safeData.photo}
+                  alt={safeData.fullName}
+                  thumbnail={thumbnail}
+                  compact={compact}
+                  className="ring-2 ring-[#059669]/30"
+                />
+                <div className="min-w-0">
+                  <h3 className={`font-display font-extrabold tracking-tight text-[#064E3B] truncate ${thumbnail ? 'text-[12.5px]' : compact ? 'text-[15px]' : 'text-[22px]'}`}>
+                    {safeData.fullName}
+                  </h3>
+                  <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-emerald-50 text-[#059669] font-semibold text-[0.88em]">
+                    {safeData.role}
+                  </span>
+                </div>
               </div>
               {!thumbnail && (
                 <div className="text-right text-[0.84em] text-slate-500 space-y-0.5 shrink-0">
@@ -877,6 +955,14 @@ export function ResumeDocument({
 
         <aside className={`${thumbnail ? 'w-[35%] p-2.5' : 'w-[33%] p-4 sm:p-5'} bg-[#EFF6FF] border-l border-blue-100 flex flex-col justify-between shrink-0`}>
           <div className="space-y-3">
+            <ResumePhoto
+              src={safeData.photo}
+              alt={safeData.fullName}
+              thumbnail={thumbnail}
+              compact={compact}
+              shape="rounded"
+              className="ring-2 ring-[#2563EB]/25 shadow-xs"
+            />
             <div>
               <h4 className="font-bold uppercase tracking-wider text-[0.75em] text-[#1D4ED8] mb-1">Contact</h4>
               <div className="space-y-0.5 text-slate-600 text-[0.88em]">
@@ -924,12 +1010,21 @@ export function ResumeDocument({
           }`}
       >
         <div className={thumbnail ? 'space-y-2' : 'space-y-3.5'}>
-          <header className="pb-2.5 border-b border-indigo-100 flex justify-between items-end gap-2">
-            <div className="min-w-0">
-              <h3 className={`font-display font-extrabold tracking-tight text-[#1E1B4B] truncate ${thumbnail ? 'text-[12px]' : compact ? 'text-[14.5px]' : 'text-[21px]'}`}>
-                {safeData.fullName}
-              </h3>
-              <p className="font-semibold text-[#4F46E5] truncate">{safeData.role}</p>
+          <header className="pb-2.5 border-b border-indigo-100 flex justify-between items-center gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <ResumePhoto
+                src={safeData.photo}
+                alt={safeData.fullName}
+                thumbnail={thumbnail}
+                compact={compact}
+                className="ring-2 ring-[#4F46E5]/25"
+              />
+              <div className="min-w-0">
+                <h3 className={`font-display font-extrabold tracking-tight text-[#1E1B4B] truncate ${thumbnail ? 'text-[12px]' : compact ? 'text-[14.5px]' : 'text-[21px]'}`}>
+                  {safeData.fullName}
+                </h3>
+                <p className="font-semibold text-[#4F46E5] truncate">{safeData.role}</p>
+              </div>
             </div>
             {!thumbnail && (
               <div className="text-right text-[0.83em] text-slate-500 shrink-0">
@@ -1015,12 +1110,22 @@ export function ResumeDocument({
           }`}
       >
         <div className={thumbnail ? 'space-y-2' : 'space-y-3.5'}>
-          <header className="border-b-2 border-[#1D4ED8] pb-2.5 flex justify-between items-end gap-2">
-            <div className="min-w-0">
-              <h3 className={`font-display font-extrabold tracking-tight text-[#0F172A] truncate ${thumbnail ? 'text-[12.5px]' : compact ? 'text-[15px]' : 'text-[22px]'}`}>
-                {safeData.fullName}
-              </h3>
-              <p className="font-semibold text-[#1D4ED8] truncate">{safeData.role}</p>
+          <header className="border-b-2 border-[#1D4ED8] pb-2.5 flex justify-between items-center gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <ResumePhoto
+                src={safeData.photo}
+                alt={safeData.fullName}
+                thumbnail={thumbnail}
+                compact={compact}
+                shape="rounded"
+                className="ring-2 ring-[#1D4ED8]/25"
+              />
+              <div className="min-w-0">
+                <h3 className={`font-display font-extrabold tracking-tight text-[#0F172A] truncate ${thumbnail ? 'text-[12.5px]' : compact ? 'text-[15px]' : 'text-[22px]'}`}>
+                  {safeData.fullName}
+                </h3>
+                <p className="font-semibold text-[#1D4ED8] truncate">{safeData.role}</p>
+              </div>
             </div>
             <div className="text-right text-[0.83em] text-slate-500 shrink-0">
               {safeData.email && <p>{safeData.email}</p>}
@@ -1093,12 +1198,21 @@ export function ResumeDocument({
       >
         <div>
           <header className={`bg-gradient-to-r from-[#7C3BFF] via-[#268BFF] to-[#38C8FF] text-white ${thumbnail ? 'px-3.5 py-2.5' : 'px-6 sm:px-8 py-4.5'}`}>
-            <div className="flex justify-between items-end gap-2">
-              <div className="min-w-0">
-                <h3 className={`font-display font-extrabold tracking-tight text-white truncate ${thumbnail ? 'text-[12.5px]' : compact ? 'text-[15px]' : 'text-[22px]'}`}>
-                  {safeData.fullName}
-                </h3>
-                <p className="text-white/90 font-medium mt-0.5 truncate">{safeData.role}</p>
+            <div className="flex justify-between items-center gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <ResumePhoto
+                  src={safeData.photo}
+                  alt={safeData.fullName}
+                  thumbnail={thumbnail}
+                  compact={compact}
+                  className="ring-2 ring-white/75 shadow-sm"
+                />
+                <div className="min-w-0">
+                  <h3 className={`font-display font-extrabold tracking-tight text-white truncate ${thumbnail ? 'text-[12.5px]' : compact ? 'text-[15px]' : 'text-[22px]'}`}>
+                    {safeData.fullName}
+                  </h3>
+                  <p className="text-white/90 font-medium mt-0.5 truncate">{safeData.role}</p>
+                </div>
               </div>
               <span className="text-[0.83em] text-white/90 shrink-0 truncate">
                 {thumbnail ? safeData.location : [safeData.email, safeData.location].filter(Boolean).join(' • ')}
@@ -1192,6 +1306,14 @@ export function ResumeDocument({
         <aside className={`${thumbnail ? 'w-[36%] p-2.5' : 'w-[34%] p-4 sm:p-5'} bg-[#091138] text-white flex flex-col justify-between shrink-0`}>
           <div>
             <div className="w-7 h-1 rounded-full bg-[#38BDF8] mb-2" />
+            <ResumePhoto
+              src={safeData.photo}
+              alt={safeData.fullName}
+              thumbnail={thumbnail}
+              compact={compact}
+              shape="rounded"
+              className="mb-2.5 ring-2 ring-[#38BDF8]/65"
+            />
             <h3 className={`font-display font-bold text-white tracking-tight ${thumbnail ? 'text-[11px]' : compact ? 'text-[13px]' : 'text-[18px]'}`}>
               {safeData.fullName}
             </h3>
@@ -1293,15 +1415,24 @@ export function ResumeDocument({
           }`}
       >
         <div className="absolute right-0 top-0 w-36 h-36 bg-gradient-to-bl from-[#7C3BFF]/35 via-[#268BFF]/25 to-transparent rounded-full blur-xl pointer-events-none" />
-        <div className="relative z-10 flex justify-between items-end gap-2">
-          <div className="min-w-0">
-            <h3
-              className={`font-display font-bold tracking-tight text-white truncate ${thumbnail ? 'text-[12.5px]' : compact ? 'text-[14.5px]' : 'text-[21px]'
-                }`}
-            >
-              {safeData.fullName}
-            </h3>
-            <p className="text-[#5CE1FF] font-medium mt-0.5 truncate">{safeData.role}</p>
+        <div className="relative z-10 flex justify-between items-center gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <ResumePhoto
+              src={safeData.photo}
+              alt={safeData.fullName}
+              thumbnail={thumbnail}
+              compact={compact}
+              className="ring-2 ring-[#5CE1FF]/70"
+            />
+            <div className="min-w-0">
+              <h3
+                className={`font-display font-bold tracking-tight text-white truncate ${thumbnail ? 'text-[12.5px]' : compact ? 'text-[14.5px]' : 'text-[21px]'
+                  }`}
+              >
+                {safeData.fullName}
+              </h3>
+              <p className="text-[#5CE1FF] font-medium mt-0.5 truncate">{safeData.role}</p>
+            </div>
           </div>
           {!thumbnail && (
             <div className="text-right text-[0.84em] text-slate-300 space-y-0.5 shrink-0">

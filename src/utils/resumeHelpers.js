@@ -12,6 +12,7 @@ export function createBlankResumeData(user) {
     phone: '',
     location: '',
     links: '',
+    photo: '',
     summary: '',
     experience: [],
     education: {
@@ -34,6 +35,7 @@ export function createTemplateResumeData(templateId, user) {
   const formattedName = user?.name ? formatDisplayName(user.name, user.email) : '';
   return {
     ...sample,
+    photo: sample.photo || '',
     certifications: Array.isArray(sample.certifications) ? sample.certifications : [],
     ...(formattedName ? { fullName: formattedName } : {}),
     ...(user?.email ? { email: user.email } : {}),
@@ -353,4 +355,45 @@ export function formatDisplayName(rawName, email) {
  */
 export function sanitizePhoneInput(value) {
   return String(value || '').replace(/\D/g, '').slice(0, 10);
+}
+
+/**
+ * Reads an image File, center-crops & resizes it to a compact square portrait data URL
+ * so it stores cleanly in localStorage and exports reliably to PDF.
+ */
+export function processResumePhotoFile(file, maxSize = 320) {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.type?.startsWith('image/')) {
+      reject(new Error('Please select a valid image file (PNG, JPG, or WebP).'));
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read the selected image file.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Unsupported or corrupted image file.'));
+      img.onload = () => {
+        const side = Math.min(img.width, img.height);
+        const sx = Math.max(0, (img.width - side) / 2);
+        const sy = Math.max(0, (img.height - side) / 2);
+        const target = Math.min(maxSize, side);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = target;
+        canvas.height = target;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(String(reader.result));
+          return;
+        }
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, target, target);
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, target, target);
+        resolve(canvas.toDataURL('image/jpeg', 0.9));
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
 }
