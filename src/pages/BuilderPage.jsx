@@ -2,7 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
+  ChevronDown,
   Download,
+  FileDown,
+  Printer,
   Sparkles,
   ShieldCheck,
   Plus,
@@ -21,6 +24,7 @@ import { useAuth } from '../context/AuthContext';
 import { useResumeWorkspace } from '../context/ResumeWorkspaceContext';
 import { SectionHeroBanner } from '../components/dashboard/SectionHeroBanner';
 import { DegreeSearchInput } from '../components/DegreeSearchInput';
+import { exportResumeElementToPdf } from '../utils/pdfExport';
 import {
   calculateResumeProgress,
   createTemplateResumeData,
@@ -66,9 +70,30 @@ export function BuilderPage() {
   const [newSkill, setNewSkill] = useState('');
   const [newCert, setNewCert] = useState('');
   const [isExporting, setIsExporting] = useState(false);
+  const [exportMenuOpen, setExportMenuOpen] = useState(false);
   const [saveNotice, setSaveNotice] = useState('');
   const autoSaveTimerRef = useRef(null);
   const printTriggeredRef = useRef(false);
+  const exportMenuRef = useRef(null);
+  const previewSheetRef = useRef(null);
+
+  useEffect(() => {
+    if (!exportMenuOpen) return;
+    const handleOutside = (e) => {
+      if (exportMenuRef.current && !exportMenuRef.current.contains(e.target)) {
+        setExportMenuOpen(false);
+      }
+    };
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') setExportMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [exportMenuOpen]);
 
   // Sync when navigating between resumeId query params
   useEffect(() => {
@@ -262,8 +287,7 @@ export function BuilderPage() {
     }));
   };
 
-  const handlePrintPdf = () => {
-    setIsExporting(true);
+  const ensureSavedForExport = () => {
     let targetId = activeResumeId;
     if (!targetId) {
       const created = createResume({
@@ -277,11 +301,37 @@ export function BuilderPage() {
       setSearchParams({ resumeId: created.id }, { replace: true });
     }
     recordResumeExport(targetId, resumeTitle);
+  };
 
+  const handlePrintDocument = () => {
+    setExportMenuOpen(false);
+    setIsExporting(true);
+    ensureSavedForExport();
+
+    const prevTitle = document.title;
+    document.title = resumeTitle.trim() || 'ResuNova Resume';
     setTimeout(() => {
       window.print();
+      document.title = prevTitle;
       setIsExporting(false);
     }, 150);
+  };
+
+  const handleExportPdfDocument = async () => {
+    setExportMenuOpen(false);
+    setIsExporting(true);
+    ensureSavedForExport();
+
+    try {
+      await exportResumeElementToPdf(previewSheetRef.current, resumeTitle);
+      setSaveNotice('Exported PDF document.');
+      setTimeout(() => setSaveNotice(''), 3000);
+    } catch {
+      // Fallback to print dialog if canvas export is unavailable
+      window.print();
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   const strength = useMemo(() => calculateResumeProgress(resume), [resume]);
@@ -349,15 +399,75 @@ export function BuilderPage() {
               <Save className="w-4 h-4 text-[#268BFF] dark:text-[#38D0FF]" />
               <span className="hidden sm:inline">Save</span>
             </button>
-            <button
-              type="button"
-              onClick={handlePrintPdf}
-              disabled={isExporting}
-              className="inline-flex items-center gap-2 px-3.5 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#7C3BFF] via-[#268BFF] to-[#38C8FF] shadow-md hover:brightness-105 disabled:opacity-60 transition-all"
-            >
-              <Download className="w-4 h-4" />
-              {isExporting ? 'Preparing PDF…' : 'Export PDF'}
-            </button>
+            <div ref={exportMenuRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setExportMenuOpen((prev) => !prev)}
+                disabled={isExporting}
+                aria-haspopup="menu"
+                aria-expanded={exportMenuOpen}
+                className="inline-flex items-center gap-2 px-3.5 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#7C3BFF] via-[#268BFF] to-[#38C8FF] shadow-md hover:brightness-105 disabled:opacity-60 transition-all cursor-pointer"
+              >
+                <Download className="w-4 h-4" />
+                <span>{isExporting ? 'Exporting…' : 'Export'}</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                    exportMenuOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+
+              {exportMenuOpen && (
+                <div
+                  role="menu"
+                  aria-label="Export options"
+                  className="absolute right-0 mt-2 w-64 rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200 dark:border-white/15 shadow-2xl p-1.5 z-50"
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={handlePrintDocument}
+                    className="w-full flex items-start gap-3 px-3 py-2.5 rounded-xl text-left hover:bg-slate-50 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
+                  >
+                    <span className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-white/10 text-[#060B28] dark:text-[#38D0FF] flex items-center justify-center shrink-0 mt-0.5">
+                      <Printer className="w-4 h-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-[#060B28] dark:text-white">
+                        Print
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        Print resume or use system print dialog
+                      </p>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={handleExportPdfDocument}
+                    className="w-full flex items-start gap-3 px-3 py-2.5 rounded-xl text-left hover:bg-[#268BFF]/[0.08] dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
+                  >
+                    <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#7C3BFF]/15 to-[#268BFF]/20 text-[#268BFF] dark:text-[#38D0FF] flex items-center justify-center shrink-0 mt-0.5">
+                      <FileDown className="w-4 h-4" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-xs font-bold text-[#060B28] dark:text-white">
+                          Export Document
+                        </p>
+                        <span className="px-1.5 py-0.5 rounded bg-[#268BFF]/12 text-[#268BFF] dark:text-[#38D0FF] text-[10px] font-bold">
+                          PDF
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        Download directly as a .pdf file
+                      </p>
+                    </div>
+                  </button>
+                </div>
+              )}
+            </div>
             <button
               type="button"
               onClick={() => {
@@ -375,7 +485,7 @@ export function BuilderPage() {
       </header>
 
       {/* Main Split Workspace */}
-      <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+      <div className="print-container-reset flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
         <div className="no-print">
           <SectionHeroBanner
             badge="Live Resume Studio"
@@ -386,7 +496,7 @@ export function BuilderPage() {
           />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="print-container-reset grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Editor Panel */}
           <div className="no-print lg:col-span-5 space-y-6">
             {/* Resume Title (mobile/tablet) & Template Switcher */}
@@ -737,8 +847,8 @@ export function BuilderPage() {
           </div>
 
           {/* Right Live Resume Document */}
-          <div className="lg:col-span-7 lg:sticky lg:top-24">
-            <div className="rounded-3xl bg-white dark:bg-[#0B1442] border border-slate-200/90 dark:border-white/15 shadow-[0_26px_65px_-20px_rgba(8,13,43,0.22)] dark:shadow-[0_26px_65px_-20px_rgba(0,0,0,0.7)] overflow-hidden">
+          <div className="print-container-reset lg:col-span-7 lg:sticky lg:top-24">
+            <div className="print-container-reset rounded-3xl bg-white dark:bg-[#0B1442] border border-slate-200/90 dark:border-white/15 shadow-[0_26px_65px_-20px_rgba(8,13,43,0.22)] dark:shadow-[0_26px_65px_-20px_rgba(0,0,0,0.7)] overflow-hidden">
               {/* Studio Preview Top Bar */}
               <div className="no-print px-5 py-3.5 bg-gradient-to-r from-[#060B28] via-[#0D174A] to-[#081038] text-white border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
@@ -762,8 +872,11 @@ export function BuilderPage() {
               </div>
 
               {/* Studio Paper Stage */}
-              <div className="bg-[radial-gradient(ellipse_at_top,_rgba(38,139,255,0.08),_transparent_60%),linear-gradient(180deg,_#EEF2FB_0%,_#E8EEF9_100%)] dark:bg-[#050922] p-4 sm:p-7">
-                <div className="print-only-sheet rounded-2xl overflow-hidden bg-white shadow-[0_22px_55px_-16px_rgba(8,13,43,0.24)] ring-1 ring-slate-200/90">
+              <div className="print-container-reset bg-[radial-gradient(ellipse_at_top,_rgba(38,139,255,0.08),_transparent_60%),linear-gradient(180deg,_#EEF2FB_0%,_#E8EEF9_100%)] dark:bg-[#050922] p-4 sm:p-7">
+                <div
+                  ref={previewSheetRef}
+                  className="print-only-sheet rounded-2xl overflow-hidden bg-white shadow-[0_22px_55px_-16px_rgba(8,13,43,0.24)] ring-1 ring-slate-200/90"
+                >
                   <ResumeDocument templateId={templateId} data={resume} />
                 </div>
               </div>
