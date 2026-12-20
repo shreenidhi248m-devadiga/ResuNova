@@ -12,7 +12,6 @@ import {
   Lock,
   Mail,
   ShieldCheck,
-  Sparkles,
   User,
   Wand2,
 } from 'lucide-react';
@@ -30,7 +29,7 @@ const SAMPLE_LOGIN_ACCOUNT = {
 const STUDIO_STATS = [
   {
     icon: LayoutTemplate,
-    value: '4 Styles',
+    value: '12 Styles',
     label: 'ATS Templates',
   },
   {
@@ -214,13 +213,7 @@ function AuthShell({
             />
 
             <div className="mb-6">
-              <div className="flex items-center justify-between gap-3">
-                <ResuNovaLogo variant="auto" size="md" animateStar={mode === 'login'} />
-                <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-white/10 border border-indigo-200/70 dark:border-white/15 text-[11px] font-semibold text-[#268BFF] dark:text-[#38D0FF]">
-                  <Sparkles className="w-3 h-3" />
-                  {mode === 'login' ? 'Workspace Login' : 'Free Forever Plan'}
-                </span>
-              </div>
+              <ResuNovaLogo variant="auto" size="md" animateStar={mode === 'login'} />
 
               <h1 className="font-display text-2xl sm:text-[28px] font-extrabold tracking-tight text-[#060B28] dark:text-white mt-6">
                 {title}
@@ -536,7 +529,7 @@ export function SignupPage() {
 
         <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-300 pt-0.5">
           <CheckCircle2 className="w-4 h-4 text-[#268BFF] dark:text-[#38D0FF] shrink-0" />
-          <span>Access all four templates and instant PDF export.</span>
+          <span>Access all 12 templates and instant PDF export.</span>
         </div>
 
         <button

@@ -404,21 +404,25 @@ export function BuilderPage() {
               </div>
 
               <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
-                1. Template Style
+                1. Template Style ({RESUME_TEMPLATES.length})
               </h2>
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-1">
                 {RESUME_TEMPLATES.map((tpl) => (
                   <button
                     key={tpl.id}
                     type="button"
                     onClick={() => handleTemplateSwitch(tpl.id)}
-                    className={`px-3 py-2.5 rounded-xl text-left text-xs font-semibold border transition-all ${
+                    className={`px-3 py-2 rounded-xl text-left text-xs font-semibold border transition-all flex items-center gap-2 ${
                       templateId === tpl.id
                         ? 'border-[#268BFF] bg-[#268BFF]/10 text-[#060B28] dark:text-white shadow-xs'
                         : 'border-slate-200 dark:border-white/10 bg-white dark:bg-[#081038] text-slate-600 dark:text-slate-300 hover:border-slate-300'
                     }`}
                   >
-                    {tpl.name}
+                    <span
+                      className="w-2 h-2 rounded-full shrink-0"
+                      style={{ backgroundColor: tpl.accentColor }}
+                    />
+                    <span className="truncate">{tpl.name}</span>
                   </button>
                 ))}
               </div>

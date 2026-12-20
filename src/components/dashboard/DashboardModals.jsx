@@ -325,7 +325,7 @@ export function CreateResumeModal({ open, initialMode = 'template', initialTempl
             <p className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
               Select Style
             </p>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-1">
               {RESUME_TEMPLATES.map((tpl) => (
                 <button
                   key={tpl.id}
@@ -337,8 +337,14 @@ export function CreateResumeModal({ open, initialMode = 'template', initialTempl
                       : 'border-slate-200 dark:border-white/15 text-slate-600 dark:text-slate-300 hover:border-slate-300'
                   }`}
                 >
-                  <p className="text-xs font-bold">{tpl.name}</p>
-                  <p className="text-[10.5px] text-slate-500 dark:text-slate-400 truncate">
+                  <p className="text-xs font-bold flex items-center gap-1.5">
+                    <span
+                      className="w-2 h-2 rounded-full shrink-0"
+                      style={{ backgroundColor: tpl.accentColor }}
+                    />
+                    <span className="truncate">{tpl.name}</span>
+                  </p>
+                  <p className="text-[10.5px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
                     {tpl.category}
                   </p>
                 </button>

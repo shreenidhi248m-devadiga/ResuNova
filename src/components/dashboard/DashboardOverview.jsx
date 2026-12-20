@@ -353,7 +353,7 @@ export function DashboardOverview({
           />
           <ActionCard
             title="Choose a Template"
-            description="Browse all four recruiter-ready layouts with live previews."
+            description={`Browse all ${RESUME_TEMPLATES.length} recruiter-ready layouts with live previews.`}
             icon={LayoutTemplate}
             accent="violet"
             onClick={() => onNavigateSection('/dashboard/templates')}
@@ -412,7 +412,7 @@ export function DashboardOverview({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
-          {filteredTemplates.map((tpl) => (
+          {(normalizedQuery ? filteredTemplates : filteredTemplates.slice(0, 4)).map((tpl) => (
             <TemplateCard
               key={tpl.id}
               template={tpl}

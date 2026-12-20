@@ -50,8 +50,8 @@ function createDefaultNotifications() {
     {
       id: 'notif-templates-tip',
       type: 'template',
-      title: 'Explore 4 ATS-ready templates',
-      detail: 'Preview Modern Professional, Minimal Classic, Creative Edge & Fresh Graduate.',
+      title: `Explore ${RESUME_TEMPLATES.length} ATS-ready templates`,
+      detail: 'Preview Modern, Executive, Engineering, Design, Academic & Minimal styles.',
       actionPath: '/dashboard/templates',
       timestamp: now,
       read: false,

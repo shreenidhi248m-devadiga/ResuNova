@@ -205,7 +205,7 @@ export function MyResumesView({
 
 export function TemplatesGalleryView({ searchQuery, onPreviewTemplate, onUseTemplate }) {
   const [selectedCategory, setSelectedCategory] = useState('All');
-  const categories = ['All', ...RESUME_TEMPLATES.map((t) => t.category)];
+  const categories = ['All', ...new Set(RESUME_TEMPLATES.map((t) => t.category))];
 
   const filtered = RESUME_TEMPLATES.filter((tpl) => {
     const matchesCat = selectedCategory === 'All' || tpl.category === selectedCategory;
