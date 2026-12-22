@@ -151,11 +151,10 @@ export function ProductShowcaseSection() {
                         key={tpl.id}
                         type="button"
                         onClick={() => setPreviewTemplateId(tpl.id)}
-                        className={`px-3 py-1.5 rounded-xl text-[11px] font-semibold transition-all cursor-pointer ${
-                          isCurrent
-                            ? 'bg-gradient-to-r from-[#7C3BFF] via-[#268BFF] to-[#38C8FF] text-white shadow-sm'
-                            : 'bg-white/10 text-slate-300 hover:bg-white/20 hover:text-white'
-                        }`}
+                        className={`px-3 py-1.5 rounded-xl text-[11px] font-semibold transition-all cursor-pointer ${isCurrent
+                          ? 'bg-gradient-to-r from-[#7C3BFF] via-[#268BFF] to-[#38C8FF] text-white shadow-sm'
+                          : 'bg-white/10 text-slate-300 hover:bg-white/20 hover:text-white'
+                          }`}
                       >
                         {tpl.name.split(' ')[0]}
                       </button>
