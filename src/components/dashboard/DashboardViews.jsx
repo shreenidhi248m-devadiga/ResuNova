@@ -1011,7 +1011,7 @@ export function FeedbackView({ feedbacks, onSubmitFeedback, onDeleteFeedback }) 
             </div>
 
             {/* Gradient-Tinted Star Rating Strip */}
-            <div className="rounded-xl bg-gradient-to-r from-[#743BFF]/[0.06] via-[#268BFF]/[0.06] to-[#38C8FF]/[0.09] dark:from-[#743BFF]/15 dark:to-[#268BFF]/15 border border-[#268BFF]/20 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="rounded-xl bg-gradient-to-r from-[#743BFF]/[0.06] via-[#268BFF]/[0.06] to-[#38C8FF]/[0.09] dark:from-[#743BFF]/15 dark:via-[#268BFF]/15 dark:to-[#268BFF]/15 border border-[#268BFF]/20 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <span className="text-xs font-semibold text-[#080D2B] dark:text-slate-100">
                 Overall Experience
               </span>

@@ -6,7 +6,7 @@ const STEPS = [
     title: 'Choose Your Template',
     description: 'Pick a design that matches your career goals.',
     icon: LayoutTemplate,
-    cardBg: 'from-white via-[#F6F3FF] to-[#EDE8FF] dark:from-[#10164A] dark:to-[#091038]',
+    cardBg: 'from-white via-[#F6F3FF] to-[#EDE8FF] dark:from-[#10164A] dark:via-[#0C1342] dark:to-[#091038]',
     accent: 'from-[#7C3BFF] to-[#5B5BFF]',
   },
   {
@@ -15,7 +15,7 @@ const STEPS = [
     description:
       'Enter your education, skills, projects, experience, and achievements.',
     icon: PenLine,
-    cardBg: 'from-white via-[#F3F8FF] to-[#E8F2FF] dark:from-[#0D184D] dark:to-[#081038]',
+    cardBg: 'from-white via-[#F3F8FF] to-[#E8F2FF] dark:from-[#0D184D] dark:via-[#0A1443] dark:to-[#081038]',
     accent: 'from-[#268BFF] to-[#38BDF8]',
   },
   {
@@ -24,7 +24,7 @@ const STEPS = [
     description:
       'Preview, customize, and export your finished resume as a PDF.',
     icon: FileDown,
-    cardBg: 'from-white via-[#F2FAFF] to-[#E6F6FF] dark:from-[#0B194B] dark:to-[#071136]',
+    cardBg: 'from-white via-[#F2FAFF] to-[#E6F6FF] dark:from-[#0B194B] dark:via-[#091541] dark:to-[#071136]',
     accent: 'from-[#7C3BFF] via-[#268BFF] to-[#38C8FF]',
   },
 ];
@@ -37,7 +37,7 @@ export function HowItWorksSection() {
     >
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl mx-auto text-center mb-14 sm:mb-16">
-          <span className="inline-flex items-center px-4 py-1.5 rounded-full bg-gradient-to-r from-[#7C3BFF]/12 via-[#268BFF]/12 to-[#38C8FF]/15 dark:from-[#7C3BFF]/25 dark:to-[#38C8FF]/25 border border-indigo-200/80 dark:border-white/15 text-xs font-semibold uppercase tracking-widest text-[#268BFF] dark:text-[#38D0FF] mb-3.5">
+          <span className="inline-flex items-center px-4 py-1.5 rounded-full bg-gradient-to-r from-[#7C3BFF]/12 via-[#268BFF]/12 to-[#38C8FF]/15 dark:from-[#7C3BFF]/25 dark:via-[#268BFF]/25 dark:to-[#38C8FF]/25 border border-indigo-200/80 dark:border-white/15 text-xs font-semibold uppercase tracking-widest text-[#268BFF] dark:text-[#38D0FF] mb-3.5">
             How It Works
           </span>
           <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#060B28] dark:text-white">

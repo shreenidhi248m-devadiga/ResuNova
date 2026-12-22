@@ -224,7 +224,7 @@ function AuthShell({
             {notice && (
               <div
                 role="status"
-                className="mb-5 flex items-start gap-2.5 p-3.5 rounded-xl bg-gradient-to-r from-[#7C3BFF]/10 via-[#268BFF]/10 to-[#38C8FF]/12 dark:from-[#7C3BFF]/20 dark:to-[#38C8FF]/20 border border-[#268BFF]/30 text-xs sm:text-[13px] font-medium text-[#060B28] dark:text-slate-100"
+                className="mb-5 flex items-start gap-2.5 p-3.5 rounded-xl bg-gradient-to-r from-[#7C3BFF]/10 via-[#268BFF]/10 to-[#38C8FF]/12 dark:from-[#7C3BFF]/20 dark:via-[#268BFF]/20 dark:to-[#38C8FF]/20 border border-[#268BFF]/30 text-xs sm:text-[13px] font-medium text-[#060B28] dark:text-slate-100"
               >
                 <Lock className="w-4 h-4 text-[#268BFF] dark:text-[#38D0FF] shrink-0 mt-0.5" />
                 <span>{notice}</span>
