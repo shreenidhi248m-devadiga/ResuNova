@@ -1252,10 +1252,10 @@ export function FeedbackView({ feedbacks, onSubmitFeedback, onDeleteFeedback }) 
               <MessageSquareText className="w-5 h-5" />
             </span>
             <div>
-              <h3 className="font-display text-base font-bold text-[#080D2B] dark:text-white">
+              <h3 className="font-display text-lg font-bold text-[#080D2B] dark:text-white">
                 Share Product Feedback
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
                 Select a topic and rate your experience below.
               </p>
             </div>
@@ -1264,7 +1264,7 @@ export function FeedbackView({ feedbacks, onSubmitFeedback, onDeleteFeedback }) 
           {sent && (
             <div
               role="status"
-              className="rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-400/30 px-4 py-3 text-xs font-semibold text-emerald-700 dark:text-emerald-200 flex items-center gap-2"
+              className="rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-400/30 px-4 py-3 text-sm font-semibold text-emerald-700 dark:text-emerald-200 flex items-center gap-2"
             >
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               Thank you! Your feedback has been saved to your workspace.
@@ -1274,7 +1274,7 @@ export function FeedbackView({ feedbacks, onSubmitFeedback, onDeleteFeedback }) 
           <form onSubmit={handleSubmit} className="space-y-5">
             {/* Color-Coded Topic Selector */}
             <div>
-              <span className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-2">
+              <span className="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">
                 Topic
               </span>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -1285,16 +1285,16 @@ export function FeedbackView({ feedbacks, onSubmitFeedback, onDeleteFeedback }) 
                       key={id}
                       type="button"
                       onClick={() => setCategory(id)}
-                      className={`flex flex-col items-start gap-2 p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                      className={`flex flex-col items-start gap-2 p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
                         active
                           ? `${activeCard} text-[#080D2B] dark:text-white shadow-xs`
                           : 'border-slate-200/90 dark:border-white/15 bg-slate-50/70 dark:bg-[#081038] text-slate-600 dark:text-slate-300 hover:border-slate-300 hover:bg-white'
                       }`}
                     >
-                      <span className={`w-7 h-7 rounded-lg flex items-center justify-center ${badge}`}>
-                        <Icon className="w-3.5 h-3.5" />
+                      <span className={`w-8 h-8 rounded-lg flex items-center justify-center ${badge}`}>
+                        <Icon className="w-4 h-4" />
                       </span>
-                      <span className="text-[11.5px] font-semibold leading-tight">{label}</span>
+                      <span className="text-[13px] font-semibold leading-tight">{label}</span>
                     </button>
                   );
                 })}
@@ -1302,8 +1302,8 @@ export function FeedbackView({ feedbacks, onSubmitFeedback, onDeleteFeedback }) 
             </div>
 
             {/* Gradient-Tinted Star Rating Strip */}
-            <div className="rounded-xl bg-gradient-to-r from-[#743BFF]/[0.06] via-[#268BFF]/[0.06] to-[#38C8FF]/[0.09] dark:from-[#743BFF]/15 dark:via-[#268BFF]/15 dark:to-[#268BFF]/15 border border-[#268BFF]/20 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[#080D2B] dark:text-slate-100">
+            <div className="rounded-xl bg-gradient-to-r from-[#743BFF]/[0.06] via-[#268BFF]/[0.06] to-[#38C8FF]/[0.09] dark:from-[#743BFF]/15 dark:via-[#268BFF]/15 dark:to-[#268BFF]/15 border border-[#268BFF]/20 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span className="text-sm font-semibold text-[#080D2B] dark:text-slate-100">
                 Overall Experience
               </span>
               <div className="flex items-center gap-3">
@@ -1328,7 +1328,7 @@ export function FeedbackView({ feedbacks, onSubmitFeedback, onDeleteFeedback }) 
                     </button>
                   ))}
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full bg-white/90 dark:bg-[#081038] border border-[#268BFF]/20 text-[11px] font-bold text-[#268BFF] dark:text-[#38D0FF]">
+                <span className="px-3 py-0.5 rounded-full bg-white/90 dark:bg-[#081038] border border-[#268BFF]/20 text-xs font-bold text-[#268BFF] dark:text-[#38D0FF]">
                   {RATING_LABELS[activeRating]}
                 </span>
               </div>
@@ -1338,7 +1338,7 @@ export function FeedbackView({ feedbacks, onSubmitFeedback, onDeleteFeedback }) 
             <div>
               <label
                 htmlFor="fb-title"
-                className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5"
+                className="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1.5"
               >
                 Summary <span className="font-normal text-slate-400">(optional)</span>
               </label>
@@ -1349,16 +1349,16 @@ export function FeedbackView({ feedbacks, onSubmitFeedback, onDeleteFeedback }) 
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Add spacing controls in Creative Edge template"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#080D2B] dark:text-white placeholder:text-slate-400 focus:bg-white dark:focus:bg-[#0A1342] focus:outline-none focus:border-[#268BFF] focus:ring-4 focus:ring-[#268BFF]/15 transition-all"
+                className="w-full px-4 py-3 rounded-xl bg-slate-50/70 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-[15px] text-[#080D2B] dark:text-white placeholder:text-slate-400 focus:bg-white dark:focus:bg-[#0A1342] focus:outline-none focus:border-[#268BFF] focus:ring-4 focus:ring-[#268BFF]/15 transition-all"
               />
             </div>
 
             {/* Quick Area Tags */}
             <div>
-              <span className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-2">
+              <span className="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">
                 Related Area <span className="font-normal text-slate-400">(optional)</span>
               </span>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-2">
                 {FEEDBACK_TAGS.map((tag) => {
                   const selected = selectedTags.includes(tag);
                   return (
@@ -1366,7 +1366,7 @@ export function FeedbackView({ feedbacks, onSubmitFeedback, onDeleteFeedback }) 
                       key={tag}
                       type="button"
                       onClick={() => toggleTag(tag)}
-                      className={`px-3 py-1 rounded-full text-[11.5px] font-semibold border transition-all cursor-pointer ${
+                      className={`px-3.5 py-1.5 rounded-full text-[13px] font-semibold border transition-all cursor-pointer ${
                         selected
                           ? 'bg-gradient-to-r from-[#743BFF] to-[#268BFF] text-white border-transparent shadow-xs'
                           : 'bg-slate-50 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/15 hover:border-[#268BFF]/50 hover:text-[#268BFF]'
@@ -1384,11 +1384,11 @@ export function FeedbackView({ feedbacks, onSubmitFeedback, onDeleteFeedback }) 
               <div className="flex items-center justify-between mb-1.5">
                 <label
                   htmlFor="fb-message"
-                  className="block text-xs font-semibold text-slate-700 dark:text-slate-200"
+                  className="block text-sm font-semibold text-slate-700 dark:text-slate-200"
                 >
                   Details
                 </label>
-                <span className="text-[11px] text-slate-400 tabular-nums">
+                <span className="text-xs text-slate-400 tabular-nums">
                   {message.length} / {maxChars}
                 </span>
               </div>
@@ -1402,18 +1402,18 @@ export function FeedbackView({ feedbacks, onSubmitFeedback, onDeleteFeedback }) 
                   if (error) setError('');
                 }}
                 placeholder="Tell us what works well or what we should improve..."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#080D2B] dark:text-white placeholder:text-slate-400 focus:bg-white dark:focus:bg-[#0A1342] focus:outline-none focus:border-[#268BFF] focus:ring-4 focus:ring-[#268BFF]/15 transition-all"
+                className="w-full px-4 py-3 rounded-xl bg-slate-50/70 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-[15px] text-[#080D2B] dark:text-white placeholder:text-slate-400 focus:bg-white dark:focus:bg-[#0A1342] focus:outline-none focus:border-[#268BFF] focus:ring-4 focus:ring-[#268BFF]/15 transition-all"
               />
-              {error && <p className="text-xs text-rose-600 mt-1.5 font-medium">{error}</p>}
+              {error && <p className="text-sm text-rose-600 mt-1.5 font-medium">{error}</p>}
             </div>
 
-            <div className="flex items-center justify-between gap-3 pt-1">
-              <span className="text-[11px] text-slate-400">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <span className="text-xs text-slate-400">
                 Saved privately in your workspace history
               </span>
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF] shadow-[0_10px_24px_-6px_rgba(38,139,255,0.45)] hover:brightness-105 active:scale-[0.98] transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-[15px] font-semibold text-white bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF] shadow-[0_10px_24px_-6px_rgba(38,139,255,0.45)] hover:brightness-105 active:scale-[0.98] transition-all cursor-pointer"
               >
                 <Send className="w-4 h-4" />
                 Submit Feedback
@@ -1431,7 +1431,7 @@ export function FeedbackView({ feedbacks, onSubmitFeedback, onDeleteFeedback }) 
             />
 
             <div className="flex items-center justify-between gap-2">
-              <h3 className="font-display text-base font-bold text-[#080D2B] dark:text-white">
+              <h3 className="font-display text-lg font-bold text-[#080D2B] dark:text-white">
                 Your Submitted Notes ({feedbacks.length})
               </h3>
               {feedbacks.length > 0 && (
@@ -1439,7 +1439,7 @@ export function FeedbackView({ feedbacks, onSubmitFeedback, onDeleteFeedback }) 
                   value={historyFilter}
                   onChange={(e) => setHistoryFilter(e.target.value)}
                   aria-label="Filter submitted feedback"
-                  className="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-[11px] font-semibold text-[#080D2B] dark:text-white"
+                  className="px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-xs font-semibold text-[#080D2B] dark:text-white"
                 >
                   <option value="All">All Topics</option>
                   {FEEDBACK_TOPICS.map((t) => (
@@ -1453,18 +1453,18 @@ export function FeedbackView({ feedbacks, onSubmitFeedback, onDeleteFeedback }) 
 
             {feedbacks.length === 0 ? (
               <div className="rounded-2xl bg-gradient-to-br from-[#F4F7FF] to-[#F7F3FF] dark:from-white/[0.04] dark:to-white/[0.02] border border-indigo-100 dark:border-white/10 px-5 py-8 text-center space-y-2.5">
-                <span className="w-11 h-11 mx-auto rounded-xl bg-gradient-to-br from-[#743BFF] to-[#268BFF] text-white flex items-center justify-center shadow-md">
+                <span className="w-12 h-12 mx-auto rounded-xl bg-gradient-to-br from-[#743BFF] to-[#268BFF] text-white flex items-center justify-center shadow-md">
                   <MessageSquareText className="w-5 h-5" />
                 </span>
-                <p className="text-xs font-bold text-[#080D2B] dark:text-white">
+                <p className="text-sm font-bold text-[#080D2B] dark:text-white">
                   No feedback submitted yet
                 </p>
-                <p className="text-[11.5px] text-slate-500 dark:text-slate-400 max-w-xs mx-auto leading-relaxed">
+                <p className="text-[13px] text-slate-500 dark:text-slate-400 max-w-xs mx-auto leading-relaxed">
                   Submit your thoughts on the left or pick a quick starter below.
                 </p>
               </div>
             ) : filteredFeedbacks.length === 0 ? (
-              <p className="text-xs text-slate-500 dark:text-slate-400 py-8 text-center">
+              <p className="text-sm text-slate-500 dark:text-slate-400 py-8 text-center">
                 No notes found for “{historyFilter}”.
               </p>
             ) : (
@@ -1478,7 +1478,7 @@ export function FeedbackView({ feedbacks, onSubmitFeedback, onDeleteFeedback }) 
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span
-                          className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold ${
+                          className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${
                             topicMeta?.pill || 'bg-[#268BFF]/10 text-[#268BFF]'
                           }`}
                         >
@@ -1486,7 +1486,7 @@ export function FeedbackView({ feedbacks, onSubmitFeedback, onDeleteFeedback }) 
                         </span>
 
                         <div className="flex items-center gap-2">
-                          <span className="inline-flex items-center gap-0.5 text-amber-400 text-[11px] font-bold">
+                          <span className="inline-flex items-center gap-0.5 text-amber-400 text-xs font-bold">
                             <Star className="w-3.5 h-3.5 fill-current" />
                             <span className="text-slate-600 dark:text-slate-300 ml-0.5">
                               {item.rating}/5
@@ -1499,35 +1499,35 @@ export function FeedbackView({ feedbacks, onSubmitFeedback, onDeleteFeedback }) 
                               aria-label="Delete feedback note"
                               className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition-colors"
                             >
-                              <Trash2 className="w-3.5 h-3.5" />
+                              <Trash2 className="w-4 h-4" />
                             </button>
                           )}
                         </div>
                       </div>
 
                       {item.title && (
-                        <p className="text-xs font-bold text-[#080D2B] dark:text-white">
+                        <p className="text-sm font-bold text-[#080D2B] dark:text-white">
                           {item.title}
                         </p>
                       )}
 
-                      <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                      <p className="text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
                         {item.message}
                       </p>
 
                       <div className="flex items-center justify-between gap-2 pt-1">
-                        <div className="flex flex-wrap gap-1">
+                        <div className="flex flex-wrap gap-1.5">
                           {Array.isArray(item.tags) &&
                             item.tags.map((tag) => (
                               <span
                                 key={tag}
-                                className="px-2 py-0.5 rounded-md bg-white dark:bg-white/10 border border-slate-200/80 dark:border-white/10 text-[10px] font-medium text-slate-500 dark:text-slate-300"
+                                className="px-2 py-0.5 rounded-md bg-white dark:bg-white/10 border border-slate-200/80 dark:border-white/10 text-[11px] font-medium text-slate-500 dark:text-slate-300"
                               >
                                 {tag}
                               </span>
                             ))}
                         </div>
-                        <span className="text-[10.5px] text-slate-400 shrink-0">
+                        <span className="text-xs text-slate-400 shrink-0">
                           {formatRelativeDate(item.createdAt)}
                         </span>
                       </div>
@@ -1545,30 +1545,30 @@ export function FeedbackView({ feedbacks, onSubmitFeedback, onDeleteFeedback }) 
               className="pointer-events-none absolute -top-12 -right-10 w-36 h-36 rounded-full bg-[#38C8FF]/20 blur-2xl"
             />
             <div className="relative z-10 flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-white">
-                <Wand2 className="w-3.5 h-3.5 text-[#38C8FF]" />
+              <span className="inline-flex items-center gap-1.5 text-sm font-bold text-white">
+                <Wand2 className="w-4 h-4 text-[#38C8FF]" />
                 Quick Idea Starters
               </span>
-              <span className="text-[10.5px] text-cyan-200/80">Tap to pre-fill</span>
+              <span className="text-xs text-cyan-200/80">Tap to pre-fill</span>
             </div>
 
-            <div className="relative z-10 space-y-2">
+            <div className="relative z-10 space-y-2.5">
               {IDEA_STARTERS.map((starter) => (
                 <button
                   key={starter.title}
                   type="button"
                   onClick={() => handleUseIdeaStarter(starter)}
-                  className="w-full text-left p-2.5 rounded-xl bg-white/[0.07] hover:bg-white/[0.13] border border-white/10 hover:border-[#38C8FF]/45 transition-all flex items-center justify-between gap-2 cursor-pointer group"
+                  className="w-full text-left p-3 rounded-xl bg-white/[0.07] hover:bg-white/[0.13] border border-white/10 hover:border-[#38C8FF]/45 transition-all flex items-center justify-between gap-2 cursor-pointer group"
                 >
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-white truncate">
+                    <p className="text-[13.5px] font-semibold text-white truncate">
                       {starter.title}
                     </p>
-                    <p className="text-[10.5px] text-slate-300/85 truncate">
+                    <p className="text-xs text-slate-300/85 truncate mt-0.5">
                       {starter.category} · {starter.tag}
                     </p>
                   </div>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#38C8FF] shrink-0 transition-transform group-hover:translate-x-0.5" />
+                  <ArrowRight className="w-4 h-4 text-[#38C8FF] shrink-0 transition-transform group-hover:translate-x-0.5" />
                 </button>
               ))}
             </div>
