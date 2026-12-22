@@ -1,7 +1,13 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Check, ChevronDown, MapPin, X } from 'lucide-react';
-import { COUNTRY_CITIES_MAP, getCitiesForCountry } from '../data/locations';
+import { Check, ChevronDown, Loader2, MapPin, X } from 'lucide-react';
+import {
+  getCitiesForCountrySync,
+  loadCityModule,
+  resolveCountryMeta,
+} from '../data/locations';
 import { sanitizePlaceInput } from '../utils/resumeHelpers';
+
+const MAX_VISIBLE_CITIES = 120;
 
 export function CitySearchInput({
   value,
@@ -17,20 +23,58 @@ export function CitySearchInput({
   const containerRef = useRef(null);
   const [open, setOpen] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState(0);
+  const [citiesReady, setCitiesReady] = useState(() => Boolean(getCitiesForCountrySync('')));
 
-  const hasKnownCountry = Boolean(country && COUNTRY_CITIES_MAP[country.trim()]);
+  useEffect(() => {
+    if (citiesReady) return undefined;
+    let active = true;
+    loadCityModule().then(() => {
+      if (active) setCitiesReady(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, [citiesReady]);
 
-  const baseOptions = useMemo(() => getCitiesForCountry(country), [country]);
+  const countryMeta = useMemo(() => resolveCountryMeta(country), [country]);
+  const hasKnownCountry = Boolean(countryMeta);
 
-  const filteredOptions = useMemo(() => {
+  const baseOptions = useMemo(() => {
+    if (!citiesReady) return [];
+    return getCitiesForCountrySync(countryMeta?.name || '') || [];
+  }, [citiesReady, countryMeta]);
+
+  const { matchedOptions, visibleOptions } = useMemo(() => {
     const query = String(value || '').trim().toLowerCase();
-    if (!query) return baseOptions;
-    return baseOptions.filter(
-      (item) =>
-        item.city.toLowerCase().includes(query) ||
-        item.country.toLowerCase().includes(query),
-    );
-  }, [baseOptions, value]);
+    if (!query) {
+      return {
+        matchedOptions: baseOptions,
+        visibleOptions: baseOptions.slice(0, MAX_VISIBLE_CITIES),
+      };
+    }
+
+    const startsWithMatches = [];
+    const containsMatches = [];
+
+    for (let i = 0; i < baseOptions.length; i += 1) {
+      const item = baseOptions[i];
+      const cityLower = item.city.toLowerCase();
+      if (cityLower.startsWith(query)) {
+        startsWithMatches.push(item);
+      } else if (
+        cityLower.includes(query) ||
+        (!hasKnownCountry && item.country.toLowerCase().includes(query))
+      ) {
+        containsMatches.push(item);
+      }
+    }
+
+    const combined = [...startsWithMatches, ...containsMatches];
+    return {
+      matchedOptions: combined,
+      visibleOptions: combined.slice(0, MAX_VISIBLE_CITIES),
+    };
+  }, [baseOptions, value, hasKnownCountry]);
 
   useEffect(() => {
     setHighlightedIndex(0);
@@ -61,17 +105,17 @@ export function CitySearchInput({
 
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      if (filteredOptions.length > 0) {
-        setHighlightedIndex((prev) => (prev + 1) % filteredOptions.length);
+      if (visibleOptions.length > 0) {
+        setHighlightedIndex((prev) => (prev + 1) % visibleOptions.length);
       }
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      if (filteredOptions.length > 0) {
-        setHighlightedIndex((prev) => (prev - 1 + filteredOptions.length) % filteredOptions.length);
+      if (visibleOptions.length > 0) {
+        setHighlightedIndex((prev) => (prev - 1 + visibleOptions.length) % visibleOptions.length);
       }
-    } else if (e.key === 'Enter' && filteredOptions[highlightedIndex]) {
+    } else if (e.key === 'Enter' && visibleOptions[highlightedIndex]) {
       e.preventDefault();
-      handleSelect(filteredOptions[highlightedIndex].city);
+      handleSelect(visibleOptions[highlightedIndex].city);
     } else if (e.key === 'Escape') {
       setOpen(false);
     }
@@ -79,7 +123,7 @@ export function CitySearchInput({
 
   const effectivePlaceholder =
     placeholder ||
-    (hasKnownCountry ? `Select or type city in ${country}` : 'Select or type any city');
+    (hasKnownCountry ? `Select or type city in ${countryMeta.name}` : 'Select or type any city');
 
   return (
     <div ref={containerRef} className="relative">
@@ -143,18 +187,28 @@ export function CitySearchInput({
           <div className="px-3.5 py-2 border-b border-slate-100 dark:border-white/10 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-[#080E30]">
             <span className="inline-flex items-center gap-1.5 font-semibold truncate">
               <MapPin className="w-3.5 h-3.5 text-[#268BFF] shrink-0" />
-              {hasKnownCountry ? `Cities in ${country}` : 'All Cities'}
+              {hasKnownCountry ? `Cities in ${countryMeta.name}` : 'All Cities Worldwide'}
             </span>
             <span className="tabular-nums text-[10.5px] shrink-0 ml-2">
-              {filteredOptions.length} shown
+              {!citiesReady
+                ? 'Loading...'
+                : matchedOptions.length > MAX_VISIBLE_CITIES
+                  ? `${visibleOptions.length} of ${matchedOptions.length.toLocaleString()}`
+                  : `${matchedOptions.length.toLocaleString()} cities`}
             </span>
           </div>
 
           <ul className="max-h-56 overflow-y-auto clean-scrollbar divide-y divide-slate-100/80 dark:divide-white/5">
-            {filteredOptions.length === 0 ? (
+            {!citiesReady ? (
+              <li className="px-3.5 py-4 text-xs text-slate-500 dark:text-slate-300 flex items-center justify-center gap-2">
+                <Loader2 className="w-4 h-4 animate-spin text-[#268BFF]" />
+                Loading cities directory...
+              </li>
+            ) : visibleOptions.length === 0 ? (
               <li className="px-3.5 py-3 text-xs text-slate-500 dark:text-slate-300 flex items-center justify-between gap-2">
                 <span className="truncate">
-                  Use custom city <strong className="text-[#080D2B] dark:text-white">“{value}”</strong>
+                  Use custom city{' '}
+                  <strong className="text-[#080D2B] dark:text-white">“{value}”</strong>
                 </span>
                 <button
                   type="button"
@@ -165,7 +219,7 @@ export function CitySearchInput({
                 </button>
               </li>
             ) : (
-              filteredOptions.map((item, idx) => {
+              visibleOptions.map((item, idx) => {
                 const isSelected =
                   String(value || '').trim().toLowerCase() === item.city.toLowerCase();
                 const isHighlighted = idx === highlightedIndex;
@@ -190,7 +244,7 @@ export function CitySearchInput({
                         {isSelected && <Check className="w-3.5 h-3.5 text-[#268BFF] shrink-0" />}
                         <span className="truncate">{item.city}</span>
                       </span>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-slate-300 shrink-0">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-slate-300 shrink-0 max-w-[45%] truncate">
                         {item.country}
                       </span>
                     </button>
@@ -199,6 +253,12 @@ export function CitySearchInput({
               })
             )}
           </ul>
+          {citiesReady && matchedOptions.length > MAX_VISIBLE_CITIES && (
+            <div className="px-3.5 py-1.5 border-t border-slate-100 dark:border-white/10 bg-slate-50/70 dark:bg-[#080E30] text-[10.5px] text-slate-500 dark:text-slate-400 text-center">
+              Showing first {MAX_VISIBLE_CITIES} matches — type city name to filter all{' '}
+              {matchedOptions.length.toLocaleString()}
+            </div>
+          )}
         </div>
       )}
     </div>
