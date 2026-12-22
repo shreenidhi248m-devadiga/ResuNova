@@ -32,11 +32,15 @@ import {
 } from 'lucide-react';
 import { RESUME_TEMPLATES } from '../../data/templates';
 import {
+  COUNTRY_OPTIONS,
   analyzeResumeData,
   calculateProfileProgress,
   calculateResumeProgress,
+  combineLocationParts,
   formatRelativeDate,
   sanitizePhoneInput,
+  sanitizePlaceInput,
+  splitLocationParts,
 } from '../../utils/resumeHelpers';
 import { ResumeCard } from './ResumeCard';
 import { SectionHeroBanner } from './SectionHeroBanner';
@@ -840,31 +844,38 @@ export function AnalyzerView({ resumes, onEditResume, onOpenCreateModal }) {
 }
 
 export function SettingsProfileView({ profile, latestResume, onUpdateProfile }) {
-  const [form, setForm] = useState(() => ({
-    fullName: profile.fullName || '',
-    email: profile.email || '',
-    phone: sanitizePhoneInput(profile.phone || ''),
-    location: profile.location || '',
-    headline: profile.headline || '',
-    degree: profile.education?.[0]?.degree || '',
-    school: profile.education?.[0]?.school || '',
-    skillsText: (profile.skills || []).join(', '),
-    projectName: profile.projects?.[0]?.name || '',
-    projectDetail: profile.projects?.[0]?.detail || '',
-    expTitle: profile.experience?.[0]?.title || '',
-    expCompany: profile.experience?.[0]?.company || '',
-    certName: profile.certifications?.[0]?.name || '',
-    certIssuer: profile.certifications?.[0]?.issuer || '',
-  }));
+  const [form, setForm] = useState(() => {
+    const { city, country } = splitLocationParts(profile.location, profile.city, profile.country);
+    return {
+      fullName: profile.fullName || '',
+      email: profile.email || '',
+      phone: sanitizePhoneInput(profile.phone || ''),
+      city,
+      country,
+      headline: profile.headline || '',
+      degree: profile.education?.[0]?.degree || '',
+      school: profile.education?.[0]?.school || '',
+      skillsText: (profile.skills || []).join(', '),
+      projectName: profile.projects?.[0]?.name || '',
+      projectDetail: profile.projects?.[0]?.detail || '',
+      expTitle: profile.experience?.[0]?.title || '',
+      expCompany: profile.experience?.[0]?.company || '',
+      certName: profile.certifications?.[0]?.name || '',
+      certIssuer: profile.certifications?.[0]?.issuer || '',
+    };
+  });
   const [savedMsg, setSavedMsg] = useState('');
   const [phoneError, setPhoneError] = useState('');
+  const [cityError, setCityError] = useState('');
 
   const liveProfilePayload = useMemo(
     () => ({
       fullName: form.fullName,
       email: form.email,
       phone: form.phone,
-      location: form.location,
+      city: sanitizePlaceInput(form.city).trim(),
+      country: sanitizePlaceInput(form.country).trim(),
+      location: combineLocationParts(form.city, form.country),
       headline: form.headline,
       education:
         form.degree.trim() || form.school.trim()
@@ -976,13 +987,46 @@ export function SettingsProfileView({ profile, latestResume, onUpdateProfile }) 
                 <p className="text-xs text-rose-600 mt-1 font-medium">{phoneError}</p>
               )}
             </div>
-            <input
-              type="text"
-              placeholder="City, Country"
-              value={form.location}
-              onChange={(e) => setForm({ ...form, location: e.target.value })}
-              className="px-3.5 py-2.5 rounded-xl bg-slate-50/70 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#080D2B] dark:text-white focus:bg-white focus:outline-none focus:border-[#268BFF]"
-            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <input
+                  type="text"
+                  placeholder="City (letters only)"
+                  aria-label="City"
+                  value={form.city}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    const cleanCity = sanitizePlaceInput(raw);
+                    setForm({ ...form, city: cleanCity });
+                    if (/\d/.test(raw)) {
+                      setCityError('City cannot contain numbers.');
+                    } else if (cityError) {
+                      setCityError('');
+                    }
+                  }}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#080D2B] dark:text-white focus:bg-white focus:outline-none focus:border-[#268BFF]"
+                />
+                {cityError && (
+                  <p className="text-xs text-rose-600 mt-1 font-medium">{cityError}</p>
+                )}
+              </div>
+              <select
+                aria-label="Country"
+                value={form.country}
+                onChange={(e) => setForm({ ...form, country: e.target.value })}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#080D2B] dark:text-white focus:bg-white focus:outline-none focus:border-[#268BFF]"
+              >
+                <option value="">Select Country</option>
+                {form.country && !COUNTRY_OPTIONS.includes(form.country) && (
+                  <option value={form.country}>{form.country}</option>
+                )}
+                {COUNTRY_OPTIONS.map((countryName) => (
+                  <option key={countryName} value={countryName}>
+                    {countryName}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
         </div>
 

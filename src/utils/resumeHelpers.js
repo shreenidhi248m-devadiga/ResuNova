@@ -358,6 +358,82 @@ export function sanitizePhoneInput(value) {
 }
 
 /**
+ * Strips numeric digits from place names such as City or Country.
+ */
+export function sanitizePlaceInput(value) {
+  return String(value || '').replace(/\d/g, '');
+}
+
+export const COUNTRY_OPTIONS = [
+  'Australia',
+  'Austria',
+  'Bangladesh',
+  'Belgium',
+  'Brazil',
+  'Canada',
+  'China',
+  'Denmark',
+  'Egypt',
+  'Finland',
+  'France',
+  'Germany',
+  'India',
+  'Indonesia',
+  'Ireland',
+  'Israel',
+  'Italy',
+  'Japan',
+  'Malaysia',
+  'Mexico',
+  'Nepal',
+  'Netherlands',
+  'New Zealand',
+  'Norway',
+  'Pakistan',
+  'Philippines',
+  'Poland',
+  'Portugal',
+  'Qatar',
+  'Saudi Arabia',
+  'Singapore',
+  'South Africa',
+  'South Korea',
+  'Spain',
+  'Sri Lanka',
+  'Sweden',
+  'Switzerland',
+  'Thailand',
+  'United Arab Emirates',
+  'United Kingdom',
+  'United States',
+  'Vietnam',
+];
+
+export function splitLocationParts(location, explicitCity, explicitCountry) {
+  if (typeof explicitCity === 'string' || typeof explicitCountry === 'string') {
+    return {
+      city: sanitizePlaceInput(explicitCity || ''),
+      country: sanitizePlaceInput(explicitCountry || ''),
+    };
+  }
+  const raw = sanitizePlaceInput(location || '');
+  const commaIdx = raw.indexOf(',');
+  if (commaIdx === -1) {
+    return { city: raw.trim(), country: '' };
+  }
+  return {
+    city: raw.slice(0, commaIdx).trim(),
+    country: raw.slice(commaIdx + 1).trim(),
+  };
+}
+
+export function combineLocationParts(city, country) {
+  return [sanitizePlaceInput(city).trim(), sanitizePlaceInput(country).trim()]
+    .filter(Boolean)
+    .join(', ');
+}
+
+/**
  * Reads an image File, center-crops & resizes it to a compact square portrait data URL
  * so it stores cleanly in localStorage and exports reliably to PDF.
  */
