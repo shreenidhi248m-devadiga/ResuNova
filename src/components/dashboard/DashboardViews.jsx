@@ -40,12 +40,14 @@ import {
   formatRelativeDate,
   sanitizePhoneInput,
   sanitizePlaceInput,
+  shouldResetCityForCountry,
   splitLocationParts,
 } from '../../utils/resumeHelpers';
 import { ResumeCard } from './ResumeCard';
 import { SectionHeroBanner } from './SectionHeroBanner';
 import { TemplateCard } from './TemplateCard';
 import { DegreeSearchInput } from '../DegreeSearchInput';
+import { CitySearchInput } from '../CitySearchInput';
 
 function EmptyWorkspaceState({ icon: Icon, badge, title, description, actionLabel, onAction }) {
   return (
@@ -988,35 +990,20 @@ export function SettingsProfileView({ profile, latestResume, onUpdateProfile }) 
               )}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <input
-                  type="text"
-                  placeholder="City (letters only)"
-                  aria-label="City"
-                  value={form.city}
-                  onChange={(e) => {
-                    const raw = e.target.value;
-                    const cleanCity = sanitizePlaceInput(raw);
-                    setForm({ ...form, city: cleanCity });
-                    if (/\d/.test(raw)) {
-                      setCityError('City cannot contain numbers.');
-                    } else if (cityError) {
-                      setCityError('');
-                    }
-                  }}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#080D2B] dark:text-white focus:bg-white focus:outline-none focus:border-[#268BFF]"
-                />
-                {cityError && (
-                  <p className="text-xs text-rose-600 mt-1 font-medium">{cityError}</p>
-                )}
-              </div>
               <select
                 aria-label="Country"
                 value={form.country}
-                onChange={(e) => setForm({ ...form, country: e.target.value })}
+                onChange={(e) => {
+                  const nextCountry = e.target.value;
+                  const nextCity = shouldResetCityForCountry(form.city, nextCountry)
+                    ? ''
+                    : form.city;
+                  setForm({ ...form, country: nextCountry, city: nextCity });
+                  if (cityError) setCityError('');
+                }}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#080D2B] dark:text-white focus:bg-white focus:outline-none focus:border-[#268BFF]"
               >
-                <option value="">Select Country</option>
+                <option value="">Select Country (All Cities)</option>
                 {form.country && !COUNTRY_OPTIONS.includes(form.country) && (
                   <option value={form.country}>{form.country}</option>
                 )}
@@ -1026,6 +1013,24 @@ export function SettingsProfileView({ profile, latestResume, onUpdateProfile }) 
                   </option>
                 ))}
               </select>
+              <div>
+                <CitySearchInput
+                  value={form.city}
+                  country={form.country}
+                  onChange={(cleanCity) => setForm({ ...form, city: cleanCity })}
+                  onDigitsRejected={(hadDigits) => {
+                    if (hadDigits) {
+                      setCityError('City cannot contain numbers.');
+                    } else if (cityError) {
+                      setCityError('');
+                    }
+                  }}
+                  className="py-2.5 rounded-xl bg-slate-50/70 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#080D2B] dark:text-white focus:bg-white focus:outline-none focus:border-[#268BFF]"
+                />
+                {cityError && (
+                  <p className="text-xs text-rose-600 mt-1 font-medium">{cityError}</p>
+                )}
+              </div>
             </div>
           </div>
         </div>

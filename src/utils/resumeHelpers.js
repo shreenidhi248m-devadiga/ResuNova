@@ -1,4 +1,7 @@
 import { RESUME_TEMPLATES } from '../data/templates';
+import { COUNTRY_OPTIONS, shouldResetCityForCountry } from '../data/locations';
+
+export { COUNTRY_OPTIONS, shouldResetCityForCountry };
 
 /**
  * Creates a clean blank resume data payload prefilled with user contact info when available.
@@ -363,51 +366,6 @@ export function sanitizePhoneInput(value) {
 export function sanitizePlaceInput(value) {
   return String(value || '').replace(/\d/g, '');
 }
-
-export const COUNTRY_OPTIONS = [
-  'Australia',
-  'Austria',
-  'Bangladesh',
-  'Belgium',
-  'Brazil',
-  'Canada',
-  'China',
-  'Denmark',
-  'Egypt',
-  'Finland',
-  'France',
-  'Germany',
-  'India',
-  'Indonesia',
-  'Ireland',
-  'Israel',
-  'Italy',
-  'Japan',
-  'Malaysia',
-  'Mexico',
-  'Nepal',
-  'Netherlands',
-  'New Zealand',
-  'Norway',
-  'Pakistan',
-  'Philippines',
-  'Poland',
-  'Portugal',
-  'Qatar',
-  'Saudi Arabia',
-  'Singapore',
-  'South Africa',
-  'South Korea',
-  'Spain',
-  'Sri Lanka',
-  'Sweden',
-  'Switzerland',
-  'Thailand',
-  'United Arab Emirates',
-  'United Kingdom',
-  'United States',
-  'Vietnam',
-];
 
 export function splitLocationParts(location, explicitCity, explicitCountry) {
   if (typeof explicitCity === 'string' || typeof explicitCountry === 'string') {

@@ -27,6 +27,7 @@ import { useAuth } from '../context/AuthContext';
 import { useResumeWorkspace } from '../context/ResumeWorkspaceContext';
 import { SectionHeroBanner } from '../components/dashboard/SectionHeroBanner';
 import { DegreeSearchInput } from '../components/DegreeSearchInput';
+import { CitySearchInput } from '../components/CitySearchInput';
 import { exportResumeElementToPdf } from '../utils/pdfExport';
 import {
   COUNTRY_OPTIONS,
@@ -36,7 +37,7 @@ import {
   formatDisplayName,
   processResumePhotoFile,
   sanitizePhoneInput,
-  sanitizePlaceInput,
+  shouldResetCityForCountry,
   splitLocationParts,
 } from '../utils/resumeHelpers';
 
@@ -706,31 +707,6 @@ export function BuilderPage() {
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
-                    City (letters only)
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Bengaluru"
-                    value={splitLocationParts(resume.location, resume.city, resume.country).city}
-                    onChange={(e) => {
-                      const cleanCity = sanitizePlaceInput(e.target.value);
-                      const { country: currentCountry } = splitLocationParts(
-                        resume.location,
-                        resume.city,
-                        resume.country,
-                      );
-                      setResume((prev) => ({
-                        ...prev,
-                        city: cleanCity,
-                        country: currentCountry,
-                        location: combineLocationParts(cleanCity, currentCountry),
-                      }));
-                    }}
-                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:outline-none focus:border-[#268BFF]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
                     Country
                   </label>
                   {(() => {
@@ -744,16 +720,19 @@ export function BuilderPage() {
                         value={currentCountry}
                         onChange={(e) => {
                           const nextCountry = e.target.value;
+                          const nextCity = shouldResetCityForCountry(currentCity, nextCountry)
+                            ? ''
+                            : currentCity;
                           setResume((prev) => ({
                             ...prev,
-                            city: currentCity,
+                            city: nextCity,
                             country: nextCountry,
-                            location: combineLocationParts(currentCity, nextCountry),
+                            location: combineLocationParts(nextCity, nextCountry),
                           }));
                         }}
                         className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:outline-none focus:border-[#268BFF]"
                       >
-                        <option value="">Select Country</option>
+                        <option value="">Select Country (All Cities)</option>
                         {currentCountry && !COUNTRY_OPTIONS.includes(currentCountry) && (
                           <option value={currentCountry}>{currentCountry}</option>
                         )}
@@ -763,6 +742,33 @@ export function BuilderPage() {
                           </option>
                         ))}
                       </select>
+                    );
+                  })()}
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                    City (letters only)
+                  </label>
+                  {(() => {
+                    const { city: currentCity, country: currentCountry } = splitLocationParts(
+                      resume.location,
+                      resume.city,
+                      resume.country,
+                    );
+                    return (
+                      <CitySearchInput
+                        value={currentCity}
+                        country={currentCountry}
+                        onChange={(cleanCity) => {
+                          setResume((prev) => ({
+                            ...prev,
+                            city: cleanCity,
+                            country: currentCountry,
+                            location: combineLocationParts(cleanCity, currentCountry),
+                          }));
+                        }}
+                        className="py-2 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:outline-none focus:border-[#268BFF]"
+                      />
                     );
                   })()}
                 </div>
