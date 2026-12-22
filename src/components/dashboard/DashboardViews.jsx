@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowRight,
+  Award,
   Bug,
   CheckCircle2,
   ChevronDown,
@@ -12,6 +13,7 @@ import {
   FileText,
   Files,
   Info,
+  Layers,
   LayoutTemplate,
   LifeBuoy,
   MessageSquareText,
@@ -22,9 +24,11 @@ import {
   ShieldCheck,
   Sparkles,
   Star,
+  Target,
   Trash2,
   UserCheck,
   Wand2,
+  Zap,
 } from 'lucide-react';
 import { RESUME_TEMPLATES } from '../../data/templates';
 import {
@@ -419,6 +423,7 @@ export function AssistantView({ resumes, onUpdateResume, onOpenCreateModal, onEd
 
 export function AnalyzerView({ resumes, onEditResume, onOpenCreateModal }) {
   const [selectedId, setSelectedId] = useState(resumes[0]?.id || '');
+  const [findingFilter, setFindingFilter] = useState('all');
 
   useEffect(() => {
     if (resumes.length > 0 && !resumes.some((r) => r.id === selectedId)) {
@@ -431,6 +436,66 @@ export function AnalyzerView({ resumes, onEditResume, onOpenCreateModal }) {
     () => (activeResume ? analyzeResumeData(activeResume.data) : null),
     [activeResume],
   );
+
+  const summaryStats = useMemo(() => {
+    if (!report) return null;
+    const passed = report.findings.filter((f) => f.status === 'pass').length;
+    const warnings = report.findings.filter((f) => f.status === 'warning').length;
+    const tips = report.findings.filter((f) => f.status === 'info').length;
+    const nextPriority =
+      report.findings.find((f) => f.status === 'warning') ||
+      report.findings.find((f) => f.status === 'info') ||
+      null;
+    const score = report.overallScore;
+    const tier =
+      score >= 80
+        ? {
+            label: 'Strong',
+            badge:
+              'bg-emerald-500/12 text-emerald-600 dark:bg-emerald-400/15 dark:text-emerald-300 border-emerald-500/25',
+            dot: 'bg-emerald-500',
+            caption: 'Recruiter & ATS ready',
+          }
+        : score >= 55
+          ? {
+              label: 'Good',
+              badge:
+                'bg-[#268BFF]/12 text-[#268BFF] dark:bg-[#268BFF]/20 dark:text-[#38D0FF] border-[#268BFF]/25',
+              dot: 'bg-[#268BFF]',
+              caption: 'Solid foundation, polish a few items',
+            }
+          : {
+              label: 'Needs Work',
+              badge:
+                'bg-amber-500/12 text-amber-600 dark:bg-amber-400/15 dark:text-amber-300 border-amber-500/25',
+              dot: 'bg-amber-500',
+              caption: 'Add key details to raise readiness',
+            };
+
+    return {
+      passed,
+      warnings,
+      tips,
+      total: report.findings.length,
+      nextPriority,
+      tier,
+    };
+  }, [report]);
+
+  const filteredFindings = useMemo(() => {
+    if (!report) return [];
+    if (findingFilter === 'all') return report.findings;
+    if (findingFilter === 'attention') {
+      return report.findings.filter((f) => f.status !== 'pass');
+    }
+    return report.findings.filter((f) => f.status === 'pass');
+  }, [report, findingFilter]);
+
+  const ringRadius = 46;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringOffset = report
+    ? ringCircumference - (report.overallScore / 100) * ringCircumference
+    : ringCircumference;
 
   return (
     <div className="space-y-6">
@@ -469,77 +534,303 @@ export function AnalyzerView({ resumes, onEditResume, onOpenCreateModal }) {
         />
       ) : (
         activeResume &&
-        report && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <div className="lg:col-span-4 rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/80 dark:border-white/10 shadow-[0_6px_22px_-12px_rgba(8,13,43,0.09)] p-6 flex flex-col justify-between gap-5">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  Overall Readiness Score
-                </p>
-                <div className="mt-2 flex items-baseline gap-2">
-                  <span className="font-display text-4xl font-extrabold text-[#080D2B] dark:text-white tabular-nums">
-                    {report.overallScore}%
+        report &&
+        summaryStats && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            {/* Readiness Score Card */}
+            <div className="lg:col-span-5 relative overflow-hidden rounded-2xl bg-gradient-to-br from-white via-[#F7F9FF] to-[#EFF5FF] dark:from-[#0C1647] dark:via-[#0A1340] dark:to-[#070E33] border border-slate-200/85 dark:border-white/12 shadow-[0_12px_34px_-16px_rgba(8,13,43,0.16)] dark:shadow-[0_18px_40px_-18px_rgba(0,0,0,0.6)]">
+              <div
+                aria-hidden="true"
+                className="h-1 w-full bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF]"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full bg-[#268BFF]/10 dark:bg-[#268BFF]/15 blur-2xl"
+              />
+
+              <div className="relative p-5 sm:p-6 space-y-5">
+                {/* Card Header */}
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-bold uppercase tracking-widest text-[#268BFF] dark:text-[#38D0FF]">
+                      Overall Readiness Score
+                    </p>
+                    <p className="text-xs font-medium text-slate-500 dark:text-slate-300 truncate mt-0.5">
+                      {activeResume.title}
+                    </p>
+                  </div>
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border shrink-0 ${summaryStats.tier.badge}`}
+                  >
+                    <span className={`w-1.5 h-1.5 rounded-full ${summaryStats.tier.dot}`} />
+                    {summaryStats.tier.label}
                   </span>
-                  <span className="text-xs font-semibold text-[#268BFF]">
-                    {report.overallScore >= 80 ? 'Strong' : report.overallScore >= 55 ? 'Good' : 'Needs Work'}
-                  </span>
-                </div>
-                <div className="mt-3 h-2.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF]"
-                    style={{ width: `${report.overallScore}%` }}
-                  />
                 </div>
 
-                <div className="mt-5 grid grid-cols-3 gap-2 text-center">
-                  <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04]">
-                    <p className="text-sm font-bold text-[#080D2B] dark:text-white tabular-nums">{report.wordCount}</p>
-                    <p className="text-[10.5px] text-slate-500">Words</p>
+                {/* Radial Gauge + Score Readout */}
+                <div className="rounded-2xl bg-white/80 dark:bg-[#081038]/80 border border-slate-200/75 dark:border-white/10 p-4 flex items-center gap-4">
+                  <div className="relative w-28 h-28 shrink-0 flex items-center justify-center">
+                    <svg className="w-28 h-28 -rotate-90" viewBox="0 0 112 112" aria-hidden="true">
+                      <defs>
+                        <linearGradient id="analyzerScoreGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#743BFF" />
+                          <stop offset="55%" stopColor="#268BFF" />
+                          <stop offset="100%" stopColor="#38C8FF" />
+                        </linearGradient>
+                      </defs>
+                      <circle
+                        cx="56"
+                        cy="56"
+                        r={ringRadius}
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="10"
+                        className="text-slate-200/80 dark:text-white/10"
+                      />
+                      <circle
+                        cx="56"
+                        cy="56"
+                        r={ringRadius}
+                        fill="none"
+                        stroke="url(#analyzerScoreGradient)"
+                        strokeWidth="10"
+                        strokeLinecap="round"
+                        strokeDasharray={ringCircumference}
+                        strokeDashoffset={ringOffset}
+                        className="transition-all duration-500 ease-out"
+                      />
+                    </svg>
+                    <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                      <span className="font-display text-2xl font-extrabold text-[#080D2B] dark:text-white tabular-nums leading-none">
+                        {report.overallScore}%
+                      </span>
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-400 mt-1">
+                        Score
+                      </span>
+                    </div>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04]">
-                    <p className="text-sm font-bold text-[#080D2B] dark:text-white tabular-nums">{report.bulletCount}</p>
-                    <p className="text-[10.5px] text-slate-500">Bullets</p>
+
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <p className="font-display text-sm font-bold text-[#080D2B] dark:text-white leading-snug">
+                      {summaryStats.tier.caption}
+                    </p>
+                    <div className="h-2 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF] transition-all duration-500"
+                        style={{ width: `${report.overallScore}%` }}
+                      />
+                    </div>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-300 tabular-nums">
+                      {summaryStats.passed} of {summaryStats.total} checks passed
+                    </p>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04]">
-                    <p className="text-sm font-bold text-[#080D2B] dark:text-white tabular-nums">{report.skillCount}</p>
-                    <p className="text-[10.5px] text-slate-500">Skills</p>
+                </div>
+
+                {/* 3 Content Metric Tiles */}
+                <div className="grid grid-cols-3 gap-2.5">
+                  <div className="rounded-xl bg-[#743BFF]/[0.06] dark:bg-[#743BFF]/15 border border-[#743BFF]/15 dark:border-[#743BFF]/30 p-3 text-center">
+                    <div className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-[#743BFF]/15 text-[#743BFF] dark:text-[#C4B5FD] mb-1">
+                      <FileText className="w-3.5 h-3.5" />
+                    </div>
+                    <p className="font-display text-base font-extrabold text-[#080D2B] dark:text-white tabular-nums leading-tight">
+                      {report.wordCount}
+                    </p>
+                    <p className="text-[10.5px] font-medium text-slate-500 dark:text-slate-300 mt-0.5">
+                      Words
+                    </p>
                   </div>
+
+                  <div className="rounded-xl bg-[#268BFF]/[0.07] dark:bg-[#268BFF]/15 border border-[#268BFF]/15 dark:border-[#268BFF]/30 p-3 text-center">
+                    <div className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-[#268BFF]/15 text-[#268BFF] dark:text-[#60A5FA] mb-1">
+                      <Layers className="w-3.5 h-3.5" />
+                    </div>
+                    <p className="font-display text-base font-extrabold text-[#080D2B] dark:text-white tabular-nums leading-tight">
+                      {report.bulletCount}
+                    </p>
+                    <p className="text-[10.5px] font-medium text-slate-500 dark:text-slate-300 mt-0.5">
+                      Bullets
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl bg-[#38C8FF]/[0.08] dark:bg-[#38C8FF]/15 border border-[#38C8FF]/20 dark:border-[#38C8FF]/30 p-3 text-center">
+                    <div className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-[#38C8FF]/20 text-[#0284C7] dark:text-[#38D0FF] mb-1">
+                      <Zap className="w-3.5 h-3.5" />
+                    </div>
+                    <p className="font-display text-base font-extrabold text-[#080D2B] dark:text-white tabular-nums leading-tight">
+                      {report.skillCount}
+                    </p>
+                    <p className="text-[10.5px] font-medium text-slate-500 dark:text-slate-300 mt-0.5">
+                      Skills
+                    </p>
+                  </div>
+                </div>
+
+                {/* Breakdown Bars */}
+                <div className="rounded-xl bg-slate-50/90 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/10 p-3.5 space-y-2.5">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                      Passed Checks
+                    </span>
+                    <span className="font-bold text-[#080D2B] dark:text-white tabular-nums">
+                      {summaryStats.passed}/{summaryStats.total}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-[#268BFF]" />
+                      Optimization Tips
+                    </span>
+                    <span className="font-bold text-[#080D2B] dark:text-white tabular-nums">
+                      {summaryStats.tips}/{summaryStats.total}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-amber-500" />
+                      Needs Attention
+                    </span>
+                    <span className="font-bold text-[#080D2B] dark:text-white tabular-nums">
+                      {summaryStats.warnings}/{summaryStats.total}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Top Priority / Next Focus Callout */}
+                {summaryStats.nextPriority ? (
+                  <div className="rounded-xl bg-gradient-to-r from-[#743BFF]/[0.07] via-[#268BFF]/[0.07] to-[#38C8FF]/[0.09] dark:from-[#743BFF]/18 dark:via-[#268BFF]/15 dark:to-[#38C8FF]/15 border border-[#268BFF]/25 px-3.5 py-3 flex items-start gap-2.5">
+                    <Target className="w-4 h-4 text-[#268BFF] dark:text-[#38D0FF] shrink-0 mt-0.5" />
+                    <div className="min-w-0">
+                      <p className="text-[10.5px] font-bold uppercase tracking-wider text-[#268BFF] dark:text-[#38D0FF]">
+                        Top Focus Next
+                      </p>
+                      <p className="text-xs font-semibold text-[#080D2B] dark:text-white mt-0.5">
+                        {summaryStats.nextPriority.title}
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/25 px-3.5 py-3 flex items-center gap-2.5">
+                    <Award className="w-4 h-4 text-emerald-500 shrink-0" />
+                    <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                      All core structure and ATS checks passed!
+                    </p>
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => onEditResume(activeResume.id)}
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF] shadow-[0_10px_24px_-6px_rgba(38,139,255,0.45)] hover:brightness-105 transition-all cursor-pointer"
+                >
+                  Fix Issues in Editor
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Diagnostic Checks Card */}
+            <div className="lg:col-span-7 rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/85 dark:border-white/12 shadow-[0_10px_30px_-15px_rgba(8,13,43,0.12)] dark:shadow-[0_16px_36px_-18px_rgba(0,0,0,0.55)] p-5 sm:p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-white/10">
+                <div>
+                  <h3 className="font-display text-base font-bold text-[#080D2B] dark:text-white">
+                    Diagnostic Checks
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-300 mt-0.5">
+                    Section-by-section readability, impact metrics, and ATS checks
+                  </p>
+                </div>
+
+                <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100/90 dark:bg-[#081038] border border-slate-200/70 dark:border-white/10">
+                  {[
+                    { id: 'all', label: `All (${summaryStats.total})` },
+                    { id: 'attention', label: `Improve (${summaryStats.warnings + summaryStats.tips})` },
+                    { id: 'passed', label: `Passed (${summaryStats.passed})` },
+                  ].map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setFindingFilter(tab.id)}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
+                        findingFilter === tab.id
+                          ? 'bg-white dark:bg-[#13205E] text-[#268BFF] dark:text-[#38D0FF] shadow-xs'
+                          : 'text-slate-500 dark:text-slate-300 hover:text-[#080D2B] dark:hover:text-white'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => onEditResume(activeResume.id)}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-[#743BFF] to-[#268BFF] hover:brightness-105 cursor-pointer"
-              >
-                Fix Issues in Editor
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
-            <div className="lg:col-span-8 rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/80 dark:border-white/10 shadow-[0_6px_22px_-12px_rgba(8,13,43,0.09)] p-5 space-y-3">
-              {report.findings.map((finding) => (
-                <div
-                  key={finding.id}
-                  className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.04] border border-slate-100 dark:border-white/10"
-                >
-                  {finding.status === 'pass' ? (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                  ) : finding.status === 'warning' ? (
-                    <AlertCircle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-                  ) : (
-                    <Info className="w-4 h-4 text-[#268BFF] shrink-0 mt-0.5" />
-                  )}
-                  <div>
-                    <p className="text-xs font-bold text-[#080D2B] dark:text-white">
-                      {finding.title}
-                    </p>
-                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">
-                      {finding.detail}
+              <div className="space-y-3">
+                {filteredFindings.length === 0 ? (
+                  <div className="rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/10 p-6 text-center">
+                    <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                      No diagnostic items match this filter.
                     </p>
                   </div>
-                </div>
-              ))}
+                ) : (
+                  filteredFindings.map((finding) => {
+                    const isPass = finding.status === 'pass';
+                    const isWarn = finding.status === 'warning';
+                    const statusStyle = isPass
+                      ? {
+                          card: 'bg-emerald-50/45 dark:bg-emerald-500/[0.06] border-emerald-200/75 dark:border-emerald-400/20',
+                          iconWrap: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300',
+                          pill: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300',
+                          label: 'Passed',
+                        }
+                      : isWarn
+                        ? {
+                            card: 'bg-amber-50/55 dark:bg-amber-500/[0.07] border-amber-200/80 dark:border-amber-400/25',
+                            iconWrap: 'bg-amber-500/15 text-amber-600 dark:text-amber-300',
+                            pill: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
+                            label: 'Action Needed',
+                          }
+                        : {
+                            card: 'bg-[#F4F8FF] dark:bg-[#268BFF]/[0.08] border-[#268BFF]/20 dark:border-[#268BFF]/25',
+                            iconWrap: 'bg-[#268BFF]/15 text-[#268BFF] dark:text-[#38D0FF]',
+                            pill: 'bg-[#268BFF]/15 text-[#268BFF] dark:text-[#38D0FF]',
+                            label: 'Tip',
+                          };
+
+                    return (
+                      <div
+                        key={finding.id}
+                        className={`flex items-start gap-3.5 p-4 rounded-xl border transition-colors ${statusStyle.card}`}
+                      >
+                        <div
+                          className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${statusStyle.iconWrap}`}
+                        >
+                          {isPass ? (
+                            <CheckCircle2 className="w-4 h-4" />
+                          ) : isWarn ? (
+                            <AlertCircle className="w-4 h-4" />
+                          ) : (
+                            <Info className="w-4 h-4" />
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <p className="text-xs sm:text-[13px] font-bold text-[#080D2B] dark:text-white">
+                              {finding.title}
+                            </p>
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10.5px] font-bold ${statusStyle.pill}`}
+                            >
+                              {statusStyle.label}
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
+                            {finding.detail}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
             </div>
           </div>
         )
