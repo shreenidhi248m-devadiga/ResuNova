@@ -2,19 +2,17 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowUpRight,
-  Bot,
   Lock,
   LogIn,
-  MessageSquare,
   RotateCcw,
   Send,
-  Sparkles,
   UserPlus,
   X,
 } from 'lucide-react';
 import { RESUME_TEMPLATES } from '../data/templates';
 import { useAuth } from '../context/AuthContext';
 import { analyzeResumeData, formatDisplayName } from '../utils/resumeHelpers';
+import chatboxLogo from '../assets/chatbox-logo.jpg';
 
 const GUEST_COMMAND_LIMIT = 5;
 const GUEST_COUNT_KEY = 'resunova_guest_chat_count';
@@ -401,8 +399,12 @@ export function ResuNovaChatbox({
           {/* Header */}
           <div className="relative bg-gradient-to-r from-[#080D2B] via-[#0F1A52] to-[#122064] text-white px-4 py-3.5 flex items-center justify-between gap-2 shrink-0 border-b border-white/10">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#743BFF] via-[#268BFF] to-[#38C8FF] flex items-center justify-center shadow-md shrink-0">
-                <Bot className="w-5 h-5 text-white" />
+              <div className="w-10 h-10 rounded-full bg-[#050819] ring-1 ring-[#38C8FF]/50 overflow-hidden shadow-md shrink-0 flex items-center justify-center">
+                <img
+                  src={chatboxLogo}
+                  alt="ResuNova Assistant logo"
+                  className="w-full h-full object-cover scale-115"
+                />
               </div>
               <div className="min-w-0">
                 <p className="font-display text-sm font-bold text-white leading-tight truncate">
@@ -459,8 +461,13 @@ export function ResuNovaChatbox({
                   className={`flex items-end gap-2 ${isUser ? 'justify-end' : 'justify-start'}`}
                 >
                   {!isUser && (
-                    <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#743BFF]/15 to-[#268BFF]/20 border border-[#268BFF]/25 text-[#268BFF] dark:text-[#38D0FF] flex items-center justify-center shrink-0">
-                      <Sparkles className="w-3.5 h-3.5" />
+                    <span className="w-8 h-8 rounded-full bg-[#050819] ring-1 ring-[#268BFF]/40 overflow-hidden flex items-center justify-center shadow-xs shrink-0">
+                      <img
+                        src={chatboxLogo}
+                        alt=""
+                        aria-hidden="true"
+                        className="w-full h-full object-cover scale-115"
+                      />
                     </span>
                   )}
 
@@ -596,16 +603,17 @@ export function ResuNovaChatbox({
         onClick={() => setIsOpen((prev) => !prev)}
         aria-label={isOpen ? 'Close ResuNova Assistant' : 'Open ResuNova Assistant'}
         aria-expanded={isOpen}
-        className="group inline-flex items-center gap-2.5 pl-3.5 pr-4 py-3 rounded-full bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF] text-white shadow-[0_14px_34px_-6px_rgba(38,139,255,0.6)] hover:brightness-105 active:scale-[0.97] transition-all cursor-pointer"
+        className="group inline-flex items-center gap-2.5 pl-2 pr-4 py-2 rounded-full bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF] text-white shadow-[0_14px_34px_-6px_rgba(38,139,255,0.6)] hover:brightness-105 active:scale-[0.97] transition-all cursor-pointer"
       >
-        <span className="relative flex items-center justify-center w-6 h-6 rounded-full bg-white/20">
+        <span className="relative flex items-center justify-center w-9 h-9 rounded-full bg-[#050819] ring-1 ring-white/35 overflow-hidden shrink-0">
           {isOpen ? (
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4 text-white" />
           ) : (
-            <>
-              <MessageSquare className="w-4 h-4" />
-              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-[#268BFF]" />
-            </>
+            <img
+              src={chatboxLogo}
+              alt="ResuNova Assistant"
+              className="w-full h-full object-cover scale-115"
+            />
           )}
         </span>
         <span className="text-xs sm:text-[13px] font-bold tracking-tight">
