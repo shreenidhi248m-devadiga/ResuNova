@@ -1,69 +1,57 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Check, ChevronDown, Loader2, MapPin, X } from 'lucide-react';
+import { Check, ChevronDown, Globe2, Loader2, Map, MapPin, X } from 'lucide-react';
 import {
-  getCitiesForCountrySync,
+  COUNTRY_ITEMS,
+  getCitiesForLocationSync,
+  getStatesForCountry,
   loadCityModule,
   resolveCountryMeta,
+  resolveStateMeta,
 } from '../data/locations';
 import { sanitizePlaceInput } from '../utils/resumeHelpers';
 
-const MAX_VISIBLE_CITIES = 120;
+const MAX_VISIBLE_ITEMS = 120;
 
-export function CitySearchInput({
+function PlaceSearchCombobox({
+  id,
+  ariaLabel,
+  placeholder,
   value,
-  country,
   onChange,
   onDigitsRejected,
-  placeholder,
+  items,
+  loading = false,
+  headerLabel,
+  unitLabel,
+  customLabel,
+  icon: Icon = MapPin,
   className = '',
-  id,
-  ariaLabel = 'City',
 }) {
   const listboxId = useId();
   const containerRef = useRef(null);
   const [open, setOpen] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState(0);
-  const [citiesReady, setCitiesReady] = useState(() => Boolean(getCitiesForCountrySync('')));
-
-  useEffect(() => {
-    if (citiesReady) return undefined;
-    let active = true;
-    loadCityModule().then(() => {
-      if (active) setCitiesReady(true);
-    });
-    return () => {
-      active = false;
-    };
-  }, [citiesReady]);
-
-  const countryMeta = useMemo(() => resolveCountryMeta(country), [country]);
-  const hasKnownCountry = Boolean(countryMeta);
-
-  const baseOptions = useMemo(() => {
-    if (!citiesReady) return [];
-    return getCitiesForCountrySync(countryMeta?.name || '') || [];
-  }, [citiesReady, countryMeta]);
 
   const { matchedOptions, visibleOptions } = useMemo(() => {
     const query = String(value || '').trim().toLowerCase();
     if (!query) {
       return {
-        matchedOptions: baseOptions,
-        visibleOptions: baseOptions.slice(0, MAX_VISIBLE_CITIES),
+        matchedOptions: items,
+        visibleOptions: items.slice(0, MAX_VISIBLE_ITEMS),
       };
     }
 
     const startsWithMatches = [];
     const containsMatches = [];
 
-    for (let i = 0; i < baseOptions.length; i += 1) {
-      const item = baseOptions[i];
-      const cityLower = item.city.toLowerCase();
-      if (cityLower.startsWith(query)) {
+    for (let i = 0; i < items.length; i += 1) {
+      const item = items[i];
+      const labelLower = item.label.toLowerCase();
+      if (labelLower.startsWith(query)) {
         startsWithMatches.push(item);
       } else if (
-        cityLower.includes(query) ||
-        (!hasKnownCountry && item.country.toLowerCase().includes(query))
+        labelLower.includes(query) ||
+        (item.meta && item.meta.toLowerCase().includes(query))
       ) {
         containsMatches.push(item);
       }
@@ -72,13 +60,13 @@ export function CitySearchInput({
     const combined = [...startsWithMatches, ...containsMatches];
     return {
       matchedOptions: combined,
-      visibleOptions: combined.slice(0, MAX_VISIBLE_CITIES),
+      visibleOptions: combined.slice(0, MAX_VISIBLE_ITEMS),
     };
-  }, [baseOptions, value, hasKnownCountry]);
+  }, [items, value]);
 
   useEffect(() => {
     setHighlightedIndex(0);
-  }, [value, country]);
+  }, [value, items]);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -90,8 +78,8 @@ export function CitySearchInput({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const handleSelect = (cityName) => {
-    onChange(cityName);
+  const handleSelect = (selectedLabel) => {
+    onChange(selectedLabel);
     onDigitsRejected?.(false);
     setOpen(false);
   };
@@ -115,20 +103,16 @@ export function CitySearchInput({
       }
     } else if (e.key === 'Enter' && visibleOptions[highlightedIndex]) {
       e.preventDefault();
-      handleSelect(visibleOptions[highlightedIndex].city);
+      handleSelect(visibleOptions[highlightedIndex].label);
     } else if (e.key === 'Escape') {
       setOpen(false);
     }
   };
 
-  const effectivePlaceholder =
-    placeholder ||
-    (hasKnownCountry ? `Select or type city in ${countryMeta.name}` : 'Select or type any city');
-
   return (
     <div ref={containerRef} className="relative">
       <div className="relative">
-        <MapPin className="pointer-events-none w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+        <Icon className="pointer-events-none w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
         <input
           id={id}
           type="text"
@@ -137,13 +121,13 @@ export function CitySearchInput({
           aria-expanded={open}
           aria-controls={listboxId}
           aria-autocomplete="list"
-          placeholder={effectivePlaceholder}
+          placeholder={placeholder}
           value={value}
           onFocus={() => setOpen(true)}
           onChange={(e) => {
             const raw = e.target.value;
-            const cleanCity = sanitizePlaceInput(raw);
-            onChange(cleanCity);
+            const cleanText = sanitizePlaceInput(raw);
+            onChange(cleanText);
             onDigitsRejected?.(/\d/.test(raw));
             if (!open) setOpen(true);
           }}
@@ -159,7 +143,7 @@ export function CitySearchInput({
                 onDigitsRejected?.(false);
                 setOpen(true);
               }}
-              aria-label="Clear city"
+              aria-label={`Clear ${ariaLabel.toLowerCase()}`}
               className="p-1 rounded-md text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
@@ -168,7 +152,7 @@ export function CitySearchInput({
           <button
             type="button"
             onClick={() => setOpen((prev) => !prev)}
-            aria-label="Toggle city list"
+            aria-label={`Toggle ${ariaLabel.toLowerCase()} list`}
             className="p-1 rounded-md text-slate-400 hover:text-[#268BFF] cursor-pointer"
           >
             <ChevronDown
@@ -186,28 +170,28 @@ export function CitySearchInput({
         >
           <div className="px-3.5 py-2 border-b border-slate-100 dark:border-white/10 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-[#080E30]">
             <span className="inline-flex items-center gap-1.5 font-semibold truncate">
-              <MapPin className="w-3.5 h-3.5 text-[#268BFF] shrink-0" />
-              {hasKnownCountry ? `Cities in ${countryMeta.name}` : 'All Cities Worldwide'}
+              <Icon className="w-3.5 h-3.5 text-[#268BFF] shrink-0" />
+              {headerLabel}
             </span>
             <span className="tabular-nums text-[10.5px] shrink-0 ml-2">
-              {!citiesReady
+              {loading
                 ? 'Loading...'
-                : matchedOptions.length > MAX_VISIBLE_CITIES
+                : matchedOptions.length > MAX_VISIBLE_ITEMS
                   ? `${visibleOptions.length} of ${matchedOptions.length.toLocaleString()}`
-                  : `${matchedOptions.length.toLocaleString()} cities`}
+                  : `${matchedOptions.length.toLocaleString()} ${unitLabel}`}
             </span>
           </div>
 
           <ul className="max-h-56 overflow-y-auto clean-scrollbar divide-y divide-slate-100/80 dark:divide-white/5">
-            {!citiesReady ? (
+            {loading ? (
               <li className="px-3.5 py-4 text-xs text-slate-500 dark:text-slate-300 flex items-center justify-center gap-2">
                 <Loader2 className="w-4 h-4 animate-spin text-[#268BFF]" />
-                Loading cities directory...
+                Loading directory...
               </li>
             ) : visibleOptions.length === 0 ? (
               <li className="px-3.5 py-3 text-xs text-slate-500 dark:text-slate-300 flex items-center justify-between gap-2">
                 <span className="truncate">
-                  Use custom city{' '}
+                  Use custom {customLabel}{' '}
                   <strong className="text-[#080D2B] dark:text-white">“{value}”</strong>
                 </span>
                 <button
@@ -221,17 +205,17 @@ export function CitySearchInput({
             ) : (
               visibleOptions.map((item, idx) => {
                 const isSelected =
-                  String(value || '').trim().toLowerCase() === item.city.toLowerCase();
+                  String(value || '').trim().toLowerCase() === item.label.toLowerCase();
                 const isHighlighted = idx === highlightedIndex;
                 return (
-                  <li key={`${item.city}-${item.country}`}>
+                  <li key={`${item.label}-${item.meta || idx}`}>
                     <button
                       type="button"
                       role="option"
                       aria-selected={isSelected}
                       onMouseDown={(e) => {
                         e.preventDefault();
-                        handleSelect(item.city);
+                        handleSelect(item.label);
                       }}
                       onMouseEnter={() => setHighlightedIndex(idx)}
                       className={`w-full px-3.5 py-2 text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
@@ -242,25 +226,156 @@ export function CitySearchInput({
                     >
                       <span className="text-xs font-medium text-[#080D2B] dark:text-white truncate flex items-center gap-2">
                         {isSelected && <Check className="w-3.5 h-3.5 text-[#268BFF] shrink-0" />}
-                        <span className="truncate">{item.city}</span>
+                        <span className="truncate">{item.label}</span>
                       </span>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-slate-300 shrink-0 max-w-[45%] truncate">
-                        {item.country}
-                      </span>
+                      {item.meta && (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-slate-300 shrink-0 max-w-[45%] truncate">
+                          {item.meta}
+                        </span>
+                      )}
                     </button>
                   </li>
                 );
               })
             )}
           </ul>
-          {citiesReady && matchedOptions.length > MAX_VISIBLE_CITIES && (
+          {!loading && matchedOptions.length > MAX_VISIBLE_ITEMS && (
             <div className="px-3.5 py-1.5 border-t border-slate-100 dark:border-white/10 bg-slate-50/70 dark:bg-[#080E30] text-[10.5px] text-slate-500 dark:text-slate-400 text-center">
-              Showing first {MAX_VISIBLE_CITIES} matches — type city name to filter all{' '}
+              Showing first {MAX_VISIBLE_ITEMS} matches — type to filter all{' '}
               {matchedOptions.length.toLocaleString()}
             </div>
           )}
         </div>
       )}
     </div>
+  );
+}
+
+export function CountrySearchInput({
+  value,
+  onChange,
+  onDigitsRejected,
+  placeholder = 'Search or select country',
+  className = '',
+  id,
+}) {
+  return (
+    <PlaceSearchCombobox
+      id={id}
+      ariaLabel="Country"
+      placeholder={placeholder}
+      value={value}
+      onChange={onChange}
+      onDigitsRejected={onDigitsRejected}
+      items={COUNTRY_ITEMS}
+      headerLabel="All Countries"
+      unitLabel="countries"
+      customLabel="country"
+      icon={Globe2}
+      className={className}
+    />
+  );
+}
+
+export function StateSearchInput({
+  value,
+  country,
+  onChange,
+  onDigitsRejected,
+  placeholder,
+  className = '',
+  id,
+}) {
+  const countryMeta = useMemo(() => resolveCountryMeta(country), [country]);
+  const items = useMemo(
+    () => getStatesForCountry(countryMeta?.name || ''),
+    [countryMeta],
+  );
+
+  return (
+    <PlaceSearchCombobox
+      id={id}
+      ariaLabel="State"
+      placeholder={
+        placeholder ||
+        (countryMeta ? `Select or type state in ${countryMeta.name}` : 'Select or type state')
+      }
+      value={value}
+      onChange={onChange}
+      onDigitsRejected={onDigitsRejected}
+      items={items}
+      headerLabel={countryMeta ? `States in ${countryMeta.name}` : 'All States Worldwide'}
+      unitLabel="states"
+      customLabel="state"
+      icon={Map}
+      className={className}
+    />
+  );
+}
+
+export function CitySearchInput({
+  value,
+  country,
+  state,
+  onChange,
+  onDigitsRejected,
+  placeholder,
+  className = '',
+  id,
+}) {
+  const [citiesReady, setCitiesReady] = useState(() => Boolean(getCitiesForLocationSync('', '')));
+
+  useEffect(() => {
+    if (citiesReady) return undefined;
+    let active = true;
+    loadCityModule().then(() => {
+      if (active) setCitiesReady(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, [citiesReady]);
+
+  const countryMeta = useMemo(() => resolveCountryMeta(country), [country]);
+  const stateMeta = useMemo(
+    () => resolveStateMeta(state, countryMeta?.name || ''),
+    [state, countryMeta],
+  );
+
+  const items = useMemo(() => {
+    if (!citiesReady) return [];
+    return getCitiesForLocationSync(countryMeta?.name || '', stateMeta?.name || '') || [];
+  }, [citiesReady, countryMeta, stateMeta]);
+
+  const headerLabel = stateMeta
+    ? `Cities / Districts in ${stateMeta.name}`
+    : countryMeta
+      ? `Cities / Districts in ${countryMeta.name}`
+      : 'All Cities Worldwide';
+
+  const effectivePlaceholder =
+    placeholder ||
+    (stateMeta
+      ? `Select city in ${stateMeta.name}`
+      : countryMeta
+        ? `Select city in ${countryMeta.name}`
+        : 'Select or type city');
+
+  return (
+    <PlaceSearchCombobox
+      id={id}
+      ariaLabel="City"
+      placeholder={effectivePlaceholder}
+      value={value}
+      onChange={onChange}
+      onDigitsRejected={onDigitsRejected}
+      items={items}
+      loading={!citiesReady}
+      headerLabel={headerLabel}
+      unitLabel="cities"
+      customLabel="city"
+      icon={MapPin}
+      className={className}
+    />
   );
 }

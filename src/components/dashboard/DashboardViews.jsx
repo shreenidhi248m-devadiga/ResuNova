@@ -32,7 +32,6 @@ import {
 } from 'lucide-react';
 import { RESUME_TEMPLATES } from '../../data/templates';
 import {
-  COUNTRY_OPTIONS,
   analyzeResumeData,
   calculateProfileProgress,
   calculateResumeProgress,
@@ -40,14 +39,19 @@ import {
   formatRelativeDate,
   sanitizePhoneInput,
   sanitizePlaceInput,
-  shouldResetCityForCountry,
+  shouldResetCityForSelection,
+  shouldResetStateForCountry,
   splitLocationParts,
 } from '../../utils/resumeHelpers';
 import { ResumeCard } from './ResumeCard';
 import { SectionHeroBanner } from './SectionHeroBanner';
 import { TemplateCard } from './TemplateCard';
 import { DegreeSearchInput } from '../DegreeSearchInput';
-import { CitySearchInput } from '../CitySearchInput';
+import {
+  CitySearchInput,
+  CountrySearchInput,
+  StateSearchInput,
+} from '../LocationPickers';
 
 function EmptyWorkspaceState({ icon: Icon, badge, title, description, actionLabel, onAction }) {
   return (
@@ -847,12 +851,18 @@ export function AnalyzerView({ resumes, onEditResume, onOpenCreateModal }) {
 
 export function SettingsProfileView({ profile, latestResume, onUpdateProfile }) {
   const [form, setForm] = useState(() => {
-    const { city, country } = splitLocationParts(profile.location, profile.city, profile.country);
+    const { city, state, country } = splitLocationParts(
+      profile.location,
+      profile.city,
+      profile.country,
+      profile.state,
+    );
     return {
       fullName: profile.fullName || '',
       email: profile.email || '',
       phone: sanitizePhoneInput(profile.phone || ''),
       city,
+      state,
       country,
       headline: profile.headline || '',
       degree: profile.education?.[0]?.degree || '',
@@ -868,16 +878,17 @@ export function SettingsProfileView({ profile, latestResume, onUpdateProfile }) 
   });
   const [savedMsg, setSavedMsg] = useState('');
   const [phoneError, setPhoneError] = useState('');
-  const [cityError, setCityError] = useState('');
+  const [locationError, setLocationError] = useState('');
 
   const liveProfilePayload = useMemo(
     () => ({
       fullName: form.fullName,
       email: form.email,
       phone: form.phone,
-      city: sanitizePlaceInput(form.city).trim(),
       country: sanitizePlaceInput(form.country).trim(),
-      location: combineLocationParts(form.city, form.country),
+      state: sanitizePlaceInput(form.state).trim(),
+      city: sanitizePlaceInput(form.city).trim(),
+      location: combineLocationParts(form.city, form.state, form.country),
       headline: form.headline,
       education:
         form.degree.trim() || form.school.trim()
@@ -989,48 +1000,66 @@ export function SettingsProfileView({ profile, latestResume, onUpdateProfile }) 
                 <p className="text-xs text-rose-600 mt-1 font-medium">{phoneError}</p>
               )}
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <select
-                aria-label="Country"
-                value={form.country}
-                onChange={(e) => {
-                  const nextCountry = e.target.value;
-                  const nextCity = shouldResetCityForCountry(form.city, nextCountry)
-                    ? ''
-                    : form.city;
-                  setForm({ ...form, country: nextCountry, city: nextCity });
-                  if (cityError) setCityError('');
-                }}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/70 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#080D2B] dark:text-white focus:bg-white focus:outline-none focus:border-[#268BFF]"
-              >
-                <option value="">Select Country (All Cities)</option>
-                {form.country && !COUNTRY_OPTIONS.includes(form.country) && (
-                  <option value={form.country}>{form.country}</option>
-                )}
-                {COUNTRY_OPTIONS.map((countryName) => (
-                  <option key={countryName} value={countryName}>
-                    {countryName}
-                  </option>
-                ))}
-              </select>
-              <div>
-                <CitySearchInput
-                  value={form.city}
-                  country={form.country}
-                  onChange={(cleanCity) => setForm({ ...form, city: cleanCity })}
+            <div className="sm:col-span-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <CountrySearchInput
+                  value={form.country}
+                  onChange={(nextCountry) => {
+                    const nextState = shouldResetStateForCountry(form.state, nextCountry)
+                      ? ''
+                      : form.state;
+                    const nextCity = shouldResetCityForSelection(form.city, nextCountry, nextState)
+                      ? ''
+                      : form.city;
+                    setForm({ ...form, country: nextCountry, state: nextState, city: nextCity });
+                    if (locationError) setLocationError('');
+                  }}
                   onDigitsRejected={(hadDigits) => {
                     if (hadDigits) {
-                      setCityError('City cannot contain numbers.');
-                    } else if (cityError) {
-                      setCityError('');
+                      setLocationError('Country, state, and city names cannot contain numbers.');
+                    } else if (locationError) {
+                      setLocationError('');
                     }
                   }}
                   className="py-2.5 rounded-xl bg-slate-50/70 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#080D2B] dark:text-white focus:bg-white focus:outline-none focus:border-[#268BFF]"
                 />
-                {cityError && (
-                  <p className="text-xs text-rose-600 mt-1 font-medium">{cityError}</p>
-                )}
+                <StateSearchInput
+                  value={form.state}
+                  country={form.country}
+                  onChange={(nextState) => {
+                    const nextCity = shouldResetCityForSelection(form.city, form.country, nextState)
+                      ? ''
+                      : form.city;
+                    setForm({ ...form, state: nextState, city: nextCity });
+                    if (locationError) setLocationError('');
+                  }}
+                  onDigitsRejected={(hadDigits) => {
+                    if (hadDigits) {
+                      setLocationError('Country, state, and city names cannot contain numbers.');
+                    } else if (locationError) {
+                      setLocationError('');
+                    }
+                  }}
+                  className="py-2.5 rounded-xl bg-slate-50/70 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#080D2B] dark:text-white focus:bg-white focus:outline-none focus:border-[#268BFF]"
+                />
+                <CitySearchInput
+                  value={form.city}
+                  country={form.country}
+                  state={form.state}
+                  onChange={(cleanCity) => setForm({ ...form, city: cleanCity })}
+                  onDigitsRejected={(hadDigits) => {
+                    if (hadDigits) {
+                      setLocationError('Country, state, and city names cannot contain numbers.');
+                    } else if (locationError) {
+                      setLocationError('');
+                    }
+                  }}
+                  className="py-2.5 rounded-xl bg-slate-50/70 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#080D2B] dark:text-white focus:bg-white focus:outline-none focus:border-[#268BFF]"
+                />
               </div>
+              {locationError && (
+                <p className="text-xs text-rose-600 mt-1.5 font-medium">{locationError}</p>
+              )}
             </div>
           </div>
         </div>

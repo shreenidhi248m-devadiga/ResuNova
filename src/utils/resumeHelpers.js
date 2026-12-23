@@ -1,7 +1,11 @@
 import { RESUME_TEMPLATES } from '../data/templates';
-import { COUNTRY_OPTIONS, shouldResetCityForCountry } from '../data/locations';
+import {
+  COUNTRY_OPTIONS,
+  shouldResetCityForSelection,
+  shouldResetStateForCountry,
+} from '../data/locations';
 
-export { COUNTRY_OPTIONS, shouldResetCityForCountry };
+export { COUNTRY_OPTIONS, shouldResetCityForSelection, shouldResetStateForCountry };
 
 /**
  * Creates a clean blank resume data payload prefilled with user contact info when available.
@@ -367,26 +371,46 @@ export function sanitizePlaceInput(value) {
   return String(value || '').replace(/\d/g, '');
 }
 
-export function splitLocationParts(location, explicitCity, explicitCountry) {
-  if (typeof explicitCity === 'string' || typeof explicitCountry === 'string') {
+export function splitLocationParts(location, explicitCity, explicitCountry, explicitState) {
+  if (
+    typeof explicitCity === 'string' ||
+    typeof explicitCountry === 'string' ||
+    typeof explicitState === 'string'
+  ) {
     return {
       city: sanitizePlaceInput(explicitCity || ''),
+      state: sanitizePlaceInput(explicitState || ''),
       country: sanitizePlaceInput(explicitCountry || ''),
     };
   }
-  const raw = sanitizePlaceInput(location || '');
-  const commaIdx = raw.indexOf(',');
-  if (commaIdx === -1) {
-    return { city: raw.trim(), country: '' };
+  const parts = sanitizePlaceInput(location || '')
+    .split(',')
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  if (parts.length === 0) {
+    return { city: '', state: '', country: '' };
+  }
+  if (parts.length === 1) {
+    return { city: parts[0], state: '', country: '' };
+  }
+  if (parts.length === 2) {
+    return { city: parts[0], state: '', country: parts[1] };
   }
   return {
-    city: raw.slice(0, commaIdx).trim(),
-    country: raw.slice(commaIdx + 1).trim(),
+    city: parts[0],
+    state: parts[1],
+    country: parts.slice(2).join(', '),
   };
 }
 
-export function combineLocationParts(city, country) {
-  return [sanitizePlaceInput(city).trim(), sanitizePlaceInput(country).trim()]
+export function combineLocationParts(city, stateOrCountry, maybeCountry) {
+  const parts =
+    maybeCountry !== undefined
+      ? [city, stateOrCountry, maybeCountry]
+      : [city, stateOrCountry];
+  return parts
+    .map((part) => sanitizePlaceInput(part).trim())
     .filter(Boolean)
     .join(', ');
 }

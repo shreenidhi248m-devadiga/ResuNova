@@ -27,17 +27,21 @@ import { useAuth } from '../context/AuthContext';
 import { useResumeWorkspace } from '../context/ResumeWorkspaceContext';
 import { SectionHeroBanner } from '../components/dashboard/SectionHeroBanner';
 import { DegreeSearchInput } from '../components/DegreeSearchInput';
-import { CitySearchInput } from '../components/CitySearchInput';
+import {
+  CitySearchInput,
+  CountrySearchInput,
+  StateSearchInput,
+} from '../components/LocationPickers';
 import { exportResumeElementToPdf } from '../utils/pdfExport';
 import {
-  COUNTRY_OPTIONS,
   calculateResumeProgress,
   combineLocationParts,
   createTemplateResumeData,
   formatDisplayName,
   processResumePhotoFile,
   sanitizePhoneInput,
-  shouldResetCityForCountry,
+  shouldResetCityForSelection,
+  shouldResetStateForCountry,
   splitLocationParts,
 } from '../utils/resumeHelpers';
 
@@ -705,73 +709,99 @@ export function BuilderPage() {
                     className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:outline-none focus:border-[#268BFF]"
                   />
                 </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
-                    Country
-                  </label>
-                  {(() => {
-                    const { city: currentCity, country: currentCountry } = splitLocationParts(
-                      resume.location,
-                      resume.city,
-                      resume.country,
-                    );
-                    return (
-                      <select
-                        value={currentCountry}
-                        onChange={(e) => {
-                          const nextCountry = e.target.value;
-                          const nextCity = shouldResetCityForCountry(currentCity, nextCountry)
-                            ? ''
-                            : currentCity;
-                          setResume((prev) => ({
-                            ...prev,
-                            city: nextCity,
-                            country: nextCountry,
-                            location: combineLocationParts(nextCity, nextCountry),
-                          }));
-                        }}
-                        className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:outline-none focus:border-[#268BFF]"
-                      >
-                        <option value="">Select Country (All Cities)</option>
-                        {currentCountry && !COUNTRY_OPTIONS.includes(currentCountry) && (
-                          <option value={currentCountry}>{currentCountry}</option>
-                        )}
-                        {COUNTRY_OPTIONS.map((countryName) => (
-                          <option key={countryName} value={countryName}>
-                            {countryName}
-                          </option>
-                        ))}
-                      </select>
-                    );
-                  })()}
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
-                    City (letters only)
-                  </label>
-                  {(() => {
-                    const { city: currentCity, country: currentCountry } = splitLocationParts(
-                      resume.location,
-                      resume.city,
-                      resume.country,
-                    );
-                    return (
-                      <CitySearchInput
-                        value={currentCity}
-                        country={currentCountry}
-                        onChange={(cleanCity) => {
-                          setResume((prev) => ({
-                            ...prev,
-                            city: cleanCity,
-                            country: currentCountry,
-                            location: combineLocationParts(cleanCity, currentCountry),
-                          }));
-                        }}
-                        className="py-2 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:outline-none focus:border-[#268BFF]"
-                      />
-                    );
-                  })()}
-                </div>
+                {(() => {
+                  const {
+                    city: currentCity,
+                    state: currentState,
+                    country: currentCountry,
+                  } = splitLocationParts(
+                    resume.location,
+                    resume.city,
+                    resume.country,
+                    resume.state,
+                  );
+
+                  return (
+                    <>
+                      <div>
+                        <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                          Country
+                        </label>
+                        <CountrySearchInput
+                          value={currentCountry}
+                          onChange={(nextCountry) => {
+                            const nextState = shouldResetStateForCountry(currentState, nextCountry)
+                              ? ''
+                              : currentState;
+                            const nextCity = shouldResetCityForSelection(
+                              currentCity,
+                              nextCountry,
+                              nextState,
+                            )
+                              ? ''
+                              : currentCity;
+                            setResume((prev) => ({
+                              ...prev,
+                              country: nextCountry,
+                              state: nextState,
+                              city: nextCity,
+                              location: combineLocationParts(nextCity, nextState, nextCountry),
+                            }));
+                          }}
+                          className="py-2 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:outline-none focus:border-[#268BFF]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                          State
+                        </label>
+                        <StateSearchInput
+                          value={currentState}
+                          country={currentCountry}
+                          onChange={(nextState) => {
+                            const nextCity = shouldResetCityForSelection(
+                              currentCity,
+                              currentCountry,
+                              nextState,
+                            )
+                              ? ''
+                              : currentCity;
+                            setResume((prev) => ({
+                              ...prev,
+                              country: currentCountry,
+                              state: nextState,
+                              city: nextCity,
+                              location: combineLocationParts(nextCity, nextState, currentCountry),
+                            }));
+                          }}
+                          className="py-2 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:outline-none focus:border-[#268BFF]"
+                        />
+                      </div>
+
+                      <div className="sm:col-span-2">
+                        <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                          City / District (letters only)
+                        </label>
+                        <CitySearchInput
+                          value={currentCity}
+                          country={currentCountry}
+                          state={currentState}
+                          onChange={(cleanCity) => {
+                            setResume((prev) => ({
+                              ...prev,
+                              country: currentCountry,
+                              state: currentState,
+                              city: cleanCity,
+                              location: combineLocationParts(cleanCity, currentState, currentCountry),
+                            }));
+                          }}
+                          className="py-2 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:outline-none focus:border-[#268BFF]"
+                        />
+                      </div>
+                    </>
+                  );
+                })()}
               </div>
 
               <div>
