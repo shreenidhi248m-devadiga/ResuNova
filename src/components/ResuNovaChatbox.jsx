@@ -3,14 +3,21 @@ import { useNavigate } from 'react-router-dom';
 import {
   ArrowUpRight,
   Bot,
+  Lock,
+  LogIn,
   MessageSquare,
   RotateCcw,
   Send,
   Sparkles,
+  UserPlus,
   X,
 } from 'lucide-react';
 import { RESUME_TEMPLATES } from '../data/templates';
+import { useAuth } from '../context/AuthContext';
 import { analyzeResumeData, formatDisplayName } from '../utils/resumeHelpers';
+
+const GUEST_COMMAND_LIMIT = 5;
+const GUEST_COUNT_KEY = 'resunova_guest_chat_count';
 
 const LANDING_PROMPTS = [
   'Which template fits me?',
@@ -207,11 +214,22 @@ export function ResuNovaChatbox({
   onNavigateSection,
 }) {
   const navigate = useNavigate();
-  const displayName = user ? formatDisplayName(user.name, user.email) : '';
-  const storageKey = `resunova_chat_${variant}_${user?.email || 'guest'}`;
+  const { user: authUser, isAuthenticated } = useAuth();
+  const activeUser = user || authUser;
+  const isSignedIn = Boolean(isAuthenticated && activeUser);
+  const displayName = activeUser ? formatDisplayName(activeUser.name, activeUser.email) : '';
+  const storageKey = `resunova_chat_${variant}_${activeUser?.email || 'guest'}`;
 
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
+  const [guestCount, setGuestCount] = useState(() => {
+    try {
+      const stored = Number(localStorage.getItem(GUEST_COUNT_KEY) || 0);
+      return Number.isFinite(stored) && stored > 0 ? stored : 0;
+    } catch {
+      return 0;
+    }
+  });
   const [messages, setMessages] = useState(() => {
     try {
       const saved = sessionStorage.getItem(storageKey);
@@ -224,14 +242,29 @@ export function ResuNovaChatbox({
     }
     return [createWelcomeMessage(variant, displayName)];
   });
+  const [guestGateTriggered, setGuestGateTriggered] = useState(() =>
+    messages.some((m) => m.kind === 'signup-gate'),
+  );
 
   const endRef = useRef(null);
   const inputRef = useRef(null);
+
+  const remainingGuestCommands = Math.max(0, GUEST_COMMAND_LIMIT - guestCount);
 
   const quickPrompts = useMemo(
     () => (variant === 'dashboard' ? DASHBOARD_PROMPTS : LANDING_PROMPTS),
     [variant],
   );
+
+  useEffect(() => {
+    if (!isSignedIn) {
+      try {
+        localStorage.setItem(GUEST_COUNT_KEY, String(guestCount));
+      } catch {
+        // Ignore storage failures
+      }
+    }
+  }, [guestCount, isSignedIn]);
 
   useEffect(() => {
     try {
@@ -270,6 +303,24 @@ export function ResuNovaChatbox({
       text: cleanText,
       time: nowTime,
     };
+
+    if (!isSignedIn && guestCount >= GUEST_COMMAND_LIMIT) {
+      const gateMsg = {
+        id: `bot-gate-${Date.now() + 1}`,
+        sender: 'bot',
+        kind: 'signup-gate',
+        text: `You have already used your ${GUEST_COMMAND_LIMIT} free guest commands. Please sign up for a free account first (or sign in) to continue chatting with ResuNova Assistant.`,
+        time: nowTime,
+      };
+      setMessages((prev) => [...prev, userMsg, gateMsg]);
+      setGuestGateTriggered(true);
+      setInput('');
+      return;
+    }
+
+    if (!isSignedIn) {
+      setGuestCount((prev) => prev + 1);
+    }
 
     const reply = buildChatResponse(cleanText, {
       variant,
@@ -358,8 +409,20 @@ export function ResuNovaChatbox({
                   ResuNova Assistant
                 </p>
                 <p className="text-[11px] text-cyan-200/90 flex items-center gap-1.5 mt-0.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                  {variant === 'dashboard' ? 'Workspace Guide' : 'Career Studio Help'}
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      !isSignedIn && remainingGuestCommands === 0
+                        ? 'bg-amber-400'
+                        : 'bg-emerald-400'
+                    }`}
+                  />
+                  {isSignedIn
+                    ? variant === 'dashboard'
+                      ? 'Workspace Guide'
+                      : 'Career Studio Help'
+                    : remainingGuestCommands > 0
+                      ? `Guest trial · ${remainingGuestCommands}/${GUEST_COMMAND_LIMIT} free left`
+                      : 'Sign up to continue chatting'}
                 </p>
               </div>
             </div>
@@ -411,7 +474,28 @@ export function ResuNovaChatbox({
                     >
                       <p>{msg.text}</p>
 
-                      {!isUser && msg.actionLabel && (
+                      {!isUser && msg.kind === 'signup-gate' && (
+                        <div className="mt-3 flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => navigate('/signup')}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11.5px] font-semibold text-white bg-gradient-to-r from-[#743BFF] to-[#268BFF] shadow-sm hover:brightness-105 transition-all cursor-pointer"
+                          >
+                            <UserPlus className="w-3.5 h-3.5" />
+                            Sign Up First
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => navigate('/login')}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold bg-slate-100 dark:bg-white/10 text-[#080D2B] dark:text-white hover:bg-slate-200/80 dark:hover:bg-white/15 transition-colors cursor-pointer"
+                          >
+                            <LogIn className="w-3.5 h-3.5" />
+                            Sign In
+                          </button>
+                        </div>
+                      )}
+
+                      {!isUser && msg.kind !== 'signup-gate' && msg.actionLabel && (
                         <button
                           type="button"
                           onClick={() => handleActionClick(msg)}
@@ -437,45 +521,72 @@ export function ResuNovaChatbox({
           </div>
 
           {/* Quick Prompt Suggestions */}
-          <div className="px-3 py-2 border-t border-slate-100 dark:border-white/10 bg-slate-50/80 dark:bg-[#081038] flex items-center gap-1.5 overflow-x-auto clean-scrollbar shrink-0">
-            {quickPrompts.map((prompt) => (
-              <button
-                key={prompt}
-                type="button"
-                onClick={() => sendMessage(prompt)}
-                className="px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap bg-white dark:bg-[#101B54] border border-slate-200/90 dark:border-white/15 text-slate-600 dark:text-slate-200 hover:border-[#268BFF] hover:text-[#268BFF] dark:hover:text-[#38D0FF] transition-colors cursor-pointer shrink-0"
-              >
-                {prompt}
-              </button>
-            ))}
-          </div>
+          {(isSignedIn || !guestGateTriggered) && (
+            <div className="px-3 py-2 border-t border-slate-100 dark:border-white/10 bg-slate-50/80 dark:bg-[#081038] flex items-center gap-1.5 overflow-x-auto clean-scrollbar shrink-0">
+              {quickPrompts.map((prompt) => (
+                <button
+                  key={prompt}
+                  type="button"
+                  onClick={() => sendMessage(prompt)}
+                  className="px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap bg-white dark:bg-[#101B54] border border-slate-200/90 dark:border-white/15 text-slate-600 dark:text-slate-200 hover:border-[#268BFF] hover:text-[#268BFF] dark:hover:text-[#38D0FF] transition-colors cursor-pointer shrink-0"
+                >
+                  {prompt}
+                </button>
+              ))}
+            </div>
+          )}
 
-          {/* Input Bar */}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              sendMessage();
-            }}
-            className="p-3 border-t border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#0B1442] flex items-center gap-2 shrink-0"
-          >
-            <input
-              ref={inputRef}
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask about templates, ATS, PDF..."
-              aria-label="Type your message"
-              className="flex-1 px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-xs sm:text-[13px] text-[#080D2B] dark:text-white placeholder:text-slate-400 focus:bg-white dark:focus:bg-[#0A1342] focus:outline-none focus:border-[#268BFF]"
-            />
-            <button
-              type="submit"
-              disabled={!input.trim()}
-              aria-label="Send message"
-              className="w-9 h-9 rounded-xl flex items-center justify-center text-white bg-gradient-to-r from-[#743BFF] to-[#268BFF] shadow-md hover:brightness-105 disabled:opacity-45 disabled:cursor-not-allowed transition-all cursor-pointer shrink-0"
+          {/* Input Bar or Sign-Up Gate Footer */}
+          {!isSignedIn && guestGateTriggered ? (
+            <div className="p-3 border-t border-slate-200/80 dark:border-white/10 bg-gradient-to-r from-[#743BFF]/[0.08] via-[#268BFF]/[0.08] to-[#38C8FF]/[0.1] dark:from-[#743BFF]/20 dark:via-[#268BFF]/20 dark:to-[#38C8FF]/20 flex items-center justify-between gap-2.5 shrink-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <Lock className="w-4 h-4 text-[#743BFF] dark:text-[#38D0FF] shrink-0" />
+                <p className="text-[11.5px] font-semibold text-[#080D2B] dark:text-white truncate">
+                  Sign up free to continue chatting
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate('/signup')}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-[#743BFF] to-[#268BFF] shadow-sm hover:brightness-105 transition-all cursor-pointer shrink-0"
+              >
+                <UserPlus className="w-3.5 h-3.5" />
+                Sign Up
+              </button>
+            </div>
+          ) : (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                sendMessage();
+              }}
+              className="p-3 border-t border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#0B1442] flex items-center gap-2 shrink-0"
             >
-              <Send className="w-4 h-4" />
-            </button>
-          </form>
+              <input
+                ref={inputRef}
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder={
+                  isSignedIn
+                    ? 'Ask about templates, ATS, PDF...'
+                    : remainingGuestCommands > 0
+                      ? `Ask a question (${remainingGuestCommands} free left)...`
+                      : 'Enter message or sign up free...'
+                }
+                aria-label="Type your message"
+                className="flex-1 px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-xs sm:text-[13px] text-[#080D2B] dark:text-white placeholder:text-slate-400 focus:bg-white dark:focus:bg-[#0A1342] focus:outline-none focus:border-[#268BFF]"
+              />
+              <button
+                type="submit"
+                disabled={!input.trim()}
+                aria-label="Send message"
+                className="w-9 h-9 rounded-xl flex items-center justify-center text-white bg-gradient-to-r from-[#743BFF] to-[#268BFF] shadow-md hover:brightness-105 disabled:opacity-45 disabled:cursor-not-allowed transition-all cursor-pointer shrink-0"
+              >
+                <Send className="w-4 h-4" />
+              </button>
+            </form>
+          )}
         </section>
       )}
 
