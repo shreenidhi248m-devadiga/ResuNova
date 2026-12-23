@@ -10,7 +10,9 @@ import {
 } from '../data/locations';
 import { sanitizePlaceInput } from '../utils/resumeHelpers';
 
-const MAX_VISIBLE_ITEMS = 120;
+const INITIAL_BATCH_SIZE = 200;
+const SCROLL_BATCH_STEP = 250;
+const AUTO_RENDER_ALL_LIMIT = 1500;
 
 function PlaceSearchCombobox({
   id,
@@ -31,15 +33,11 @@ function PlaceSearchCombobox({
   const containerRef = useRef(null);
   const [open, setOpen] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState(0);
+  const [renderLimit, setRenderLimit] = useState(INITIAL_BATCH_SIZE);
 
-  const { matchedOptions, visibleOptions } = useMemo(() => {
+  const matchedOptions = useMemo(() => {
     const query = String(value || '').trim().toLowerCase();
-    if (!query) {
-      return {
-        matchedOptions: items,
-        visibleOptions: items.slice(0, MAX_VISIBLE_ITEMS),
-      };
-    }
+    if (!query) return items;
 
     const startsWithMatches = [];
     const containsMatches = [];
@@ -57,16 +55,32 @@ function PlaceSearchCombobox({
       }
     }
 
-    const combined = [...startsWithMatches, ...containsMatches];
-    return {
-      matchedOptions: combined,
-      visibleOptions: combined.slice(0, MAX_VISIBLE_ITEMS),
-    };
+    return [...startsWithMatches, ...containsMatches];
   }, [items, value]);
 
   useEffect(() => {
     setHighlightedIndex(0);
-  }, [value, items]);
+    setRenderLimit(
+      matchedOptions.length <= AUTO_RENDER_ALL_LIMIT
+        ? matchedOptions.length
+        : INITIAL_BATCH_SIZE,
+    );
+  }, [value, items, matchedOptions.length]);
+
+  const visibleOptions = useMemo(
+    () => matchedOptions.slice(0, renderLimit),
+    [matchedOptions, renderLimit],
+  );
+
+  const hasMore = visibleOptions.length < matchedOptions.length;
+
+  const handleListScroll = (e) => {
+    if (!hasMore) return;
+    const { scrollTop, clientHeight, scrollHeight } = e.currentTarget;
+    if (scrollTop + clientHeight >= scrollHeight - 60) {
+      setRenderLimit((prev) => Math.min(matchedOptions.length, prev + SCROLL_BATCH_STEP));
+    }
+  };
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -176,13 +190,16 @@ function PlaceSearchCombobox({
             <span className="tabular-nums text-[10.5px] shrink-0 ml-2">
               {loading
                 ? 'Loading...'
-                : matchedOptions.length > MAX_VISIBLE_ITEMS
+                : hasMore
                   ? `${visibleOptions.length} of ${matchedOptions.length.toLocaleString()}`
                   : `${matchedOptions.length.toLocaleString()} ${unitLabel}`}
             </span>
           </div>
 
-          <ul className="max-h-56 overflow-y-auto clean-scrollbar divide-y divide-slate-100/80 dark:divide-white/5">
+          <ul
+            onScroll={handleListScroll}
+            className="max-h-56 overflow-y-auto clean-scrollbar divide-y divide-slate-100/80 dark:divide-white/5"
+          >
             {loading ? (
               <li className="px-3.5 py-4 text-xs text-slate-500 dark:text-slate-300 flex items-center justify-center gap-2">
                 <Loader2 className="w-4 h-4 animate-spin text-[#268BFF]" />
@@ -239,10 +256,9 @@ function PlaceSearchCombobox({
               })
             )}
           </ul>
-          {!loading && matchedOptions.length > MAX_VISIBLE_ITEMS && (
+          {!loading && hasMore && (
             <div className="px-3.5 py-1.5 border-t border-slate-100 dark:border-white/10 bg-slate-50/70 dark:bg-[#080E30] text-[10.5px] text-slate-500 dark:text-slate-400 text-center">
-              Showing first {MAX_VISIBLE_ITEMS} matches — type to filter all{' '}
-              {matchedOptions.length.toLocaleString()}
+              Scroll or type to load all {matchedOptions.length.toLocaleString()} {unitLabel}
             </div>
           )}
         </div>
