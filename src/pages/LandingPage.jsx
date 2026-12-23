@@ -8,6 +8,7 @@ import { HowItWorksSection } from '../components/HowItWorksSection';
 import { ProductShowcaseSection } from '../components/ProductShowcaseSection';
 import { FinalCtaSection } from '../components/FinalCtaSection';
 import { Footer } from '../components/Footer';
+import { ResuNovaChatbox } from '../components/ResuNovaChatbox';
 
 export function LandingPage() {
   const { hash } = useLocation();
@@ -36,6 +37,7 @@ export function LandingPage() {
         <FinalCtaSection />
       </main>
       <Footer />
+      <ResuNovaChatbox variant="landing" />
     </div>
   );
 }

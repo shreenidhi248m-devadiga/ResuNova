@@ -22,6 +22,7 @@ import {
   ResumePreviewModal,
 } from '../components/dashboard/DashboardModals';
 import { TemplatePreviewModal } from '../components/TemplatePreviewModal';
+import { ResuNovaChatbox } from '../components/ResuNovaChatbox';
 
 const SECTION_META = {
   overview: { title: 'Dashboard', breadcrumb: null },
@@ -317,6 +318,16 @@ export function DashboardPage() {
         template={previewTemplate}
         onClose={() => setPreviewTemplate(null)}
         onUseTemplate={handleUseTemplate}
+      />
+
+      <ResuNovaChatbox
+        variant="dashboard"
+        user={user}
+        resumes={resumes}
+        onOpenCreateModal={(mode) =>
+          setCreateModalState({ open: true, mode: mode || 'template', templateId: undefined })
+        }
+        onNavigateSection={(path) => navigate(path)}
       />
     </div>
   );
