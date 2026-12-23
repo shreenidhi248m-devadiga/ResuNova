@@ -12,7 +12,7 @@ import {
 import { RESUME_TEMPLATES } from '../data/templates';
 import { useAuth } from '../context/AuthContext';
 import { analyzeResumeData, formatDisplayName } from '../utils/resumeHelpers';
-import chatboxLogo from '../assets/chatbox-logo.jpg';
+import { ChatboxMascotLogo } from './ChatboxMascotLogo';
 
 const GUEST_COMMAND_LIMIT = 5;
 const GUEST_COUNT_KEY = 'resunova_guest_chat_count';
@@ -399,12 +399,8 @@ export function ResuNovaChatbox({
           {/* Header */}
           <div className="relative bg-gradient-to-r from-[#080D2B] via-[#0F1A52] to-[#122064] text-white px-4 py-3.5 flex items-center justify-between gap-2 shrink-0 border-b border-white/10">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-10 h-10 rounded-full bg-[#050819] ring-1 ring-[#38C8FF]/50 overflow-hidden shadow-md shrink-0 flex items-center justify-center">
-                <img
-                  src={chatboxLogo}
-                  alt="ResuNova Assistant logo"
-                  className="w-full h-full object-cover scale-115"
-                />
+              <div className="w-11 h-11 rounded-full bg-[#050819] ring-1 ring-[#38C8FF]/55 overflow-hidden shadow-md shrink-0 flex items-center justify-center">
+                <ChatboxMascotLogo className="w-11 h-11" />
               </div>
               <div className="min-w-0">
                 <p className="font-display text-sm font-bold text-white leading-tight truncate">
@@ -462,12 +458,7 @@ export function ResuNovaChatbox({
                 >
                   {!isUser && (
                     <span className="w-8 h-8 rounded-full bg-[#050819] ring-1 ring-[#268BFF]/40 overflow-hidden flex items-center justify-center shadow-xs shrink-0">
-                      <img
-                        src={chatboxLogo}
-                        alt=""
-                        aria-hidden="true"
-                        className="w-full h-full object-cover scale-115"
-                      />
+                      <ChatboxMascotLogo className="w-8 h-8" />
                     </span>
                   )}
 
@@ -605,15 +596,11 @@ export function ResuNovaChatbox({
         aria-expanded={isOpen}
         className="group inline-flex items-center gap-2.5 pl-2 pr-4 py-2 rounded-full bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF] text-white shadow-[0_14px_34px_-6px_rgba(38,139,255,0.6)] hover:brightness-105 active:scale-[0.97] transition-all cursor-pointer"
       >
-        <span className="relative flex items-center justify-center w-9 h-9 rounded-full bg-[#050819] ring-1 ring-white/35 overflow-hidden shrink-0">
+        <span className="relative flex items-center justify-center w-10 h-10 rounded-full bg-[#050819] ring-1 ring-white/40 overflow-hidden shrink-0">
           {isOpen ? (
             <X className="w-4 h-4 text-white" />
           ) : (
-            <img
-              src={chatboxLogo}
-              alt="ResuNova Assistant"
-              className="w-full h-full object-cover scale-115"
-            />
+            <ChatboxMascotLogo className="w-10 h-10" />
           )}
         </span>
         <span className="text-xs sm:text-[13px] font-bold tracking-tight">
