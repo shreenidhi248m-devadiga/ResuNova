@@ -1315,627 +1315,627 @@ export function FeedbackView({ feedbacks, onSubmitFeedback, onDeleteFeedback }) 
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left: Highlighted Overall Feedback Box */}
-        <div className="lg:col-span-7 relative overflow-hidden rounded-2xl bg-gradient-to-b from-white via-[#FAFBFD] to-[#F4F8FF] dark:from-[#0E184E] dark:via-[#0B1442] dark:to-[#081038] border-2 border-[#268BFF]/35 dark:border-[#38C8FF]/35 shadow-[0_16px_42px_-16px_rgba(38,139,255,0.32)] dark:shadow-[0_18px_44px_-16px_rgba(0,0,0,0.7)] ring-4 ring-[#268BFF]/[0.07] dark:ring-[#38C8FF]/[0.09] p-6 space-y-5">
-          <div
-            aria-hidden="true"
-            className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF]"
-          />
-
-          <div className="flex items-center gap-3">
-            <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#743BFF]/15 to-[#268BFF]/20 text-[#268BFF] dark:text-[#38D0FF] ring-1 ring-[#268BFF]/20 flex items-center justify-center shrink-0">
-              <MessageSquareText className="w-5 h-5" />
-            </span>
-            <div>
-              <h3 className="font-display text-lg font-bold text-[#080D2B] dark:text-white">
-                Share Product Feedback
-              </h3>
-              <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-                Select a topic and rate your experience below.
-              </p>
-            </div>
-          </div>
-
-          {sent && (
-            <div
-              role="status"
-              className="rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-400/30 px-4 py-3 text-sm font-semibold text-emerald-700 dark:text-emerald-200 flex items-center gap-2"
-            >
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
-              Thank you! Your feedback has been saved to your workspace.
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-5">
-            {/* Color-Coded Topic Selector */}
-            <div>
-              <span className="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">
-                Topic
-              </span>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                {FEEDBACK_TOPICS.map(({ id, label, icon: Icon, badge, activeCard }) => {
-                  const active = category === id;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      onClick={() => setCategory(id)}
-                      className={`flex flex-col items-start gap-2 p-3.5 rounded-xl border text-left transition-all cursor-pointer ${active
-                        ? `${activeCard} text-[#080D2B] dark:text-white shadow-xs`
-                        : 'border-slate-200/90 dark:border-white/15 bg-slate-50/70 dark:bg-[#081038] text-slate-600 dark:text-slate-300 hover:border-slate-300 hover:bg-white'
-                        }`}
-                    >
-                      <span className={`w-8 h-8 rounded-lg flex items-center justify-center ${badge}`}>
-                        <Icon className="w-4 h-4" />
-                      </span>
-                      <span className="text-[13px] font-semibold leading-tight">{label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Overall Experience Rating Card */}
-            <div className="rounded-2xl bg-gradient-to-br from-[#F7F8FF] via-white to-[#EFF6FF] dark:from-[#0E184E] dark:via-[#0B1442] dark:to-[#081038] border border-indigo-200/75 dark:border-white/15 p-4 shadow-2xs space-y-3.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5">
-                  <span className="w-8 h-8 rounded-lg bg-amber-400/15 border border-amber-400/30 text-amber-500 dark:text-amber-300 flex items-center justify-center shrink-0">
-                    <Star className="w-4 h-4 fill-current" />
-                  </span>
-                  <div>
-                    <p className="text-sm font-bold text-[#080D2B] dark:text-white leading-tight">
-                      Overall Experience
-                    </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-300 mt-0.5">
-                      Tap a rating from 1 to 5 stars
-                    </p>
-                  </div>
-                </div>
-
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-[#081038] border border-[#268BFF]/25 text-xs font-bold text-[#268BFF] dark:text-[#38D0FF] shadow-2xs tabular-nums">
-                  <span>{activeRating}/5</span>
-                  <span className="text-slate-300 dark:text-slate-600">·</span>
-                  <span>{RATING_LABELS[activeRating]}</span>
-                </span>
-              </div>
-
-              <div
-                className="grid grid-cols-5 gap-2"
-                onMouseLeave={() => setHoverRating(0)}
-              >
-                {[1, 2, 3, 4, 5].map((num) => {
-                  const isFilled = num <= activeRating;
-                  const isExact = num === activeRating;
-                  return (
-                    <button
-                      key={num}
-                      type="button"
-                      onClick={() => setRating(num)}
-                      onMouseEnter={() => setHoverRating(num)}
-                      aria-label={`Rate ${num} out of 5: ${RATING_LABELS[num]}`}
-                      aria-pressed={rating === num}
-                      className={`group flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl border transition-all cursor-pointer ${isExact
-                        ? 'bg-gradient-to-br from-amber-50 to-orange-50/80 dark:from-amber-500/20 dark:to-orange-500/15 border-amber-400/80 dark:border-amber-400/50 shadow-xs ring-2 ring-amber-400/20'
-                        : isFilled
-                          ? 'bg-amber-50/60 dark:bg-amber-500/10 border-amber-200/80 dark:border-amber-400/25'
-                          : 'bg-white/90 dark:bg-[#081038] border-slate-200/90 dark:border-white/10 hover:border-[#268BFF]/40'
-                        }`}
-                    >
-                      <Star
-                        className={`w-5 h-5 transition-transform group-hover:scale-110 ${isFilled
-                          ? 'text-amber-400 fill-current drop-shadow-[0_2px_6px_rgba(251,191,36,0.38)]'
-                          : 'text-slate-300 dark:text-slate-600'
-                          }`}
-                      />
-                      <span
-                        className={`text-[11px] font-semibold leading-none ${isFilled
-                          ? 'text-[#080D2B] dark:text-amber-100'
-                          : 'text-slate-500 dark:text-slate-400'
-                          }`}
-                      >
-                        {RATING_LABELS[num]}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Optional Subject */}
-            <div>
-              <label
-                htmlFor="fb-title"
-                className="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1.5"
-              >
-                Summary <span className="font-normal text-slate-400">(optional)</span>
-              </label>
-              <input
-                id="fb-title"
-                type="text"
-                maxLength={80}
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. Add spacing controls in Creative Edge template"
-                className="w-full px-4 py-3 rounded-xl bg-slate-50/70 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-[15px] text-[#080D2B] dark:text-white placeholder:text-slate-400 focus:bg-white dark:focus:bg-[#0A1342] focus:outline-none focus:border-[#268BFF] focus:ring-4 focus:ring-[#268BFF]/15 transition-all"
-              />
-            </div>
-
-            {/* Quick Area Tags */}
-            <div>
-              <span className="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">
-                Related Area <span className="font-normal text-slate-400">(optional)</span>
-              </span>
-              <div className="flex flex-wrap gap-2">
-                {FEEDBACK_TAGS.map((tag) => {
-                  const selected = selectedTags.includes(tag);
-                  return (
-                    <button
-                      key={tag}
-                      type="button"
-                      onClick={() => toggleTag(tag)}
-                      className={`px-3.5 py-1.5 rounded-full text-[13px] font-semibold border transition-all cursor-pointer ${selected
-                        ? 'bg-gradient-to-r from-[#743BFF] to-[#268BFF] text-white border-transparent shadow-xs'
-                        : 'bg-slate-50 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/15 hover:border-[#268BFF]/50 hover:text-[#268BFF]'
-                        }`}
-                    >
-                      {tag}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Details Textarea */}
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label
-                  htmlFor="fb-message"
-                  className="block text-sm font-semibold text-slate-700 dark:text-slate-200"
-                >
-                  Details
-                </label>
-                <span className="text-xs text-slate-400 tabular-nums">
-                  {message.length} / {maxChars}
-                </span>
-              </div>
-              <textarea
-                id="fb-message"
-                rows={4}
-                maxLength={maxChars}
-                value={message}
-                onChange={(e) => {
-                  setMessage(e.target.value);
-                  if (error) setError('');
-                }}
-                placeholder="Tell us what works well or what we should improve..."
-                className="w-full px-4 py-3 rounded-xl bg-slate-50/70 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-[15px] text-[#080D2B] dark:text-white placeholder:text-slate-400 focus:bg-white dark:focus:bg-[#0A1342] focus:outline-none focus:border-[#268BFF] focus:ring-4 focus:ring-[#268BFF]/15 transition-all"
-              />
-              {error && <p className="text-sm text-rose-600 mt-1.5 font-medium">{error}</p>}
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <span className="text-xs text-slate-400">
-                Saved privately in your workspace history
-              </span>
-              <button
-                type="submit"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-[15px] font-semibold text-white bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF] shadow-[0_10px_24px_-6px_rgba(38,139,255,0.45)] hover:brightness-105 active:scale-[0.98] transition-all cursor-pointer"
-              >
-                <Send className="w-4 h-4" />
-                Submit Feedback
-              </button>
-            </div>
-          </form>
-        </div>
-
-        {/* Right: Submitted Notes + Quick Idea Starters */}
-        <div className="lg:col-span-5 space-y-5">
-          <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/80 dark:border-white/10 shadow-[0_10px_30px_-14px_rgba(8,13,43,0.12)] p-6 space-y-4">
+          {/* Left: Highlighted Overall Feedback Box */}
+          <div className="lg:col-span-7 relative overflow-hidden rounded-2xl bg-gradient-to-b from-white via-[#FAFBFD] to-[#F4F8FF] dark:from-[#0E184E] dark:via-[#0B1442] dark:to-[#081038] border-2 border-[#268BFF]/35 dark:border-[#38C8FF]/35 shadow-[0_16px_42px_-16px_rgba(38,139,255,0.32)] dark:shadow-[0_18px_44px_-16px_rgba(0,0,0,0.7)] ring-4 ring-[#268BFF]/[0.07] dark:ring-[#38C8FF]/[0.09] p-6 space-y-5">
             <div
               aria-hidden="true"
-              className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#268BFF] to-[#38C8FF]"
+              className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF]"
             />
 
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="font-display text-lg font-bold text-[#080D2B] dark:text-white">
-                Your Submitted Notes ({feedbacks.length})
-              </h3>
-              {feedbacks.length > 0 && (
-                <select
-                  value={historyFilter}
-                  onChange={(e) => setHistoryFilter(e.target.value)}
-                  aria-label="Filter submitted feedback"
-                  className="px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-xs font-semibold text-[#080D2B] dark:text-white"
+            <div className="flex items-center gap-3">
+              <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#743BFF]/15 to-[#268BFF]/20 text-[#268BFF] dark:text-[#38D0FF] ring-1 ring-[#268BFF]/20 flex items-center justify-center shrink-0">
+                <MessageSquareText className="w-5 h-5" />
+              </span>
+              <div>
+                <h3 className="font-display text-lg font-bold text-[#080D2B] dark:text-white">
+                  Share Product Feedback
+                </h3>
+                <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                  Select a topic and rate your experience below.
+                </p>
+              </div>
+            </div>
+
+            {sent && (
+              <div
+                role="status"
+                className="rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-400/30 px-4 py-3 text-sm font-semibold text-emerald-700 dark:text-emerald-200 flex items-center gap-2"
+              >
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                Thank you! Your feedback has been saved to your workspace.
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-5">
+              {/* Color-Coded Topic Selector */}
+              <div>
+                <span className="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">
+                  Topic
+                </span>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  {FEEDBACK_TOPICS.map(({ id, label, icon: Icon, badge, activeCard }) => {
+                    const active = category === id;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => setCategory(id)}
+                        className={`flex flex-col items-start gap-2 p-3.5 rounded-xl border text-left transition-all cursor-pointer ${active
+                          ? `${activeCard} text-[#080D2B] dark:text-white shadow-xs`
+                          : 'border-slate-200/90 dark:border-white/15 bg-slate-50/70 dark:bg-[#081038] text-slate-600 dark:text-slate-300 hover:border-slate-300 hover:bg-white'
+                          }`}
+                      >
+                        <span className={`w-8 h-8 rounded-lg flex items-center justify-center ${badge}`}>
+                          <Icon className="w-4 h-4" />
+                        </span>
+                        <span className="text-[13px] font-semibold leading-tight">{label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Overall Experience Rating Card */}
+              <div className="rounded-2xl bg-gradient-to-br from-[#F7F8FF] via-white to-[#EFF6FF] dark:from-[#0E184E] dark:via-[#0B1442] dark:to-[#081038] border border-indigo-200/75 dark:border-white/15 p-4 shadow-2xs space-y-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-8 h-8 rounded-lg bg-amber-400/15 border border-amber-400/30 text-amber-500 dark:text-amber-300 flex items-center justify-center shrink-0">
+                      <Star className="w-4 h-4 fill-current" />
+                    </span>
+                    <div>
+                      <p className="text-sm font-bold text-[#080D2B] dark:text-white leading-tight">
+                        Overall Experience
+                      </p>
+                      <p className="text-xs text-slate-500 dark:text-slate-300 mt-0.5">
+                        Tap a rating from 1 to 5 stars
+                      </p>
+                    </div>
+                  </div>
+
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-[#081038] border border-[#268BFF]/25 text-xs font-bold text-[#268BFF] dark:text-[#38D0FF] shadow-2xs tabular-nums">
+                    <span>{activeRating}/5</span>
+                    <span className="text-slate-300 dark:text-slate-600">·</span>
+                    <span>{RATING_LABELS[activeRating]}</span>
+                  </span>
+                </div>
+
+                <div
+                  className="grid grid-cols-5 gap-2"
+                  onMouseLeave={() => setHoverRating(0)}
                 >
-                  <option value="All">All Topics</option>
-                  {FEEDBACK_TOPICS.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.label}
-                    </option>
-                  ))}
-                </select>
+                  {[1, 2, 3, 4, 5].map((num) => {
+                    const isFilled = num <= activeRating;
+                    const isExact = num === activeRating;
+                    return (
+                      <button
+                        key={num}
+                        type="button"
+                        onClick={() => setRating(num)}
+                        onMouseEnter={() => setHoverRating(num)}
+                        aria-label={`Rate ${num} out of 5: ${RATING_LABELS[num]}`}
+                        aria-pressed={rating === num}
+                        className={`group flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl border transition-all cursor-pointer ${isExact
+                          ? 'bg-gradient-to-br from-amber-50 to-orange-50/80 dark:from-amber-500/20 dark:to-orange-500/15 border-amber-400/80 dark:border-amber-400/50 shadow-xs ring-2 ring-amber-400/20'
+                          : isFilled
+                            ? 'bg-amber-50/60 dark:bg-amber-500/10 border-amber-200/80 dark:border-amber-400/25'
+                            : 'bg-white/90 dark:bg-[#081038] border-slate-200/90 dark:border-white/10 hover:border-[#268BFF]/40'
+                          }`}
+                      >
+                        <Star
+                          className={`w-5 h-5 transition-transform group-hover:scale-110 ${isFilled
+                            ? 'text-amber-400 fill-current drop-shadow-[0_2px_6px_rgba(251,191,36,0.38)]'
+                            : 'text-slate-300 dark:text-slate-600'
+                            }`}
+                        />
+                        <span
+                          className={`text-[11px] font-semibold leading-none ${isFilled
+                            ? 'text-[#080D2B] dark:text-amber-100'
+                            : 'text-slate-500 dark:text-slate-400'
+                            }`}
+                        >
+                          {RATING_LABELS[num]}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Optional Subject */}
+              <div>
+                <label
+                  htmlFor="fb-title"
+                  className="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1.5"
+                >
+                  Summary <span className="font-normal text-slate-400">(optional)</span>
+                </label>
+                <input
+                  id="fb-title"
+                  type="text"
+                  maxLength={80}
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="e.g. Add spacing controls in Creative Edge template"
+                  className="w-full px-4 py-3 rounded-xl bg-slate-50/70 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-[15px] text-[#080D2B] dark:text-white placeholder:text-slate-400 focus:bg-white dark:focus:bg-[#0A1342] focus:outline-none focus:border-[#268BFF] focus:ring-4 focus:ring-[#268BFF]/15 transition-all"
+                />
+              </div>
+
+              {/* Quick Area Tags */}
+              <div>
+                <span className="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">
+                  Related Area <span className="font-normal text-slate-400">(optional)</span>
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {FEEDBACK_TAGS.map((tag) => {
+                    const selected = selectedTags.includes(tag);
+                    return (
+                      <button
+                        key={tag}
+                        type="button"
+                        onClick={() => toggleTag(tag)}
+                        className={`px-3.5 py-1.5 rounded-full text-[13px] font-semibold border transition-all cursor-pointer ${selected
+                          ? 'bg-gradient-to-r from-[#743BFF] to-[#268BFF] text-white border-transparent shadow-xs'
+                          : 'bg-slate-50 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/15 hover:border-[#268BFF]/50 hover:text-[#268BFF]'
+                          }`}
+                      >
+                        {tag}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Details Textarea */}
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label
+                    htmlFor="fb-message"
+                    className="block text-sm font-semibold text-slate-700 dark:text-slate-200"
+                  >
+                    Details
+                  </label>
+                  <span className="text-xs text-slate-400 tabular-nums">
+                    {message.length} / {maxChars}
+                  </span>
+                </div>
+                <textarea
+                  id="fb-message"
+                  rows={4}
+                  maxLength={maxChars}
+                  value={message}
+                  onChange={(e) => {
+                    setMessage(e.target.value);
+                    if (error) setError('');
+                  }}
+                  placeholder="Tell us what works well or what we should improve..."
+                  className="w-full px-4 py-3 rounded-xl bg-slate-50/70 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-[15px] text-[#080D2B] dark:text-white placeholder:text-slate-400 focus:bg-white dark:focus:bg-[#0A1342] focus:outline-none focus:border-[#268BFF] focus:ring-4 focus:ring-[#268BFF]/15 transition-all"
+                />
+                {error && <p className="text-sm text-rose-600 mt-1.5 font-medium">{error}</p>}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <span className="text-xs text-slate-400">
+                  Saved privately in your workspace history
+                </span>
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-[15px] font-semibold text-white bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF] shadow-[0_10px_24px_-6px_rgba(38,139,255,0.45)] hover:brightness-105 active:scale-[0.98] transition-all cursor-pointer"
+                >
+                  <Send className="w-4 h-4" />
+                  Submit Feedback
+                </button>
+              </div>
+            </form>
+          </div>
+
+          {/* Right: Submitted Notes + Quick Idea Starters */}
+          <div className="lg:col-span-5 space-y-5">
+            <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/80 dark:border-white/10 shadow-[0_10px_30px_-14px_rgba(8,13,43,0.12)] p-6 space-y-4">
+              <div
+                aria-hidden="true"
+                className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#268BFF] to-[#38C8FF]"
+              />
+
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-display text-lg font-bold text-[#080D2B] dark:text-white">
+                  Your Submitted Notes ({feedbacks.length})
+                </h3>
+                {feedbacks.length > 0 && (
+                  <select
+                    value={historyFilter}
+                    onChange={(e) => setHistoryFilter(e.target.value)}
+                    aria-label="Filter submitted feedback"
+                    className="px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-xs font-semibold text-[#080D2B] dark:text-white"
+                  >
+                    <option value="All">All Topics</option>
+                    {FEEDBACK_TOPICS.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.label}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+
+              {feedbacks.length === 0 ? (
+                <div className="rounded-2xl bg-gradient-to-br from-[#F4F7FF] to-[#F7F3FF] dark:from-white/[0.04] dark:to-white/[0.02] border border-indigo-100 dark:border-white/10 px-5 py-8 text-center space-y-2.5">
+                  <span className="w-12 h-12 mx-auto rounded-xl bg-gradient-to-br from-[#743BFF] to-[#268BFF] text-white flex items-center justify-center shadow-md">
+                    <MessageSquareText className="w-5 h-5" />
+                  </span>
+                  <p className="text-sm font-bold text-[#080D2B] dark:text-white">
+                    No feedback submitted yet
+                  </p>
+                  <p className="text-[13px] text-slate-500 dark:text-slate-400 max-w-xs mx-auto leading-relaxed">
+                    Submit your thoughts on the left or pick a quick starter below.
+                  </p>
+                </div>
+              ) : filteredFeedbacks.length === 0 ? (
+                <p className="text-sm text-slate-500 dark:text-slate-400 py-8 text-center">
+                  No notes found for “{historyFilter}”.
+                </p>
+              ) : (
+                <ul className="space-y-3 max-h-[360px] overflow-y-auto pr-0.5">
+                  {filteredFeedbacks.map((item) => {
+                    const topicMeta = FEEDBACK_TOPICS.find((t) => t.id === item.category);
+                    return (
+                      <li
+                        key={item.id}
+                        className="group p-4 rounded-xl bg-slate-50/80 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/10 space-y-2"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${topicMeta?.pill || 'bg-[#268BFF]/10 text-[#268BFF]'
+                              }`}
+                          >
+                            {item.category}
+                          </span>
+
+                          <div className="flex items-center gap-2">
+                            <span className="inline-flex items-center gap-0.5 text-amber-400 text-xs font-bold">
+                              <Star className="w-3.5 h-3.5 fill-current" />
+                              <span className="text-slate-600 dark:text-slate-300 ml-0.5">
+                                {item.rating}/5
+                              </span>
+                            </span>
+                            {onDeleteFeedback && (
+                              <button
+                                type="button"
+                                onClick={() => onDeleteFeedback(item.id)}
+                                aria-label="Delete feedback note"
+                                className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition-colors"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
+                        {item.title && (
+                          <p className="text-sm font-bold text-[#080D2B] dark:text-white">
+                            {item.title}
+                          </p>
+                        )}
+
+                        <p className="text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                          {item.message}
+                        </p>
+
+                        <div className="flex items-center justify-between gap-2 pt-1">
+                          <div className="flex flex-wrap gap-1.5">
+                            {Array.isArray(item.tags) &&
+                              item.tags.map((tag) => (
+                                <span
+                                  key={tag}
+                                  className="px-2 py-0.5 rounded-md bg-white dark:bg-white/10 border border-slate-200/80 dark:border-white/10 text-[11px] font-medium text-slate-500 dark:text-slate-300"
+                                >
+                                  {tag}
+                                </span>
+                              ))}
+                          </div>
+                          <span className="text-xs text-slate-400 shrink-0">
+                            {formatRelativeDate(item.createdAt)}
+                          </span>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
               )}
             </div>
 
-            {feedbacks.length === 0 ? (
-              <div className="rounded-2xl bg-gradient-to-br from-[#F4F7FF] to-[#F7F3FF] dark:from-white/[0.04] dark:to-white/[0.02] border border-indigo-100 dark:border-white/10 px-5 py-8 text-center space-y-2.5">
-                <span className="w-12 h-12 mx-auto rounded-xl bg-gradient-to-br from-[#743BFF] to-[#268BFF] text-white flex items-center justify-center shadow-md">
-                  <MessageSquareText className="w-5 h-5" />
+            {/* Quick Idea Starters Studio Card */}
+            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#080D2B] via-[#0D174A] to-[#091138] text-white border border-white/10 shadow-[0_18px_40px_-20px_rgba(8,13,43,0.45)] p-5 space-y-3">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-12 -right-10 w-36 h-36 rounded-full bg-[#38C8FF]/20 blur-2xl"
+              />
+              <div className="relative z-10 flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-sm font-bold text-white">
+                  <Wand2 className="w-4 h-4 text-[#38C8FF]" />
+                  Quick Idea Starters
                 </span>
-                <p className="text-sm font-bold text-[#080D2B] dark:text-white">
-                  No feedback submitted yet
-                </p>
-                <p className="text-[13px] text-slate-500 dark:text-slate-400 max-w-xs mx-auto leading-relaxed">
-                  Submit your thoughts on the left or pick a quick starter below.
-                </p>
+                <span className="text-xs text-cyan-200/80">Tap to pre-fill</span>
               </div>
-            ) : filteredFeedbacks.length === 0 ? (
-              <p className="text-sm text-slate-500 dark:text-slate-400 py-8 text-center">
-                No notes found for “{historyFilter}”.
-              </p>
-            ) : (
-              <ul className="space-y-3 max-h-[360px] overflow-y-auto pr-0.5">
-                {filteredFeedbacks.map((item) => {
-                  const topicMeta = FEEDBACK_TOPICS.find((t) => t.id === item.category);
-                  return (
-                    <li
-                      key={item.id}
-                      className="group p-4 rounded-xl bg-slate-50/80 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/10 space-y-2"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span
-                          className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${topicMeta?.pill || 'bg-[#268BFF]/10 text-[#268BFF]'
-                            }`}
-                        >
-                          {item.category}
-                        </span>
 
-                        <div className="flex items-center gap-2">
-                          <span className="inline-flex items-center gap-0.5 text-amber-400 text-xs font-bold">
-                            <Star className="w-3.5 h-3.5 fill-current" />
-                            <span className="text-slate-600 dark:text-slate-300 ml-0.5">
-                              {item.rating}/5
-                            </span>
-                          </span>
-                          {onDeleteFeedback && (
-                            <button
-                              type="button"
-                              onClick={() => onDeleteFeedback(item.id)}
-                              aria-label="Delete feedback note"
-                              className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition-colors"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          )}
-                        </div>
-                      </div>
-
-                      {item.title && (
-                        <p className="text-sm font-bold text-[#080D2B] dark:text-white">
-                          {item.title}
-                        </p>
-                      )}
-
-                      <p className="text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
-                        {item.message}
+              <div className="relative z-10 space-y-2.5">
+                {IDEA_STARTERS.map((starter) => (
+                  <button
+                    key={starter.title}
+                    type="button"
+                    onClick={() => handleUseIdeaStarter(starter)}
+                    className="w-full text-left p-3 rounded-xl bg-white/[0.07] hover:bg-white/[0.13] border border-white/10 hover:border-[#38C8FF]/45 transition-all flex items-center justify-between gap-2 cursor-pointer group"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-[13.5px] font-semibold text-white truncate">
+                        {starter.title}
                       </p>
-
-                      <div className="flex items-center justify-between gap-2 pt-1">
-                        <div className="flex flex-wrap gap-1.5">
-                          {Array.isArray(item.tags) &&
-                            item.tags.map((tag) => (
-                              <span
-                                key={tag}
-                                className="px-2 py-0.5 rounded-md bg-white dark:bg-white/10 border border-slate-200/80 dark:border-white/10 text-[11px] font-medium text-slate-500 dark:text-slate-300"
-                              >
-                                {tag}
-                              </span>
-                            ))}
-                        </div>
-                        <span className="text-xs text-slate-400 shrink-0">
-                          {formatRelativeDate(item.createdAt)}
-                        </span>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
-
-          {/* Quick Idea Starters Studio Card */}
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#080D2B] via-[#0D174A] to-[#091138] text-white border border-white/10 shadow-[0_18px_40px_-20px_rgba(8,13,43,0.45)] p-5 space-y-3">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-12 -right-10 w-36 h-36 rounded-full bg-[#38C8FF]/20 blur-2xl"
-            />
-            <div className="relative z-10 flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-sm font-bold text-white">
-                <Wand2 className="w-4 h-4 text-[#38C8FF]" />
-                Quick Idea Starters
-              </span>
-              <span className="text-xs text-cyan-200/80">Tap to pre-fill</span>
-            </div>
-
-            <div className="relative z-10 space-y-2.5">
-              {IDEA_STARTERS.map((starter) => (
-                <button
-                  key={starter.title}
-                  type="button"
-                  onClick={() => handleUseIdeaStarter(starter)}
-                  className="w-full text-left p-3 rounded-xl bg-white/[0.07] hover:bg-white/[0.13] border border-white/10 hover:border-[#38C8FF]/45 transition-all flex items-center justify-between gap-2 cursor-pointer group"
-                >
-                  <div className="min-w-0">
-                    <p className="text-[13.5px] font-semibold text-white truncate">
-                      {starter.title}
-                    </p>
-                    <p className="text-xs text-slate-300/85 truncate mt-0.5">
-                      {starter.category} · {starter.tag}
-                    </p>
-                  </div>
-                  <ArrowRight className="w-4 h-4 text-[#38C8FF] shrink-0 transition-transform group-hover:translate-x-0.5" />
-                </button>
-              ))}
+                      <p className="text-xs text-slate-300/85 truncate mt-0.5">
+                        {starter.category} · {starter.tag}
+                      </p>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-[#38C8FF] shrink-0 transition-transform group-hover:translate-x-0.5" />
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
-  );
+      );
 }
 
-const HELP_FAQS = [
-  {
-    q: 'How do I export my resume as a PDF?',
-    a: 'Open any resume in the editor or Preview modal and click Export PDF. ResuNova formats the print sheet cleanly without dashboard chrome.',
-    icon: Download,
+      const HELP_FAQS = [
+      {
+        q: 'How do I export my resume as a PDF?',
+      a: 'Open any resume in the editor or Preview modal and click Export PDF. ResuNova formats the print sheet cleanly without dashboard chrome.',
+      icon: Download,
   },
-  {
-    q: 'Where are my saved resumes stored?',
-    a: 'Your resumes, career profile, and activity logs are saved privately per signed-in account in your browser workspace.',
-    icon: ShieldCheck,
+      {
+        q: 'Where are my saved resumes stored?',
+      a: 'Your resumes, career profile, and activity logs are saved privately per signed-in account in your browser workspace.',
+      icon: ShieldCheck,
   },
-  {
-    q: 'Can I switch templates without losing my text?',
-    a: 'Yes. Selecting a different template style in the Resume Builder updates the layout immediately while keeping all your entered content.',
-    icon: LayoutTemplate,
+      {
+        q: 'Can I switch templates without losing my text?',
+      a: 'Yes. Selecting a different template style in the Resume Builder updates the layout immediately while keeping all your entered content.',
+      icon: LayoutTemplate,
   },
-];
+      ];
 
-export function HelpSupportView() {
+      export function HelpSupportView() {
   const [openIndex, setOpenIndex] = useState(0);
 
-  return (
-    <div className="space-y-6">
-      <SectionHeroBanner
-        badge="Help Center"
-        icon={LifeBuoy}
-        title="Help &"
-        highlight="Support"
-        description="Quick answers for building, styling, and exporting your resumes."
-        rightContent={
-          <Link
-            to="/contact"
-            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF] shadow-[0_12px_28px_-6px_rgba(38,139,255,0.55)] hover:brightness-105"
-          >
-            Contact Support
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        }
-      />
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left: Clean Collapsible FAQ List */}
-        <div className="lg:col-span-7 rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/80 dark:border-white/10 shadow-[0_6px_22px_-12px_rgba(8,13,43,0.09)] p-6 space-y-4">
-          <div>
-            <h3 className="font-display text-base font-bold text-[#080D2B] dark:text-white">
-              Common Questions
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Select a topic below to view details.
-            </p>
-          </div>
-
-          <div className="divide-y divide-slate-100 dark:divide-white/10 border border-slate-200/75 dark:border-white/10 rounded-2xl overflow-hidden">
-            {HELP_FAQS.map((item, idx) => {
-              const Icon = item.icon;
-              const isOpen = openIndex === idx;
-              return (
-                <div key={item.q} className="bg-white dark:bg-[#0B1442]">
-                  <button
-                    type="button"
-                    onClick={() => setOpenIndex(isOpen ? -1 : idx)}
-                    aria-expanded={isOpen}
-                    className="w-full flex items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-slate-50/80 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
-                  >
-                    <span className="flex items-center gap-3 min-w-0">
-                      <span
-                        className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors ${isOpen
-                          ? 'bg-gradient-to-br from-[#743BFF]/15 to-[#268BFF]/20 text-[#268BFF] dark:text-[#38D0FF]'
-                          : 'bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-slate-300'
-                          }`}
-                      >
-                        <Icon className="w-4 h-4" />
-                      </span>
-                      <span className="text-xs sm:text-sm font-semibold text-[#080D2B] dark:text-white truncate">
-                        {item.q}
-                      </span>
-                    </span>
-                    <ChevronDown
-                      className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-[#268BFF]' : ''
-                        }`}
-                    />
-                  </button>
-                  {isOpen && (
-                    <div className="px-4 pb-4 pl-[60px] text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                      {item.a}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Right: Minimalist Support & Legal Card */}
-        <div className="lg:col-span-5 rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/80 dark:border-white/10 shadow-[0_6px_22px_-12px_rgba(8,13,43,0.09)] p-6 space-y-4">
-          <div>
-            <h3 className="font-display text-base font-bold text-[#080D2B] dark:text-white">
-              Need Direct Help?
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Reach our team or review workspace policies.
-            </p>
-          </div>
-
-          <div className="space-y-2.5">
+      return (
+      <div className="space-y-6">
+        <SectionHeroBanner
+          badge="Help Center"
+          icon={LifeBuoy}
+          title="Help &"
+          highlight="Support"
+          description="Quick answers for building, styling, and exporting your resumes."
+          rightContent={
             <Link
               to="/contact"
-              className="group flex items-center justify-between gap-3 p-3.5 rounded-xl bg-gradient-to-r from-[#743BFF]/[0.06] to-[#268BFF]/[0.08] border border-[#268BFF]/20 hover:border-[#268BFF]/50 transition-all"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF] shadow-[0_12px_28px_-6px_rgba(38,139,255,0.55)] hover:brightness-105"
             >
-              <div className="flex items-center gap-3">
-                <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#743BFF] to-[#268BFF] text-white flex items-center justify-center shrink-0 shadow-xs">
-                  <Send className="w-4 h-4" />
-                </span>
-                <div>
-                  <p className="text-xs font-bold text-[#080D2B] dark:text-white">
-                    Message Support
-                  </p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-300">
-                    Questions about templates or exports
-                  </p>
-                </div>
-              </div>
-              <ArrowRight className="w-4 h-4 text-[#268BFF] transition-transform group-hover:translate-x-0.5" />
+              Contact Support
+              <ArrowRight className="w-3.5 h-3.5" />
             </Link>
+          }
+        />
 
-            <Link
-              to="/privacy"
-              className="group flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.04] border border-slate-200/75 dark:border-white/10 hover:border-[#268BFF]/40 transition-all"
-            >
-              <div className="flex items-center gap-3">
-                <span className="w-9 h-9 rounded-xl bg-white dark:bg-white/10 border border-slate-200/80 dark:border-white/10 text-[#268BFF] dark:text-[#38D0FF] flex items-center justify-center shrink-0">
-                  <ShieldCheck className="w-4 h-4" />
-                </span>
-                <div>
-                  <p className="text-xs font-bold text-[#080D2B] dark:text-white">
-                    Privacy Policy
-                  </p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    How your resume data is handled
-                  </p>
-                </div>
-              </div>
-              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#268BFF] transition-transform group-hover:translate-x-0.5" />
-            </Link>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left: Clean Collapsible FAQ List */}
+          <div className="lg:col-span-7 rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/80 dark:border-white/10 shadow-[0_6px_22px_-12px_rgba(8,13,43,0.09)] p-6 space-y-4">
+            <div>
+              <h3 className="font-display text-base font-bold text-[#080D2B] dark:text-white">
+                Common Questions
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Select a topic below to view details.
+              </p>
+            </div>
 
-            <Link
-              to="/terms"
-              className="group flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.04] border border-slate-200/75 dark:border-white/10 hover:border-[#268BFF]/40 transition-all"
-            >
-              <div className="flex items-center gap-3">
-                <span className="w-9 h-9 rounded-xl bg-white dark:bg-white/10 border border-slate-200/80 dark:border-white/10 text-[#743BFF] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
-                  <FileText className="w-4 h-4" />
-                </span>
-                <div>
-                  <p className="text-xs font-bold text-[#080D2B] dark:text-white">
-                    Terms of Service
-                  </p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Content ownership &amp; usage
-                  </p>
+            <div className="divide-y divide-slate-100 dark:divide-white/10 border border-slate-200/75 dark:border-white/10 rounded-2xl overflow-hidden">
+              {HELP_FAQS.map((item, idx) => {
+                const Icon = item.icon;
+                const isOpen = openIndex === idx;
+                return (
+                  <div key={item.q} className="bg-white dark:bg-[#0B1442]">
+                    <button
+                      type="button"
+                      onClick={() => setOpenIndex(isOpen ? -1 : idx)}
+                      aria-expanded={isOpen}
+                      className="w-full flex items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-slate-50/80 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
+                    >
+                      <span className="flex items-center gap-3 min-w-0">
+                        <span
+                          className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors ${isOpen
+                            ? 'bg-gradient-to-br from-[#743BFF]/15 to-[#268BFF]/20 text-[#268BFF] dark:text-[#38D0FF]'
+                            : 'bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-slate-300'
+                            }`}
+                        >
+                          <Icon className="w-4 h-4" />
+                        </span>
+                        <span className="text-xs sm:text-sm font-semibold text-[#080D2B] dark:text-white truncate">
+                          {item.q}
+                        </span>
+                      </span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-[#268BFF]' : ''
+                          }`}
+                      />
+                    </button>
+                    {isOpen && (
+                      <div className="px-4 pb-4 pl-[60px] text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        {item.a}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Right: Minimalist Support & Legal Card */}
+          <div className="lg:col-span-5 rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/80 dark:border-white/10 shadow-[0_6px_22px_-12px_rgba(8,13,43,0.09)] p-6 space-y-4">
+            <div>
+              <h3 className="font-display text-base font-bold text-[#080D2B] dark:text-white">
+                Need Direct Help?
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Reach our team or review workspace policies.
+              </p>
+            </div>
+
+            <div className="space-y-2.5">
+              <Link
+                to="/contact"
+                className="group flex items-center justify-between gap-3 p-3.5 rounded-xl bg-gradient-to-r from-[#743BFF]/[0.06] to-[#268BFF]/[0.08] border border-[#268BFF]/20 hover:border-[#268BFF]/50 transition-all"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#743BFF] to-[#268BFF] text-white flex items-center justify-center shrink-0 shadow-xs">
+                    <Send className="w-4 h-4" />
+                  </span>
+                  <div>
+                    <p className="text-xs font-bold text-[#080D2B] dark:text-white">
+                      Message Support
+                    </p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-300">
+                      Questions about templates or exports
+                    </p>
+                  </div>
                 </div>
-              </div>
-              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#268BFF] transition-transform group-hover:translate-x-0.5" />
-            </Link>
+                <ArrowRight className="w-4 h-4 text-[#268BFF] transition-transform group-hover:translate-x-0.5" />
+              </Link>
+
+              <Link
+                to="/privacy"
+                className="group flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.04] border border-slate-200/75 dark:border-white/10 hover:border-[#268BFF]/40 transition-all"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="w-9 h-9 rounded-xl bg-white dark:bg-white/10 border border-slate-200/80 dark:border-white/10 text-[#268BFF] dark:text-[#38D0FF] flex items-center justify-center shrink-0">
+                    <ShieldCheck className="w-4 h-4" />
+                  </span>
+                  <div>
+                    <p className="text-xs font-bold text-[#080D2B] dark:text-white">
+                      Privacy Policy
+                    </p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      How your resume data is handled
+                    </p>
+                  </div>
+                </div>
+                <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#268BFF] transition-transform group-hover:translate-x-0.5" />
+              </Link>
+
+              <Link
+                to="/terms"
+                className="group flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.04] border border-slate-200/75 dark:border-white/10 hover:border-[#268BFF]/40 transition-all"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="w-9 h-9 rounded-xl bg-white dark:bg-white/10 border border-slate-200/80 dark:border-white/10 text-[#743BFF] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+                    <FileText className="w-4 h-4" />
+                  </span>
+                  <div>
+                    <p className="text-xs font-bold text-[#080D2B] dark:text-white">
+                      Terms of Service
+                    </p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      Content ownership &amp; usage
+                    </p>
+                  </div>
+                </div>
+                <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#268BFF] transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  );
+      );
 }
 
-export function CreateResumeView({ onCreateResume, onPreviewTemplate }) {
+      export function CreateResumeView({onCreateResume, onPreviewTemplate}) {
   const [title, setTitle] = useState('');
-  const [error, setError] = useState('');
+      const [error, setError] = useState('');
 
   const handleStartBlank = (e) => {
-    e.preventDefault();
-    if (!title.trim()) {
-      setError('Please enter a resume title to get started.');
+        e.preventDefault();
+      if (!title.trim()) {
+        setError('Please enter a resume title to get started.');
       return;
     }
-    setError('');
-    onCreateResume({
-      title: title.trim(),
+      setError('');
+      onCreateResume({
+        title: title.trim(),
       templateId: RESUME_TEMPLATES[0].id,
       mode: 'blank',
     });
   };
 
-  return (
-    <div className="space-y-6">
-      <SectionHeroBanner
-        badge="New Document"
-        icon={FilePlus2}
-        title="Create a"
-        highlight="New Resume"
-        description="Start from a blank slate with your own title, or pick a curated template below to launch right into the editor."
-      />
+      return (
+      <div className="space-y-6">
+        <SectionHeroBanner
+          badge="New Document"
+          icon={FilePlus2}
+          title="Create a"
+          highlight="New Resume"
+          description="Start from a blank slate with your own title, or pick a curated template below to launch right into the editor."
+        />
 
-      <div className="rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/80 dark:border-white/10 shadow-[0_6px_22px_-12px_rgba(8,13,43,0.09)] p-6">
-        <h3 className="font-display text-base font-bold text-[#080D2B] dark:text-white">
-          Start a Blank Resume
-        </h3>
-        <p className="text-xs text-slate-500 dark:text-slate-300 mt-1">
-          Enter a title to open the live editor with clean empty sections ready for your own details.
-        </p>
+        <div className="rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/80 dark:border-white/10 shadow-[0_6px_22px_-12px_rgba(8,13,43,0.09)] p-6">
+          <h3 className="font-display text-base font-bold text-[#080D2B] dark:text-white">
+            Start a Blank Resume
+          </h3>
+          <p className="text-xs text-slate-500 dark:text-slate-300 mt-1">
+            Enter a title to open the live editor with clean empty sections ready for your own details.
+          </p>
 
-        <form onSubmit={handleStartBlank} className="mt-4 flex flex-col sm:flex-row gap-3">
-          <input
-            type="text"
-            value={title}
-            onChange={(e) => {
-              setTitle(e.target.value);
-              if (error) setError('');
-            }}
-            placeholder="e.g. Software Developer Resume"
-            aria-label="New resume title"
-            className="flex-1 px-4 py-2.5 rounded-xl bg-slate-50/70 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#080D2B] dark:text-white focus:bg-white focus:outline-none focus:border-[#268BFF]"
-          />
-          <button
-            type="submit"
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF] shadow-[0_10px_24px_-6px_rgba(38,139,255,0.45)] hover:brightness-105 cursor-pointer"
-          >
-            <FilePlus2 className="w-4 h-4" />
-            Create Blank Resume
-          </button>
-        </form>
-        {error && <p className="text-xs text-rose-600 mt-2">{error}</p>}
-      </div>
-
-      <div className="space-y-3">
-        <h3 className="font-display text-base font-bold text-[#080D2B] dark:text-white">
-          Or Start from a Pre-Designed Template
-        </h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
-          {RESUME_TEMPLATES.map((tpl) => (
-            <TemplateCard
-              key={tpl.id}
-              template={tpl}
-              compact
-              onPreview={onPreviewTemplate}
-              onUse={(selected) =>
-                onCreateResume({
-                  title: `${selected.name} Resume`,
-                  templateId: selected.id,
-                  mode: 'template',
-                })
-              }
+          <form onSubmit={handleStartBlank} className="mt-4 flex flex-col sm:flex-row gap-3">
+            <input
+              type="text"
+              value={title}
+              onChange={(e) => {
+                setTitle(e.target.value);
+                if (error) setError('');
+              }}
+              placeholder="e.g. Software Developer Resume"
+              aria-label="New resume title"
+              className="flex-1 px-4 py-2.5 rounded-xl bg-slate-50/70 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#080D2B] dark:text-white focus:bg-white focus:outline-none focus:border-[#268BFF]"
             />
-          ))}
+            <button
+              type="submit"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF] shadow-[0_10px_24px_-6px_rgba(38,139,255,0.45)] hover:brightness-105 cursor-pointer"
+            >
+              <FilePlus2 className="w-4 h-4" />
+              Create Blank Resume
+            </button>
+          </form>
+          {error && <p className="text-xs text-rose-600 mt-2">{error}</p>}
+        </div>
+
+        <div className="space-y-3">
+          <h3 className="font-display text-base font-bold text-[#080D2B] dark:text-white">
+            Or Start from a Pre-Designed Template
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+            {RESUME_TEMPLATES.map((tpl) => (
+              <TemplateCard
+                key={tpl.id}
+                template={tpl}
+                compact
+                onPreview={onPreviewTemplate}
+                onUse={(selected) =>
+                  onCreateResume({
+                    title: `${selected.name} Resume`,
+                    templateId: selected.id,
+                    mode: 'template',
+                  })
+                }
+              />
+            ))}
+          </div>
         </div>
       </div>
-    </div>
-  );
+      );
 }
