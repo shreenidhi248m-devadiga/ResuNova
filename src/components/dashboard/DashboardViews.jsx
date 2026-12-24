@@ -1318,11 +1318,11 @@ export function FeedbackView({ feedbacks, onSubmitFeedback, onDeleteFeedback }) 
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left: Refined Feedback Composer */}
-        <div className="lg:col-span-7 relative overflow-hidden rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/80 dark:border-white/10 shadow-[0_10px_30px_-14px_rgba(8,13,43,0.12)] p-6 space-y-5">
+        {/* Left: Highlighted Overall Feedback Box */}
+        <div className="lg:col-span-7 relative overflow-hidden rounded-2xl bg-gradient-to-b from-white via-[#FAFBFD] to-[#F4F8FF] dark:from-[#0E184E] dark:via-[#0B1442] dark:to-[#081038] border-2 border-[#268BFF]/35 dark:border-[#38C8FF]/35 shadow-[0_16px_42px_-16px_rgba(38,139,255,0.32)] dark:shadow-[0_18px_44px_-16px_rgba(0,0,0,0.7)] ring-4 ring-[#268BFF]/[0.07] dark:ring-[#38C8FF]/[0.09] p-6 space-y-5">
           <div
             aria-hidden="true"
-            className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF]"
+            className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF]"
           />
 
           <div className="flex items-center gap-3">
