@@ -1379,36 +1379,72 @@ export function FeedbackView({ feedbacks, onSubmitFeedback, onDeleteFeedback }) 
               </div>
             </div>
 
-            {/* Gradient-Tinted Star Rating Strip */}
-            <div className="rounded-xl bg-gradient-to-r from-[#743BFF]/[0.06] via-[#268BFF]/[0.06] to-[#38C8FF]/[0.09] dark:from-[#743BFF]/15 dark:via-[#268BFF]/15 dark:to-[#268BFF]/15 border border-[#268BFF]/20 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <span className="text-sm font-semibold text-[#080D2B] dark:text-slate-100">
-                Overall Experience
-              </span>
-              <div className="flex items-center gap-3">
-                <div
-                  className="flex items-center gap-1"
-                  onMouseLeave={() => setHoverRating(0)}
-                >
-                  {[1, 2, 3, 4, 5].map((num) => (
+            {/* Overall Experience Rating Card */}
+            <div className="rounded-2xl bg-gradient-to-br from-[#F7F8FF] via-white to-[#EFF6FF] dark:from-[#0E184E] dark:via-[#0B1442] dark:to-[#081038] border border-indigo-200/75 dark:border-white/15 p-4 shadow-2xs space-y-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-8 h-8 rounded-lg bg-amber-400/15 border border-amber-400/30 text-amber-500 dark:text-amber-300 flex items-center justify-center shrink-0">
+                    <Star className="w-4 h-4 fill-current" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-bold text-[#080D2B] dark:text-white leading-tight">
+                      Overall Experience
+                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-300 mt-0.5">
+                      Tap a rating from 1 to 5 stars
+                    </p>
+                  </div>
+                </div>
+
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-[#081038] border border-[#268BFF]/25 text-xs font-bold text-[#268BFF] dark:text-[#38D0FF] shadow-2xs tabular-nums">
+                  <span>{activeRating}/5</span>
+                  <span className="text-slate-300 dark:text-slate-600">·</span>
+                  <span>{RATING_LABELS[activeRating]}</span>
+                </span>
+              </div>
+
+              <div
+                className="grid grid-cols-5 gap-2"
+                onMouseLeave={() => setHoverRating(0)}
+              >
+                {[1, 2, 3, 4, 5].map((num) => {
+                  const isFilled = num <= activeRating;
+                  const isExact = num === activeRating;
+                  return (
                     <button
                       key={num}
                       type="button"
                       onClick={() => setRating(num)}
                       onMouseEnter={() => setHoverRating(num)}
-                      aria-label={`Rate ${num} out of 5`}
-                      className={`p-1 rounded-lg transition-transform hover:scale-115 cursor-pointer ${
-                        num <= activeRating
-                          ? 'text-amber-400 drop-shadow-[0_2px_6px_rgba(251,191,36,0.45)]'
-                          : 'text-slate-300 dark:text-slate-600'
+                      aria-label={`Rate ${num} out of 5: ${RATING_LABELS[num]}`}
+                      aria-pressed={rating === num}
+                      className={`group flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl border transition-all cursor-pointer ${
+                        isExact
+                          ? 'bg-gradient-to-br from-amber-50 to-orange-50/80 dark:from-amber-500/20 dark:to-orange-500/15 border-amber-400/80 dark:border-amber-400/50 shadow-xs ring-2 ring-amber-400/20'
+                          : isFilled
+                            ? 'bg-amber-50/60 dark:bg-amber-500/10 border-amber-200/80 dark:border-amber-400/25'
+                            : 'bg-white/90 dark:bg-[#081038] border-slate-200/90 dark:border-white/10 hover:border-[#268BFF]/40'
                       }`}
                     >
-                      <Star className="w-5 h-5 fill-current" />
+                      <Star
+                        className={`w-5 h-5 transition-transform group-hover:scale-110 ${
+                          isFilled
+                            ? 'text-amber-400 fill-current drop-shadow-[0_2px_6px_rgba(251,191,36,0.38)]'
+                            : 'text-slate-300 dark:text-slate-600'
+                        }`}
+                      />
+                      <span
+                        className={`text-[11px] font-semibold leading-none ${
+                          isFilled
+                            ? 'text-[#080D2B] dark:text-amber-100'
+                            : 'text-slate-500 dark:text-slate-400'
+                        }`}
+                      >
+                        {RATING_LABELS[num]}
+                      </span>
                     </button>
-                  ))}
-                </div>
-                <span className="px-3 py-0.5 rounded-full bg-white/90 dark:bg-[#081038] border border-[#268BFF]/20 text-xs font-bold text-[#268BFF] dark:text-[#38D0FF]">
-                  {RATING_LABELS[activeRating]}
-                </span>
+                  );
+                })}
               </div>
             </div>
 
