@@ -397,240 +397,219 @@ export function AssistantView({ resumes, onUpdateResume, onOpenCreateModal, onEd
                       className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF]"
                     />
 
-                    {/* Card Header + Style Tabs */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-white/10">
-                      <div className="flex items-center gap-3">
-                        <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#743BFF]/15 to-[#268BFF]/20 text-[#268BFF] dark:text-[#38D0FF] ring-1 ring-[#268BFF]/20 flex items-center justify-center shrink-0">
-                          <Wand2 className="w-4 h-4" />
-                        </span>
-                        <div>
-                          <h3 className="font-display text-base font-bold text-[#080D2B] dark:text-white leading-tight">
-                            Suggested Professional Summary
-                          </h3>
-                          <p className="text-xs text-slate-500 dark:text-slate-300 mt-0.5">
-                            Tailored from your role and top listed skills
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100/90 dark:bg-[#081038] border border-slate-200/75 dark:border-white/10 self-start sm:self-auto">
-                        {SUMMARY_STYLES.map((styleOpt) => (
-                          <button
-                            key={styleOpt.id}
-                            type="button"
-                            onClick={() => setSummaryStyle(styleOpt.id)}
-                            className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${summaryStyle === styleOpt.id
-                                ? 'bg-white dark:bg-[#13205E] text-[#268BFF] dark:text-[#38D0FF] shadow-xs'
-                                : 'text-slate-500 dark:text-slate-300 hover:text-[#080D2B] dark:hover:text-white'
-                              }`}
-                          >
-                            {styleOpt.label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Current Summary */}
-                    <div className="space-y-1.5">
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                        Current Summary
-                        <div className="flex items-center justify-between">
-                          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                            Current Summary
-                          </p>
-                          <span className="text-[11px] text-slate-400 tabular-nums">
-                            {currentSummaryText ? `${currentSummaryText.length} chars` : 'Empty'}
+                      {/* Card Header + Style Tabs */}
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-white/10">
+                        <div className="flex items-center gap-3">
+                          <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#743BFF]/15 to-[#268BFF]/20 text-[#268BFF] dark:text-[#38D0FF] ring-1 ring-[#268BFF]/20 flex items-center justify-center shrink-0">
+                            <Wand2 className="w-4 h-4" />
                           </span>
-                        </div>
-                        <p className="p-3.5 rounded-xl bg-slate-50/90 dark:bg-[#081038] border border-slate-200/70 dark:border-white/10 text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
-                          {currentSummaryText || 'No summary written yet.'}
-                        </p>
-                        <p className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#081038] border border-slate-100 dark:border-white/10 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                          {activeResume.data?.summary?.trim() || 'No summary written yet.'}
-                        </p>
-                    </div>
-
-                    {/* Tailored Draft */}
-                    <div className="space-y-1.5">
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#268BFF]">
-                        Tailored Draft
-                      </p>
-                      <p className="p-3.5 rounded-xl bg-gradient-to-r from-[#743BFF]/[0.06] to-[#268BFF]/[0.08] border border-[#268BFF]/25 text-xs text-[#080D2B] dark:text-slate-100 leading-relaxed">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2">
-                            <p className="text-[11px] font-bold uppercase tracking-wider text-[#268BFF] dark:text-[#38D0FF]">
-                              Tailored Draft
+                          <div>
+                            <h3 className="font-display text-base font-bold text-[#080D2B] dark:text-white leading-tight">
+                              Suggested Professional Summary
+                            </h3>
+                            <p className="text-xs text-slate-500 dark:text-slate-300 mt-0.5">
+                              Tailored from your role and top listed skills
                             </p>
-                            <span className="px-2 py-0.5 rounded-full bg-[#268BFF]/10 text-[10.5px] font-bold text-[#268BFF] dark:text-[#38D0FF]">
-                              Recommended
-                            </span>
                           </div>
-                          <button
-                            type="button"
-                            onClick={handleCopyDraft}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold text-slate-500 dark:text-slate-300 hover:text-[#268BFF] hover:bg-[#268BFF]/10 transition-colors cursor-pointer"
-                          >
-                            {copiedDraft ? (
-                              <>
-                                <Check className="w-3 h-3 text-emerald-500" />
-                                Copied
-                              </>
-                            ) : (
-                              <>
-                                <Copy className="w-3 h-3" />
-                                Copy
-                              </>
-                            )}
-                          </button>
                         </div>
-                        <p className="p-4 rounded-xl bg-gradient-to-br from-[#743BFF]/[0.06] via-[#268BFF]/[0.06] to-[#38C8FF]/[0.09] dark:from-[#743BFF]/18 dark:via-[#268BFF]/15 dark:to-[#38C8FF]/15 border border-[#268BFF]/30 text-[13px] font-medium text-[#080D2B] dark:text-slate-100 leading-relaxed">
-                          {suggestedSummary}
-                        </p>
-                    </div>
 
-                    <div className="flex flex-wrap gap-2.5 pt-1">
-                      {/* Detected Context Pills */}
-                      <div className="rounded-xl bg-slate-50/80 dark:bg-white/[0.03] border border-slate-200/65 dark:border-white/10 px-3.5 py-2.5 flex flex-wrap items-center gap-1.5">
-                        <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mr-1">
-                          Keywords included:
-                        </span>
-                        {detectedSkills.length > 0 ? (
-                          detectedSkills.map((skill) => (
-                            <span
-                              key={skill}
-                              className="px-2 py-0.5 rounded-md bg-white dark:bg-[#0B1442] border border-slate-200/80 dark:border-white/10 text-[11px] font-medium text-[#080D2B] dark:text-slate-200"
+                        <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100/90 dark:bg-[#081038] border border-slate-200/75 dark:border-white/10 self-start sm:self-auto">
+                          {SUMMARY_STYLES.map((styleOpt) => (
+                            <button
+                              key={styleOpt.id}
+                              type="button"
+                              onClick={() => setSummaryStyle(styleOpt.id)}
+                              className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${summaryStyle === styleOpt.id
+                                  ? 'bg-white dark:bg-[#13205E] text-[#268BFF] dark:text-[#38D0FF] shadow-xs'
+                                  : 'text-slate-500 dark:text-slate-300 hover:text-[#080D2B] dark:hover:text-white'
+                                }`}
                             >
-                              {skill}
-                            </span>
-                          ))
-                        ) : (
-                          <span className="text-[11px] text-slate-400">
-                            Add skills in the editor to personalize further
-                          </span>
-                        )}
+                              {styleOpt.label}
+                            </button>
+                          ))}
+                        </div>
                       </div>
 
-                      {/* Bottom Action Buttons */}
-                      <div className="mt-auto pt-2 border-t border-slate-100 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
-                        <button
-                          type="button"
-                          onClick={handleApplySummary}
-                          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-[#743BFF] to-[#268BFF] hover:brightness-105 cursor-pointer"
-                          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-[13px] font-semibold text-white bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF] shadow-[0_8px_20px_-6px_rgba(38,139,255,0.45)] hover:brightness-105 active:scale-[0.98] transition-all cursor-pointer"
-                        >
-                          <Wand2 className="w-3.5 h-3.5" />
-                          Apply Summary to Resume
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onEditResume(activeResume.id)}
-                          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-white/10 hover:bg-slate-200/70 cursor-pointer"
-                          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-[13px] font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-white/10 hover:bg-slate-200/75 dark:hover:bg-white/15 transition-colors cursor-pointer"
-                        >
-                          Open Full Editor
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="lg:col-span-5 rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/80 dark:border-white/10 shadow-[0_6px_22px_-12px_rgba(8,13,43,0.09)] p-6 space-y-3">
-                      <div className="flex items-center justify-between">
-                        <h3 className="font-display text-base font-bold text-[#080D2B] dark:text-white">
-                          Completeness Checklist
-                        </h3>
-                        <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#268BFF]/10 text-[#268BFF]">
-                          {progress.score}%
-                        </span>
-                        {/* Right: Completeness Checklist */}
-                        <div className="lg:col-span-5 relative overflow-hidden rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/85 dark:border-white/12 shadow-[0_10px_30px_-14px_rgba(8,13,43,0.1)] p-6 flex flex-col gap-4">
-                          <div
-                            aria-hidden="true"
-                            className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#268BFF] to-[#38C8FF]"
-                          />
-
-                          <div className="space-y-3">
-                            <div className="flex items-start justify-between gap-2">
-                              <div className="flex items-center gap-2.5">
-                                <span className="w-9 h-9 rounded-xl bg-[#268BFF]/12 text-[#268BFF] dark:text-[#38D0FF] ring-1 ring-[#268BFF]/20 flex items-center justify-center shrink-0">
-                                  <ShieldCheck className="w-4 h-4" />
-                                </span>
-                                <div>
-                                  <h3 className="font-display text-base font-bold text-[#080D2B] dark:text-white leading-tight">
-                                    Completeness Checklist
-                                  </h3>
-                                  <p className="text-xs text-slate-500 dark:text-slate-300 mt-0.5 tabular-nums">
-                                    {progress.completedCount} of {progress.totalCount} sections ready
-                                  </p>
-                                </div>
-                              </div>
-                              <span className="px-2.5 py-1 rounded-full text-xs font-extrabold bg-gradient-to-r from-[#743BFF]/12 to-[#268BFF]/15 text-[#268BFF] dark:text-[#38D0FF] border border-[#268BFF]/20 tabular-nums shrink-0">
-                                {progress.score}%
+                          {/* Current Summary */}
+                          <div className="space-y-1.5">
+                            <div className="flex items-center justify-between">
+                              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                Current Summary
+                              </p>
+                              <span className="text-[11px] text-slate-400 tabular-nums">
+                                {currentSummaryText ? `${currentSummaryText.length} chars` : 'Empty'}
                               </span>
                             </div>
-
-                            <div className="h-2 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
-                              <div
-                                className="h-full rounded-full bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF] transition-all duration-500"
-                                style={{ width: `${progress.score}%` }}
-                              />
-                            </div>
+                            <p className="p-3.5 rounded-xl bg-slate-50/90 dark:bg-[#081038] border border-slate-200/70 dark:border-white/10 text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                              {currentSummaryText || 'No summary written yet.'}
+                            </p>
                           </div>
 
-                          <ul className="space-y-2">
-                            {progress.checks.map((item) => (
-                              <li
-                                key={item.key}
-                                className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] text-xs"
-                                className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border text-xs transition-colors ${item.pass
-                                    ? 'bg-emerald-50/45 dark:bg-emerald-500/[0.06] border-emerald-200/65 dark:border-emerald-400/20'
-                                    : 'bg-amber-50/60 dark:bg-amber-500/[0.08] border-amber-200/80 dark:border-amber-400/25'
-                                  }`}
-                              >
-                                <span className="flex items-center gap-2 text-slate-700 dark:text-slate-200">
-                                  <span className="flex items-center gap-2.5 font-medium text-[#080D2B] dark:text-slate-100">
-                                    {item.pass ? (
-                                      <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                                    ) : (
-                                      <AlertCircle className="w-4 h-4 text-amber-500 shrink-0" />
-                                    )}
-                                    {item.label}
+                          {/* Tailored Draft */}
+                          <div className="space-y-1.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-2">
+                                <p className="text-[11px] font-bold uppercase tracking-wider text-[#268BFF] dark:text-[#38D0FF]">
+                                  Tailored Draft
+                                </p>
+                                  <span className="px-2 py-0.5 rounded-full bg-[#268BFF]/10 text-[10.5px] font-bold text-[#268BFF] dark:text-[#38D0FF]">
+                                    Recommended
                                   </span>
-                                  <span className="text-[11px] font-semibold text-slate-400">
-                                    <span
-                                      className={`px-2 py-0.5 rounded-full text-[10.5px] font-bold tabular-nums shrink-0 ${item.pass
-                                          ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
-                                          : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
-                                        }`}
-                                    >
-                                      {item.pass ? 'Ready' : `+${item.pts}%`}
-                                    </span>
-                                  </li>
-                  ))}
-                                </ul>
-
-                                {missingChecks.length > 0 ? (
-                                  <button
-                                    type="button"
-                                    onClick={() => onEditResume(activeResume.id)}
-                                    className="mt-auto w-full rounded-xl bg-amber-50/80 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-400/25 px-3.5 py-2.5 text-left flex items-center justify-between gap-2 hover:brightness-98 transition-all cursor-pointer group"
-                                  >
-                                    <span className="text-xs font-semibold text-amber-800 dark:text-amber-200 truncate">
-                                      Add {missingChecks[0].label} to boost score
-                                    </span>
-                                    <ArrowRight className="w-3.5 h-3.5 text-amber-600 dark:text-amber-300 shrink-0 transition-transform group-hover:translate-x-0.5" />
-                                  </button>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={handleCopyDraft}
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold text-slate-500 dark:text-slate-300 hover:text-[#268BFF] hover:bg-[#268BFF]/10 transition-colors cursor-pointer"
+                              >
+                                {copiedDraft ? (
+                                  <>
+                                    <Check className="w-3 h-3 text-emerald-500" />
+                                    Copied
+                                  </>
                                 ) : (
-                                  <div className="mt-auto rounded-xl bg-emerald-500/10 border border-emerald-500/25 px-3.5 py-2.5 flex items-center gap-2">
-                                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                                    <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                                      All {progress.totalCount} resume sections are complete!
+                                  <>
+                                    <Copy className="w-3 h-3" />
+                                    Copy
+                                  </>
+                                )}
+                              </button>
+                            </div>
+                            <p className="p-4 rounded-xl bg-gradient-to-br from-[#743BFF]/[0.06] via-[#268BFF]/[0.06] to-[#38C8FF]/[0.09] dark:from-[#743BFF]/18 dark:via-[#268BFF]/15 dark:to-[#38C8FF]/15 border border-[#268BFF]/30 text-[13px] font-medium text-[#080D2B] dark:text-slate-100 leading-relaxed">
+                              {suggestedSummary}
+                            </p>
+                          </div>
+
+                            {/* Detected Context Pills */}
+                            <div className="rounded-xl bg-slate-50/80 dark:bg-white/[0.03] border border-slate-200/65 dark:border-white/10 px-3.5 py-2.5 flex flex-wrap items-center gap-1.5">
+                              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mr-1">
+                                Keywords included:
+                              </span>
+                              {detectedSkills.length > 0 ? (
+                                detectedSkills.map((skill) => (
+                                  <span
+                                    key={skill}
+                                    className="px-2 py-0.5 rounded-md bg-white dark:bg-[#0B1442] border border-slate-200/80 dark:border-white/10 text-[11px] font-medium text-[#080D2B] dark:text-slate-200"
+                                  >
+                                    {skill}
+                                  </span>
+                                ))
+                              ) : (
+                                <span className="text-[11px] text-slate-400">
+                                  Add skills in the editor to personalize further
+                                </span>
+                              )}
+                            </div>
+
+                          {/* Bottom Action Buttons */}
+                          <div className="mt-auto pt-2 border-t border-slate-100 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+                            <button
+                              type="button"
+                              onClick={handleApplySummary}
+                              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-[13px] font-semibold text-white bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF] shadow-[0_8px_20px_-6px_rgba(38,139,255,0.45)] hover:brightness-105 active:scale-[0.98] transition-all cursor-pointer"
+                            >
+                              <Wand2 className="w-3.5 h-3.5" />
+                              Apply Summary to Resume
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => onEditResume(activeResume.id)}
+                              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-[13px] font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-white/10 hover:bg-slate-200/75 dark:hover:bg-white/15 transition-colors cursor-pointer"
+                            >
+                              Open Full Editor
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                      </div>
+
+                            {/* Right: Completeness Checklist */}
+                            <div className="lg:col-span-5 relative overflow-hidden rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/85 dark:border-white/12 shadow-[0_10px_30px_-14px_rgba(8,13,43,0.1)] p-6 flex flex-col gap-4">
+                              <div
+                                aria-hidden="true"
+                                className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#268BFF] to-[#38C8FF]"
+                              />
+
+                              <div className="space-y-3">
+                                <div className="flex items-start justify-between gap-2">
+                                  <div className="flex items-center gap-2.5">
+                                    <span className="w-9 h-9 rounded-xl bg-[#268BFF]/12 text-[#268BFF] dark:text-[#38D0FF] ring-1 ring-[#268BFF]/20 flex items-center justify-center shrink-0">
+                                      <ShieldCheck className="w-4 h-4" />
+                                    </span>
+                                    <div>
+                                      <h3 className="font-display text-base font-bold text-[#080D2B] dark:text-white leading-tight">
+                                        Completeness Checklist
+                                      </h3>
+                                        <p className="text-xs text-slate-500 dark:text-slate-300 mt-0.5 tabular-nums">
+                                          {progress.completedCount} of {progress.totalCount} sections ready
+                                        </p>
+                                      </div>
+                                    </div>
+                                    <span className="px-2.5 py-1 rounded-full text-xs font-extrabold bg-gradient-to-r from-[#743BFF]/12 to-[#268BFF]/15 text-[#268BFF] dark:text-[#38D0FF] border border-[#268BFF]/20 tabular-nums shrink-0">
+                                      {progress.score}%
                                     </span>
                                   </div>
-                                )}
-                              </div>
-            </div>
+
+                                    <div className="h-2 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
+                                      <div
+                                        className="h-full rounded-full bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF] transition-all duration-500"
+                                        style={{ width: `${progress.score}%` }}
+                                      />
+                                    </div>
+                                  </div>
+
+                                        <ul className="space-y-2">
+                                          {progress.checks.map((item) => (
+                                            <li
+                                              key={item.key}
+                                              className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border text-xs transition-colors ${item.pass
+                                                  ? 'bg-emerald-50/45 dark:bg-emerald-500/[0.06] border-emerald-200/65 dark:border-emerald-400/20'
+                                                  : 'bg-amber-50/60 dark:bg-amber-500/[0.08] border-amber-200/80 dark:border-amber-400/25'
+                                                }`}
+                                            >
+                                              <span className="flex items-center gap-2.5 font-medium text-[#080D2B] dark:text-slate-100">
+                                                {item.pass ? (
+                                                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                                                ) : (
+                                                  <AlertCircle className="w-4 h-4 text-amber-500 shrink-0" />
+                                                )}
+                                                {item.label}
+                                              </span>
+                                              <span
+                                                className={`px-2 py-0.5 rounded-full text-[10.5px] font-bold tabular-nums shrink-0 ${item.pass
+                                                    ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                                                    : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                                                  }`}
+                                              >
+                                                {item.pass ? 'Ready' : `+${item.pts}%`}
+                                              </span>
+                                            </li>
+                                          ))}
+                                      </ul>
+
+                {
+                                      missingChecks.length > 0 ? (
+                                        <button
+                                          type="button"
+                                          onClick={() => onEditResume(activeResume.id)}
+                                          className="mt-auto w-full rounded-xl bg-amber-50/80 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-400/25 px-3.5 py-2.5 text-left flex items-center justify-between gap-2 hover:brightness-98 transition-all cursor-pointer group"
+                                        >
+                                          <span className="text-xs font-semibold text-amber-800 dark:text-amber-200 truncate">
+                                            Add {missingChecks[0].label} to boost score
+                                          </span>
+                                          <ArrowRight className="w-3.5 h-3.5 text-amber-600 dark:text-amber-300 shrink-0 transition-transform group-hover:translate-x-0.5" />
+                                        </button>
+                                      ) : (
+                                        <div className="mt-auto rounded-xl bg-emerald-500/10 border border-emerald-500/25 px-3.5 py-2.5 flex items-center gap-2">
+                                          <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                                          <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                                            All {progress.totalCount} resume sections are complete!
+                                          </span>
+                                        </div>
+                                      )
+                                    }
+              </div>
+                            </div>
           )}
-                      </>
+                        </>
       )}
                     </div>
                     );
