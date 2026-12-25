@@ -2,10 +2,13 @@ import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
+  Check,
   Download,
   Edit3,
   FilePlus2,
+  FileText,
   LayoutTemplate,
+  Sparkles,
   X,
 } from 'lucide-react';
 import { RESUME_TEMPLATES } from '../../data/templates';
@@ -190,6 +193,13 @@ export function RenameResumeModal({ resume, onClose, onSave }) {
   );
 }
 
+const QUICK_TITLE_PRESETS = [
+  'Software Developer Resume',
+  'Frontend Engineer Resume',
+  'Data Analyst Resume',
+  'Product Intern Resume',
+];
+
 export function CreateResumeModal({ open, initialMode = 'template', initialTemplateId, onClose, onCreate }) {
   const [title, setTitle] = useState('');
   const [mode, setMode] = useState(initialMode);
@@ -215,6 +225,9 @@ export function CreateResumeModal({ open, initialMode = 'template', initialTempl
 
   if (!open) return null;
 
+  const selectedTemplate =
+    RESUME_TEMPLATES.find((item) => item.id === templateId) || RESUME_TEMPLATES[0];
+
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!title.trim()) {
@@ -230,143 +243,258 @@ export function CreateResumeModal({ open, initialMode = 'template', initialTempl
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#080D2B]/60 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#080D2B]/65 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="create-resume-title"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200 dark:border-white/15 p-6 shadow-2xl"
+        className="w-full max-w-2xl rounded-3xl bg-white dark:bg-[#0B1442] border border-slate-200/90 dark:border-white/15 shadow-[0_28px_70px_-18px_rgba(8,13,43,0.45)] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h3
-              id="create-resume-title"
-              className="font-display text-lg font-bold text-[#080D2B] dark:text-white"
-            >
-              Create New Resume
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Start from a structured template sample or build from a clean slate.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close modal"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
+        {/* Studio Header Banner */}
+        <div className="relative overflow-hidden bg-gradient-to-r from-[#080D2B] via-[#0F1B57] to-[#132269] px-6 py-5 text-white border-b border-white/10">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-12 right-6 w-40 h-40 rounded-full bg-[#38C8FF]/20 blur-2xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-14 left-12 w-36 h-36 rounded-full bg-[#743BFF]/25 blur-2xl"
+          />
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label
-              htmlFor="new-resume-title"
-              className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5"
-            >
-              Resume Title
-            </label>
-            <input
-              id="new-resume-title"
-              type="text"
-              autoFocus
-              value={title}
-              onChange={(e) => {
-                setTitle(e.target.value);
-                if (error) setError('');
-              }}
-              placeholder="e.g. Software Developer Resume"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#080D2B] dark:text-white focus:outline-none focus:border-[#268BFF] focus:ring-2 focus:ring-[#268BFF]/15"
-            />
-            {error && <p className="text-xs text-rose-600 mt-1.5">{error}</p>}
-          </div>
-
-          {/* Starting Mode */}
-          <div className="grid grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              onClick={() => setMode('template')}
-              className={`p-3 rounded-xl border text-left transition-all ${
-                mode === 'template'
-                  ? 'border-[#268BFF] bg-[#268BFF]/10 text-[#080D2B] dark:text-white'
-                  : 'border-slate-200 dark:border-white/15 text-slate-600 dark:text-slate-300'
-              }`}
-            >
-              <LayoutTemplate className="w-4 h-4 text-[#268BFF] mb-1.5" />
-              <p className="text-xs font-bold">Use Template Sample</p>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                Pre-filled sections ready to edit
-              </p>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setMode('blank')}
-              className={`p-3 rounded-xl border text-left transition-all ${
-                mode === 'blank'
-                  ? 'border-[#743BFF] bg-[#743BFF]/10 text-[#080D2B] dark:text-white'
-                  : 'border-slate-200 dark:border-white/15 text-slate-600 dark:text-slate-300'
-              }`}
-            >
-              <FilePlus2 className="w-4 h-4 text-[#743BFF] mb-1.5" />
-              <p className="text-xs font-bold">Start from Scratch</p>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                Clean layout with your name &amp; email
-              </p>
-            </button>
-          </div>
-
-          {/* Template Picker */}
-          <div>
-            <p className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
-              Select Style
-            </p>
-            <div className="grid grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-1">
-              {RESUME_TEMPLATES.map((tpl) => (
-                <button
-                  key={tpl.id}
-                  type="button"
-                  onClick={() => setTemplateId(tpl.id)}
-                  className={`px-3 py-2.5 rounded-xl border text-left transition-all ${
-                    templateId === tpl.id
-                      ? 'border-[#268BFF] bg-[#268BFF]/10 text-[#080D2B] dark:text-white'
-                      : 'border-slate-200 dark:border-white/15 text-slate-600 dark:text-slate-300 hover:border-slate-300'
-                  }`}
+          <div className="relative z-10 flex items-start justify-between gap-4">
+            <div className="flex items-center gap-3.5">
+              <span className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#743BFF] via-[#268BFF] to-[#38C8FF] flex items-center justify-center shadow-[0_8px_22px_-4px_rgba(38,139,255,0.6)] shrink-0">
+                <Sparkles className="w-5 h-5 text-white" />
+              </span>
+              <div>
+                <h3
+                  id="create-resume-title"
+                  className="font-display text-lg sm:text-xl font-bold text-white leading-tight"
                 >
-                  <p className="text-xs font-bold flex items-center gap-1.5">
-                    <span
-                      className="w-2 h-2 rounded-full shrink-0"
-                      style={{ backgroundColor: tpl.accentColor }}
-                    />
-                    <span className="truncate">{tpl.name}</span>
-                  </p>
-                  <p className="text-[10.5px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                    {tpl.category}
-                  </p>
-                </button>
-              ))}
+                  Create New Resume
+                </h3>
+                <p className="text-xs text-slate-300 mt-0.5">
+                  Name your resume, pick a starting mode, and choose a layout style.
+                </p>
+              </div>
             </div>
-          </div>
 
-          <div className="pt-2 flex items-center justify-end gap-2.5">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/15 hover:bg-slate-50 dark:hover:bg-white/10"
+              aria-label="Close modal"
+              className="p-2 rounded-xl bg-white/10 text-slate-200 hover:bg-white/20 hover:text-white transition-colors cursor-pointer shrink-0"
             >
-              Cancel
+              <X className="w-4 h-4" />
             </button>
-            <button
-              type="submit"
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF] shadow-md hover:brightness-105 cursor-pointer"
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+          {/* Resume Title + Quick Presets */}
+          <div className="space-y-2">
+            <label
+              htmlFor="new-resume-title"
+              className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300"
             >
-              Open Editor
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
+              Resume Title
+            </label>
+            <div className="relative">
+              <FileText className="pointer-events-none w-4 h-4 text-[#268BFF] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                id="new-resume-title"
+                type="text"
+                autoFocus
+                value={title}
+                onChange={(e) => {
+                  setTitle(e.target.value);
+                  if (error) setError('');
+                }}
+                placeholder="e.g. Software Developer Resume"
+                className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50/90 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm font-medium text-[#080D2B] dark:text-white placeholder:text-slate-400 focus:bg-white dark:focus:bg-[#0A1342] focus:outline-none focus:border-[#268BFF] focus:ring-4 focus:ring-[#268BFF]/15 transition-all"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+              <span className="text-[11px] font-medium text-slate-400 mr-0.5">Quick fill:</span>
+              {QUICK_TITLE_PRESETS.map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => {
+                    setTitle(preset);
+                    if (error) setError('');
+                  }}
+                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+                    title === preset
+                      ? 'bg-[#268BFF]/12 border-[#268BFF]/40 text-[#268BFF] dark:text-[#38D0FF]'
+                      : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200/80 dark:border-white/10 text-slate-500 dark:text-slate-300 hover:border-[#268BFF]/40 hover:text-[#268BFF]'
+                  }`}
+                >
+                  {preset}
+                </button>
+              ))}
+            </div>
+
+            {error && <p className="text-xs text-rose-600 font-medium">{error}</p>}
+          </div>
+
+          {/* Starting Mode */}
+          <div className="space-y-2">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+              Starting Point
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => setMode('template')}
+                className={`relative p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-3 ${
+                  mode === 'template'
+                    ? 'border-[#268BFF] bg-gradient-to-br from-[#268BFF]/[0.09] to-[#38C8FF]/[0.12] dark:from-[#268BFF]/20 dark:to-[#38C8FF]/15 text-[#080D2B] dark:text-white ring-2 ring-[#268BFF]/20 shadow-xs'
+                    : 'border-slate-200/90 dark:border-white/15 bg-slate-50/60 dark:bg-[#081038] text-slate-600 dark:text-slate-300 hover:border-slate-300 hover:bg-white'
+                }`}
+              >
+                <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#268BFF] to-[#38C8FF] text-white flex items-center justify-center shadow-xs shrink-0">
+                  <LayoutTemplate className="w-4 h-4" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs sm:text-[13px] font-bold">Use Template Sample</p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+                    Pre-filled sections ready to customize
+                  </p>
+                </div>
+                {mode === 'template' && (
+                  <span className="w-5 h-5 rounded-full bg-[#268BFF] text-white flex items-center justify-center shrink-0">
+                    <Check className="w-3 h-3" />
+                  </span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setMode('blank')}
+                className={`relative p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-3 ${
+                  mode === 'blank'
+                    ? 'border-[#743BFF] bg-gradient-to-br from-[#743BFF]/[0.09] to-[#268BFF]/[0.08] dark:from-[#743BFF]/20 dark:to-[#268BFF]/15 text-[#080D2B] dark:text-white ring-2 ring-[#743BFF]/20 shadow-xs'
+                    : 'border-slate-200/90 dark:border-white/15 bg-slate-50/60 dark:bg-[#081038] text-slate-600 dark:text-slate-300 hover:border-slate-300 hover:bg-white'
+                }`}
+              >
+                <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#743BFF] to-[#5B5BFF] text-white flex items-center justify-center shadow-xs shrink-0">
+                  <FilePlus2 className="w-4 h-4" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs sm:text-[13px] font-bold">Start from Scratch</p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+                    Clean slate with your name &amp; email
+                  </p>
+                </div>
+                {mode === 'blank' && (
+                  <span className="w-5 h-5 rounded-full bg-[#743BFF] text-white flex items-center justify-center shrink-0">
+                    <Check className="w-3 h-3" />
+                  </span>
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* Template Picker */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                Select Resume Style
+              </p>
+              <span className="px-2.5 py-0.5 rounded-full bg-[#F4F7FF] dark:bg-white/10 text-[11px] font-semibold text-[#268BFF] dark:text-[#38D0FF] tabular-nums">
+                {RESUME_TEMPLATES.length} Designs
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-56 overflow-y-auto clean-scrollbar pr-1">
+              {RESUME_TEMPLATES.map((tpl) => {
+                const isSelected = templateId === tpl.id;
+                return (
+                  <button
+                    key={tpl.id}
+                    type="button"
+                    onClick={() => setTemplateId(tpl.id)}
+                    className={`group relative overflow-hidden p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-3 ${
+                      isSelected
+                        ? 'border-[#268BFF] bg-gradient-to-r from-[#268BFF]/[0.09] to-[#38C8FF]/[0.07] dark:from-[#268BFF]/20 dark:to-[#38C8FF]/15 text-[#080D2B] dark:text-white ring-2 ring-[#268BFF]/18 shadow-2xs'
+                        : 'border-slate-200/85 dark:border-white/15 bg-slate-50/50 dark:bg-[#081038] text-slate-700 dark:text-slate-200 hover:border-[#268BFF]/40 hover:bg-white dark:hover:bg-[#0D174A]'
+                    }`}
+                  >
+                    {/* Mini Style Swatch */}
+                    <span
+                      aria-hidden="true"
+                      className="w-8 h-10 rounded-lg border border-slate-200/90 dark:border-white/15 bg-white dark:bg-[#050922] overflow-hidden flex flex-col shrink-0 shadow-2xs"
+                    >
+                      <span
+                        className="h-2.5 w-full block"
+                        style={{
+                          background: `linear-gradient(90deg, ${tpl.secondaryColor}, ${tpl.accentColor})`,
+                        }}
+                      />
+                      <span className="p-1 space-y-1 flex-1">
+                        <span
+                          className="block h-1 w-4 rounded-full"
+                          style={{ backgroundColor: tpl.accentColor }}
+                        />
+                        <span className="block h-0.5 w-5 rounded-full bg-slate-200 dark:bg-white/20" />
+                        <span className="block h-0.5 w-3.5 rounded-full bg-slate-200 dark:bg-white/20" />
+                      </span>
+                    </span>
+
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-bold truncate">{tpl.name}</p>
+                      <p className="text-[10.5px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                        {tpl.category}
+                      </p>
+                    </div>
+
+                    {isSelected && (
+                      <span className="w-5 h-5 rounded-full bg-[#268BFF] text-white flex items-center justify-center shrink-0">
+                        <Check className="w-3 h-3" />
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Footer Action Bar */}
+          <div className="pt-3 border-t border-slate-100 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+            <div className="text-[11.5px] text-slate-500 dark:text-slate-300 flex items-center gap-1.5 min-w-0">
+              <span
+                className="w-2 h-2 rounded-full shrink-0"
+                style={{ backgroundColor: selectedTemplate.accentColor }}
+              />
+              <span className="truncate">
+                Selected:{' '}
+                <strong className="text-[#080D2B] dark:text-white">
+                  {selectedTemplate.name}
+                </strong>
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2.5 ml-auto">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/15 hover:bg-slate-50 dark:hover:bg-white/10 transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs sm:text-[13px] font-semibold text-white bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF] shadow-[0_10px_24px_-6px_rgba(38,139,255,0.5)] hover:brightness-105 active:scale-[0.98] transition-all cursor-pointer"
+              >
+                Open Editor
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
         </form>
       </div>
