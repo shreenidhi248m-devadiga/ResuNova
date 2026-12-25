@@ -133,10 +133,6 @@ export function DashboardSidebar({
             onNavigateSection('/dashboard');
             onCloseMobile();
           }}
-          onMouseEnter={(e) => showTooltip(e, 'ResuNova Home')}
-          onMouseLeave={hideTooltip}
-          onFocus={(e) => showTooltip(e, 'ResuNova Home')}
-          onBlur={hideTooltip}
           className="focus:outline-none focus-visible:ring-2 focus-visible:ring-[#268BFF] rounded-lg cursor-pointer"
           aria-label="ResuNova Dashboard Home"
         >
