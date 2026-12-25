@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -40,24 +41,53 @@ export function DashboardSidebar({
   onLogout,
   resumeCount,
 }) {
+  const [hoveredTip, setHoveredTip] = useState(null);
+
+  useEffect(() => {
+    if (!collapsed) {
+      setHoveredTip(null);
+    }
+  }, [collapsed]);
+
+  const showTooltip = (e, label, extra = null, tone = 'default') => {
+    if (!collapsed) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    setHoveredTip({
+      label,
+      extra,
+      tone,
+      top: rect.top + rect.height / 2,
+      left: rect.right + 12,
+    });
+  };
+
+  const hideTooltip = () => {
+    setHoveredTip(null);
+  };
 
   const renderNavButton = (item) => {
     const Icon = item.icon;
     const isActive = activeSection === item.id;
+    const extraBadge = item.id === 'resumes' && resumeCount > 0 ? resumeCount : null;
 
     return (
       <button
         key={item.id}
         type="button"
         onClick={() => {
+          hideTooltip();
           onNavigateSection(item.path);
           onCloseMobile();
         }}
-        title={collapsed ? item.label : undefined}
+        onMouseEnter={(e) => showTooltip(e, item.label, extraBadge)}
+        onMouseLeave={hideTooltip}
+        onFocus={(e) => showTooltip(e, item.label, extraBadge)}
+        onBlur={hideTooltip}
+        aria-label={item.label}
         aria-current={isActive ? 'page' : undefined}
         className={`group relative w-full flex items-center ${
           collapsed ? 'justify-center px-2.5' : 'justify-between px-3.5'
-        } py-2.5 rounded-xl text-[13.5px] font-medium transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#268BFF] ${
+        } py-2.5 rounded-xl text-[13.5px] font-medium transition-all duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#268BFF] ${
           isActive
             ? 'bg-gradient-to-r from-[#743BFF]/12 via-[#268BFF]/12 to-[#38C8FF]/10 dark:from-[#743BFF]/25 dark:via-[#268BFF]/20 dark:to-[#38C8FF]/15 text-[#080D2B] dark:text-white font-semibold shadow-[inset_0_0_0_1px_rgba(38,139,255,0.22)]'
             : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-white/[0.06] hover:text-[#080D2B] dark:hover:text-white'
@@ -99,10 +129,15 @@ export function DashboardSidebar({
         <button
           type="button"
           onClick={() => {
+            hideTooltip();
             onNavigateSection('/dashboard');
             onCloseMobile();
           }}
-          className="focus:outline-none focus-visible:ring-2 focus-visible:ring-[#268BFF] rounded-lg"
+          onMouseEnter={(e) => showTooltip(e, 'ResuNova Home')}
+          onMouseLeave={hideTooltip}
+          onFocus={(e) => showTooltip(e, 'ResuNova Home')}
+          onBlur={hideTooltip}
+          className="focus:outline-none focus-visible:ring-2 focus-visible:ring-[#268BFF] rounded-lg cursor-pointer"
           aria-label="ResuNova Dashboard Home"
         >
           <ResuNovaLogo
@@ -114,9 +149,20 @@ export function DashboardSidebar({
 
         <button
           type="button"
-          onClick={onToggleCollapse}
+          onClick={() => {
+            hideTooltip();
+            onToggleCollapse();
+          }}
+          onMouseEnter={(e) =>
+            showTooltip(e, collapsed ? 'Expand Sidebar' : 'Collapse Sidebar')
+          }
+          onMouseLeave={hideTooltip}
+          onFocus={(e) =>
+            showTooltip(e, collapsed ? 'Expand Sidebar' : 'Collapse Sidebar')
+          }
+          onBlur={hideTooltip}
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className="hidden lg:inline-flex items-center justify-center w-7 h-7 rounded-lg text-slate-400 hover:text-[#080D2B] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors"
+          className="hidden lg:inline-flex items-center justify-center w-7 h-7 rounded-lg text-slate-400 hover:text-[#080D2B] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
         >
           {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
         </button>
@@ -147,11 +193,18 @@ export function DashboardSidebar({
 
         <button
           type="button"
-          onClick={onLogout}
-          title={collapsed ? 'Logout' : undefined}
+          onClick={() => {
+            hideTooltip();
+            onLogout();
+          }}
+          onMouseEnter={(e) => showTooltip(e, 'Logout', null, 'danger')}
+          onMouseLeave={hideTooltip}
+          onFocus={(e) => showTooltip(e, 'Logout', null, 'danger')}
+          onBlur={hideTooltip}
+          aria-label="Logout"
           className={`w-full flex items-center ${
             collapsed ? 'justify-center px-2.5' : 'gap-3 px-3.5'
-          } py-2.5 rounded-xl text-[13.5px] font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400`}
+          } py-2.5 rounded-xl text-[13.5px] font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400`}
         >
           <LogOut className="w-[18px] h-[18px] shrink-0" />
           {!collapsed && <span>Logout</span>}
@@ -170,6 +223,34 @@ export function DashboardSidebar({
       >
         {sidebarContent}
       </aside>
+
+      {/* Instant Floating Tooltip for Collapsed Sidebar Icons */}
+      {collapsed && hoveredTip && (
+        <div
+          role="tooltip"
+          style={{ top: hoveredTip.top, left: hoveredTip.left }}
+          className={`hidden lg:flex pointer-events-none fixed z-50 -translate-y-1/2 items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold shadow-[0_12px_28px_-6px_rgba(8,13,43,0.45)] border whitespace-nowrap ${
+            hoveredTip.tone === 'danger'
+              ? 'bg-rose-600 text-white border-rose-400/50'
+              : 'bg-[#080D2B] dark:bg-[#13205E] text-white border-[#38C8FF]/30'
+          }`}
+        >
+          <span
+            aria-hidden="true"
+            className={`absolute -left-1.5 top-1/2 -translate-y-1/2 w-2.5 h-2.5 rotate-45 border-l border-b ${
+              hoveredTip.tone === 'danger'
+                ? 'bg-rose-600 border-rose-400/50'
+                : 'bg-[#080D2B] dark:bg-[#13205E] border-[#38C8FF]/30'
+            }`}
+          />
+          <span className="relative z-10">{hoveredTip.label}</span>
+          {hoveredTip.extra !== null && (
+            <span className="relative z-10 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#268BFF]/25 text-[#38D0FF] tabular-nums">
+              {hoveredTip.extra}
+            </span>
+          )}
+        </div>
+      )}
 
       {/* Mobile Slide-Over Drawer */}
       {mobileOpen && (
