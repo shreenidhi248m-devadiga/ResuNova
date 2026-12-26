@@ -24,6 +24,7 @@ function createInitialProfile(user) {
     projects: [],
     experience: [],
     certifications: [],
+    certificatePhotos: [],
   };
 }
 

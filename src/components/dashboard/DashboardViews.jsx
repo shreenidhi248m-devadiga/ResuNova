@@ -42,6 +42,7 @@ import {
   calculateResumeProgress,
   combineLocationParts,
   formatRelativeDate,
+  processCertificatePhotoFile,
   processResumePhotoFile,
   sanitizePhoneInput,
   sanitizePlaceInput,
@@ -1038,6 +1039,7 @@ export function AssistantView({ resumes, onUpdateResume, onOpenCreateModal, onEd
 
                     export function SettingsProfileView({profile, latestResume, onUpdateProfile}) {
   const photoInputRef = useRef(null);
+  const certPhotosInputRef = useRef(null);
   const [form, setForm] = useState(() => {
     const {city, state, country} = splitLocationParts(
                     profile.location,
@@ -1063,12 +1065,16 @@ export function AssistantView({ resumes, onUpdateResume, onOpenCreateModal, onEd
                     expCompany: profile.experience?.[0]?.company || '',
                     certName: profile.certifications?.[0]?.name || '',
                     certIssuer: profile.certifications?.[0]?.issuer || '',
+                    certificatePhotos: Array.isArray(profile.certificatePhotos)
+                      ? profile.certificatePhotos
+                      : [],
     };
   });
                     const [savedMsg, setSavedMsg] = useState('');
                     const [phoneError, setPhoneError] = useState('');
                     const [locationError, setLocationError] = useState('');
                     const [photoError, setPhotoError] = useState('');
+                    const [certPhotoError, setCertPhotoError] = useState('');
 
                     const handleProfilePhotoUpload = async (e) => {
                       const file = e.target.files?.[0];
@@ -1081,6 +1087,52 @@ export function AssistantView({ resumes, onUpdateResume, onOpenCreateModal, onEd
                       } catch (err) {
                         setPhotoError(err?.message || 'Unable to process this image.');
                       }
+                    };
+
+                    const handleCertPhotosUpload = async (e) => {
+                      const files = Array.from(e.target.files || []);
+                      e.target.value = '';
+                      if (files.length === 0) return;
+                      setCertPhotoError('');
+
+                      const existingCount = form.certificatePhotos.length;
+                      const remainingSlots = Math.max(0, 8 - existingCount);
+                      if (remainingSlots === 0) {
+                        setCertPhotoError('You can attach up to 8 certificate photos.');
+                        return;
+                      }
+
+                      const selectedFiles = files.slice(0, remainingSlots);
+                      try {
+                        const processed = await Promise.all(
+                          selectedFiles.map(async (file) => ({
+                            id: `cert-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                            name: file.name.replace(/\.[^.]+$/, '') || 'Certificate',
+                            dataUrl: await processCertificatePhotoFile(file),
+                          })),
+                        );
+                        setForm((prev) => ({
+                          ...prev,
+                          certificatePhotos: [...prev.certificatePhotos, ...processed],
+                        }));
+                        if (files.length > remainingSlots) {
+                          setCertPhotoError('Maximum 8 certificate photos reached.');
+                        }
+                      } catch (err) {
+                        setCertPhotoError(
+                          err?.message || 'Unable to process one or more certificate images.',
+                        );
+                      }
+                    };
+
+                    const handleRemoveCertPhoto = (photoId) => {
+                      setCertPhotoError('');
+                      setForm((prev) => ({
+                        ...prev,
+                        certificatePhotos: prev.certificatePhotos.filter(
+                          (item) => item.id !== photoId,
+                        ),
+                      }));
                     };
 
                     const liveProfilePayload = useMemo(
@@ -1114,6 +1166,7 @@ export function AssistantView({ resumes, onUpdateResume, onOpenCreateModal, onEd
                     form.certName.trim()
                     ? [{name: form.certName.trim(), issuer: form.certIssuer.trim() }]
                     : [],
+                    certificatePhotos: form.certificatePhotos,
     }),
                     [form],
                     );
@@ -1410,6 +1463,82 @@ export function AssistantView({ resumes, onUpdateResume, onOpenCreateModal, onEd
                                 onChange={(e) => setForm({ ...form, certIssuer: e.target.value })}
                                 className="px-3.5 py-2.5 rounded-xl bg-slate-50/70 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#080D2B] dark:text-white focus:bg-white focus:outline-none focus:border-[#268BFF]"
                               />
+                            </div>
+
+                            {/* Optional Certificate Photos */}
+                            <div className="rounded-xl bg-slate-50/80 dark:bg-[#081038] border border-slate-200/80 dark:border-white/15 p-3.5 space-y-3">
+                              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                  <span className="w-8 h-8 rounded-lg bg-[#268BFF]/12 text-[#268BFF] dark:text-[#38D0FF] flex items-center justify-center shrink-0">
+                                    <Award className="w-4 h-4" />
+                                  </span>
+                                  <div className="min-w-0">
+                                    <p className="text-xs font-bold text-[#080D2B] dark:text-white">
+                                      Certificate Photos{' '}
+                                      <span className="font-normal text-slate-400">(optional)</span>
+                                    </p>
+                                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                                      {form.certificatePhotos.length > 0
+                                        ? `${form.certificatePhotos.length} certificate photo(s) attached`
+                                        : 'Attach PNG, JPG, or WebP copies of certificates (up to 8)'}
+                                    </p>
+                                  </div>
+                                </div>
+
+                                <div className="flex items-center gap-2 shrink-0">
+                                  <input
+                                    ref={certPhotosInputRef}
+                                    type="file"
+                                    accept="image/*"
+                                    multiple
+                                    onChange={handleCertPhotosUpload}
+                                    className="hidden"
+                                    aria-label="Upload optional certificate photos"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => certPhotosInputRef.current?.click()}
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-gradient-to-r from-[#743BFF] to-[#268BFF] hover:brightness-105 transition-all cursor-pointer"
+                                  >
+                                    <Upload className="w-3.5 h-3.5" />
+                                    Add Photos
+                                  </button>
+                                </div>
+                              </div>
+
+                              {certPhotoError && (
+                                <p className="text-[11px] text-rose-600 font-medium">{certPhotoError}</p>
+                              )}
+
+                              {form.certificatePhotos.length > 0 && (
+                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+                                  {form.certificatePhotos.map((certImg) => (
+                                    <div
+                                      key={certImg.id}
+                                      className="group relative rounded-xl overflow-hidden bg-white dark:bg-[#0E184E] border border-slate-200 dark:border-white/15 shadow-2xs"
+                                    >
+                                      <div className="aspect-[4/3] overflow-hidden bg-slate-100 dark:bg-[#050922]">
+                                        <img
+                                          src={certImg.dataUrl}
+                                          alt={certImg.name}
+                                          className="w-full h-full object-cover"
+                                        />
+                                      </div>
+                                      <p className="px-2 py-1.5 text-[10.5px] font-medium text-[#080D2B] dark:text-slate-200 truncate">
+                                        {certImg.name}
+                                      </p>
+                                      <button
+                                        type="button"
+                                        onClick={() => handleRemoveCertPhoto(certImg.id)}
+                                        aria-label={`Remove ${certImg.name}`}
+                                        className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-[#080D2B]/75 text-white hover:bg-rose-600 flex items-center justify-center transition-colors cursor-pointer"
+                                      >
+                                        <X className="w-3.5 h-3.5" />
+                                      </button>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
                             </div>
                           </div>
                         </div>
