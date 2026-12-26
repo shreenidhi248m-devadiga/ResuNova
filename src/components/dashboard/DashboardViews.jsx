@@ -4,6 +4,7 @@ import {
   AlertCircle,
   ArrowRight,
   Award,
+  BookOpen,
   Bug,
   Camera,
   Check,
@@ -23,6 +24,7 @@ import {
   Plus,
   Save,
   ScanSearch,
+  Search,
   Send,
   ShieldCheck,
   Sparkles,
@@ -2084,175 +2086,335 @@ export function AssistantView({ resumes, onUpdateResume, onOpenCreateModal, onEd
                     );
 }
 
-                    const HELP_FAQS = [
-                    {
-                      q: 'How do I export my resume as a PDF?',
-                    a: 'Open any resume in the editor or Preview modal and click Export PDF. ResuNova formats the print sheet cleanly without dashboard chrome.',
-                    icon: Download,
+const HELP_FAQS = [
+  {
+    q: 'How do I export my resume as a PDF?',
+    a: 'Open any resume in the Builder or Preview modal and choose Export PDF for a direct download, or Print Document for crisp browser A4/Letter output without dashboard chrome.',
+    category: 'Exports',
+    icon: Download,
+    badge: 'bg-[#268BFF]/12 text-[#268BFF] dark:text-[#38D0FF]',
   },
-                    {
-                      q: 'Where are my saved resumes stored?',
-                    a: 'Your resumes, career profile, and activity logs are saved privately per signed-in account in your browser workspace.',
-                    icon: ShieldCheck,
+  {
+    q: 'Where are my saved resumes stored?',
+    a: 'Your resumes, career profile, certificate photos, and activity logs are saved privately per signed-in account in your browser workspace.',
+    category: 'Privacy',
+    icon: ShieldCheck,
+    badge: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-300',
   },
-                    {
-                      q: 'Can I switch templates without losing my text?',
-                    a: 'Yes. Selecting a different template style in the Resume Builder updates the layout immediately while keeping all your entered content.',
-                    icon: LayoutTemplate,
+  {
+    q: 'Can I switch templates without losing my text?',
+    a: 'Yes. Selecting any of the 12 template designs inside the Resume Builder updates the visual layout immediately while preserving all your entered sections.',
+    category: 'Templates',
+    icon: LayoutTemplate,
+    badge: 'bg-[#743BFF]/12 text-[#743BFF] dark:text-[#C4B5FD]',
   },
-                    ];
+  {
+    q: 'How do optional profile and certificate photos work?',
+    a: 'In Career Profile & Settings (or Section 2 of the Resume Builder), you can optionally upload a portrait photo or up to 8 certificate images and remove them anytime.',
+    category: 'Profile',
+    icon: Camera,
+    badge: 'bg-amber-500/12 text-amber-600 dark:text-amber-300',
+  },
+  {
+    q: 'How does Resume Analyzer calculate my readiness score?',
+    a: 'Resume Analyzer evaluates contact completeness, summary clarity, action verbs, quantified outcomes, ATS skills coverage, and balanced one-page word count.',
+    category: 'Exports',
+    icon: ScanSearch,
+    badge: 'bg-cyan-500/12 text-cyan-600 dark:text-cyan-300',
+  },
+];
 
-                    export function HelpSupportView() {
+const HELP_CATEGORIES = ['All', 'Exports', 'Templates', 'Profile', 'Privacy'];
+
+const HELP_TIPS = [
+  'Keep total word count between 90–550 words for clean one-page scans.',
+  'Lead bullets with action verbs like Built, Led, Designed, or Optimized.',
+  'List 5–8 role-relevant skills to strengthen ATS keyword matching.',
+];
+
+export function HelpSupportView() {
   const [openIndex, setOpenIndex] = useState(0);
+  const [query, setQuery] = useState('');
+  const [activeCategory, setActiveCategory] = useState('All');
 
-                    return (
-                    <div className="space-y-6">
-                      <SectionHeroBanner
-                        badge="Help Center"
-                        icon={LifeBuoy}
-                        title="Help &"
-                        highlight="Support"
-                        description="Quick answers for building, styling, and exporting your resumes."
-                        rightContent={
-                          <Link
-                            to="/contact"
-                            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF] shadow-[0_12px_28px_-6px_rgba(38,139,255,0.55)] hover:brightness-105"
-                          >
-                            Contact Support
-                            <ArrowRight className="w-3.5 h-3.5" />
-                          </Link>
-                        }
+  const filteredFaqs = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return HELP_FAQS.filter((item) => {
+      const catMatch = activeCategory === 'All' || item.category === activeCategory;
+      if (!catMatch) return false;
+      if (!q) return true;
+      return (
+        item.q.toLowerCase().includes(q) ||
+        item.a.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q)
+      );
+    });
+  }, [query, activeCategory]);
+
+  return (
+    <div className="space-y-6">
+      <SectionHeroBanner
+        badge="Help Center"
+        icon={LifeBuoy}
+        title="Help &"
+        highlight="Support"
+        description="Quick answers for building, styling, and exporting your resumes."
+        rightContent={
+          <Link
+            to="/contact"
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF] shadow-[0_12px_28px_-6px_rgba(38,139,255,0.55)] hover:brightness-105"
+          >
+            Contact Support
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        }
+      />
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left: Searchable FAQ Knowledge Card */}
+        <div className="lg:col-span-7 relative overflow-hidden rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/85 dark:border-white/12 shadow-[0_12px_32px_-16px_rgba(8,13,43,0.14)] p-6 space-y-5">
+          <div
+            aria-hidden="true"
+            className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF]"
+          />
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#743BFF]/15 to-[#268BFF]/20 text-[#268BFF] dark:text-[#38D0FF] ring-1 ring-[#268BFF]/20 flex items-center justify-center shrink-0">
+                <BookOpen className="w-5 h-5" />
+              </span>
+              <div>
+                <h3 className="font-display text-lg font-bold text-[#080D2B] dark:text-white leading-tight">
+                  Common Questions
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-300 mt-0.5">
+                  Search topics or select a guide below to expand answers.
+                </p>
+              </div>
+            </div>
+
+            <span className="px-2.5 py-1 rounded-full bg-[#F4F7FF] dark:bg-white/10 border border-[#268BFF]/20 text-[11px] font-bold text-[#268BFF] dark:text-[#38D0FF] tabular-nums">
+              {filteredFaqs.length} {filteredFaqs.length === 1 ? 'Guide' : 'Guides'}
+            </span>
+          </div>
+
+          {/* Search + Topic Chips */}
+          <div className="space-y-3">
+            <div className="relative">
+              <Search className="pointer-events-none w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setOpenIndex(0);
+                }}
+                placeholder="Search help topics (e.g. PDF, templates, photo)..."
+                aria-label="Search help questions"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50/85 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-xs sm:text-[13px] text-[#080D2B] dark:text-white placeholder:text-slate-400 focus:bg-white dark:focus:bg-[#0A1342] focus:outline-none focus:border-[#268BFF] focus:ring-4 focus:ring-[#268BFF]/15 transition-all"
+              />
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {HELP_CATEGORIES.map((cat) => {
+                const active = activeCategory === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => {
+                      setActiveCategory(cat);
+                      setOpenIndex(0);
+                    }}
+                    className={`px-3 py-1 rounded-full text-[11.5px] font-semibold border transition-all cursor-pointer ${
+                      active
+                        ? 'bg-gradient-to-r from-[#743BFF] to-[#268BFF] text-white border-transparent shadow-xs'
+                        : 'bg-slate-50 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/15 hover:border-[#268BFF]/45 hover:text-[#268BFF]'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* FAQ Accordion Cards */}
+          <div className="space-y-2.5">
+            {filteredFaqs.length === 0 ? (
+              <div className="rounded-2xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200/75 dark:border-white/10 p-6 text-center space-y-2">
+                <p className="text-sm font-bold text-[#080D2B] dark:text-white">
+                  No matching help articles
+                </p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Try another search keyword or reset the topic filter.
+                </p>
+              </div>
+            ) : (
+              filteredFaqs.map((item, idx) => {
+                const Icon = item.icon;
+                const isOpen = openIndex === idx;
+                return (
+                  <div
+                    key={item.q}
+                    className={`rounded-2xl border transition-all overflow-hidden ${
+                      isOpen
+                        ? 'bg-gradient-to-br from-[#F7F9FF] via-white to-[#EFF6FF] dark:from-[#0F1B54] dark:via-[#0D174A] dark:to-[#09123B] border-[#268BFF]/40 shadow-[0_8px_22px_-12px_rgba(38,139,255,0.3)]'
+                        : 'bg-white dark:bg-[#0B1442] border-slate-200/85 dark:border-white/12 hover:border-[#268BFF]/35'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setOpenIndex(isOpen ? -1 : idx)}
+                      aria-expanded={isOpen}
+                      className="w-full flex items-center justify-between gap-3 px-4 py-3.5 text-left cursor-pointer"
+                    >
+                      <span className="flex items-center gap-3 min-w-0">
+                        <span
+                          className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${item.badge}`}
+                        >
+                          <Icon className="w-4 h-4" />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-[13.5px] font-bold text-[#080D2B] dark:text-white leading-snug">
+                            {item.q}
+                          </span>
+                          <span className="inline-block text-[10.5px] font-semibold text-slate-400 dark:text-slate-400 mt-0.5">
+                            {item.category}
+                          </span>
+                        </span>
+                      </span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${
+                          isOpen ? 'rotate-180 text-[#268BFF]' : ''
+                        }`}
                       />
-
-                      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                        {/* Left: Clean Collapsible FAQ List */}
-                        <div className="lg:col-span-7 rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/80 dark:border-white/10 shadow-[0_6px_22px_-12px_rgba(8,13,43,0.09)] p-6 space-y-4">
-                          <div>
-                            <h3 className="font-display text-base font-bold text-[#080D2B] dark:text-white">
-                              Common Questions
-                            </h3>
-                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                              Select a topic below to view details.
-                            </p>
-                          </div>
-
-                          <div className="divide-y divide-slate-100 dark:divide-white/10 border border-slate-200/75 dark:border-white/10 rounded-2xl overflow-hidden">
-                            {HELP_FAQS.map((item, idx) => {
-                              const Icon = item.icon;
-                              const isOpen = openIndex === idx;
-                              return (
-                                <div key={item.q} className="bg-white dark:bg-[#0B1442]">
-                                  <button
-                                    type="button"
-                                    onClick={() => setOpenIndex(isOpen ? -1 : idx)}
-                                    aria-expanded={isOpen}
-                                    className="w-full flex items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-slate-50/80 dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
-                                  >
-                                    <span className="flex items-center gap-3 min-w-0">
-                                      <span
-                                        className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors ${isOpen
-                                          ? 'bg-gradient-to-br from-[#743BFF]/15 to-[#268BFF]/20 text-[#268BFF] dark:text-[#38D0FF]'
-                                          : 'bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-slate-300'
-                                          }`}
-                                      >
-                                        <Icon className="w-4 h-4" />
-                                      </span>
-                                      <span className="text-xs sm:text-sm font-semibold text-[#080D2B] dark:text-white truncate">
-                                        {item.q}
-                                      </span>
-                                    </span>
-                                    <ChevronDown
-                                      className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-[#268BFF]' : ''
-                                        }`}
-                                    />
-                                  </button>
-                                  {isOpen && (
-                                    <div className="px-4 pb-4 pl-[60px] text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                                      {item.a}
-                                    </div>
-                                  )}
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-
-                        {/* Right: Minimalist Support & Legal Card */}
-                        <div className="lg:col-span-5 rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/80 dark:border-white/10 shadow-[0_6px_22px_-12px_rgba(8,13,43,0.09)] p-6 space-y-4">
-                          <div>
-                            <h3 className="font-display text-base font-bold text-[#080D2B] dark:text-white">
-                              Need Direct Help?
-                            </h3>
-                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                              Reach our team or review workspace policies.
-                            </p>
-                          </div>
-
-                          <div className="space-y-2.5">
-                            <Link
-                              to="/contact"
-                              className="group flex items-center justify-between gap-3 p-3.5 rounded-xl bg-gradient-to-r from-[#743BFF]/[0.06] to-[#268BFF]/[0.08] border border-[#268BFF]/20 hover:border-[#268BFF]/50 transition-all"
-                            >
-                              <div className="flex items-center gap-3">
-                                <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#743BFF] to-[#268BFF] text-white flex items-center justify-center shrink-0 shadow-xs">
-                                  <Send className="w-4 h-4" />
-                                </span>
-                                <div>
-                                  <p className="text-xs font-bold text-[#080D2B] dark:text-white">
-                                    Message Support
-                                  </p>
-                                  <p className="text-[11px] text-slate-500 dark:text-slate-300">
-                                    Questions about templates or exports
-                                  </p>
-                                </div>
-                              </div>
-                              <ArrowRight className="w-4 h-4 text-[#268BFF] transition-transform group-hover:translate-x-0.5" />
-                            </Link>
-
-                            <Link
-                              to="/privacy"
-                              className="group flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.04] border border-slate-200/75 dark:border-white/10 hover:border-[#268BFF]/40 transition-all"
-                            >
-                              <div className="flex items-center gap-3">
-                                <span className="w-9 h-9 rounded-xl bg-white dark:bg-white/10 border border-slate-200/80 dark:border-white/10 text-[#268BFF] dark:text-[#38D0FF] flex items-center justify-center shrink-0">
-                                  <ShieldCheck className="w-4 h-4" />
-                                </span>
-                                <div>
-                                  <p className="text-xs font-bold text-[#080D2B] dark:text-white">
-                                    Privacy Policy
-                                  </p>
-                                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                                    How your resume data is handled
-                                  </p>
-                                </div>
-                              </div>
-                              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#268BFF] transition-transform group-hover:translate-x-0.5" />
-                            </Link>
-
-                            <Link
-                              to="/terms"
-                              className="group flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50/80 dark:bg-white/[0.04] border border-slate-200/75 dark:border-white/10 hover:border-[#268BFF]/40 transition-all"
-                            >
-                              <div className="flex items-center gap-3">
-                                <span className="w-9 h-9 rounded-xl bg-white dark:bg-white/10 border border-slate-200/80 dark:border-white/10 text-[#743BFF] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
-                                  <FileText className="w-4 h-4" />
-                                </span>
-                                <div>
-                                  <p className="text-xs font-bold text-[#080D2B] dark:text-white">
-                                    Terms of Service
-                                  </p>
-                                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                                    Content ownership &amp; usage
-                                  </p>
-                                </div>
-                              </div>
-                              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#268BFF] transition-transform group-hover:translate-x-0.5" />
-                            </Link>
-                          </div>
-                        </div>
+                    </button>
+                    {isOpen && (
+                      <div className="px-4 pb-4 pl-[64px] text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                        {item.a}
                       </div>
-                    </div>
-                    );
+                    )}
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+
+        {/* Right: Support Channels + Quick Tips */}
+        <div className="lg:col-span-5 space-y-5">
+          <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/85 dark:border-white/12 shadow-[0_12px_32px_-16px_rgba(8,13,43,0.14)] p-6 space-y-4">
+            <div
+              aria-hidden="true"
+              className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#268BFF] to-[#38C8FF]"
+            />
+
+            <div className="flex items-center gap-3">
+              <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#268BFF]/15 to-[#38C8FF]/20 text-[#268BFF] dark:text-[#38D0FF] ring-1 ring-[#268BFF]/20 flex items-center justify-center shrink-0">
+                <LifeBuoy className="w-5 h-5" />
+              </span>
+              <div>
+                <h3 className="font-display text-lg font-bold text-[#080D2B] dark:text-white leading-tight">
+                  Need Direct Help?
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-300 mt-0.5">
+                  Reach our team or review workspace policies.
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-2.5">
+              <Link
+                to="/contact"
+                className="group flex items-center justify-between gap-3 p-3.5 rounded-xl bg-gradient-to-r from-[#743BFF]/[0.08] via-[#268BFF]/[0.08] to-[#38C8FF]/[0.1] dark:from-[#743BFF]/20 dark:to-[#268BFF]/20 border border-[#268BFF]/30 hover:border-[#268BFF]/65 shadow-2xs transition-all"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#743BFF] to-[#268BFF] text-white flex items-center justify-center shrink-0 shadow-[0_6px_16px_-4px_rgba(38,139,255,0.5)]">
+                    <Send className="w-4 h-4" />
+                  </span>
+                  <div>
+                    <p className="text-[13.5px] font-bold text-[#080D2B] dark:text-white">
+                      Message Support
+                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-300">
+                      Questions about templates or exports
+                    </p>
+                  </div>
+                </div>
+                <ArrowRight className="w-4 h-4 text-[#268BFF] transition-transform group-hover:translate-x-0.5 shrink-0" />
+              </Link>
+
+              <Link
+                to="/privacy"
+                className="group flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50/85 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 hover:border-[#268BFF]/45 hover:bg-white dark:hover:bg-white/[0.07] transition-all"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="w-10 h-10 rounded-xl bg-white dark:bg-white/10 border border-slate-200/80 dark:border-white/10 text-[#268BFF] dark:text-[#38D0FF] flex items-center justify-center shrink-0">
+                    <ShieldCheck className="w-4 h-4" />
+                  </span>
+                  <div>
+                    <p className="text-[13.5px] font-bold text-[#080D2B] dark:text-white">
+                      Privacy Policy
+                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      How your resume data is handled
+                    </p>
+                  </div>
+                </div>
+                <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#268BFF] transition-transform group-hover:translate-x-0.5 shrink-0" />
+              </Link>
+
+              <Link
+                to="/terms"
+                className="group flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50/85 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 hover:border-[#743BFF]/45 hover:bg-white dark:hover:bg-white/[0.07] transition-all"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="w-10 h-10 rounded-xl bg-white dark:bg-white/10 border border-slate-200/80 dark:border-white/10 text-[#743BFF] dark:text-[#A78BFA] flex items-center justify-center shrink-0">
+                    <FileText className="w-4 h-4" />
+                  </span>
+                  <div>
+                    <p className="text-[13.5px] font-bold text-[#080D2B] dark:text-white">
+                      Terms of Service
+                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      Content ownership &amp; usage
+                    </p>
+                  </div>
+                </div>
+                <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#743BFF] transition-transform group-hover:translate-x-0.5 shrink-0" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Studio Quick Tips Card */}
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#080D2B] via-[#0D174A] to-[#091138] text-white border border-white/10 shadow-[0_18px_40px_-20px_rgba(8,13,43,0.45)] p-5 space-y-3">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-10 -right-10 w-36 h-36 rounded-full bg-[#38C8FF]/20 blur-2xl"
+            />
+            <div className="relative z-10 flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-[#38C8FF] shrink-0" />
+              <p className="font-display text-sm font-bold text-white">
+                Quick Resume Export Tips
+              </p>
+            </div>
+            <ul className="relative z-10 space-y-2">
+              {HELP_TIPS.map((tip) => (
+                <li
+                  key={tip}
+                  className="flex items-start gap-2 text-xs text-slate-200/90 leading-relaxed"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#38C8FF] shrink-0 mt-0.5" />
+                  <span>{tip}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }
 
                     export function CreateResumeView({onCreateResume, onPreviewTemplate}) {
