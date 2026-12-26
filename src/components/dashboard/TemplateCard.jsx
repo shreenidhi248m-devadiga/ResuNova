@@ -40,7 +40,7 @@ export function TemplateCard({
     'from-[#E9EFFF] to-[#F3EEFF] dark:from-[#0F1B57] dark:to-[#151B4D]';
 
   return (
-    <article className="group relative rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/85 dark:border-white/10 shadow-[0_8px_26px_-14px_rgba(8,13,43,0.12)] hover:-translate-y-1 hover:border-[#268BFF]/55 hover:shadow-[0_22px_44px_-16px_rgba(38,139,255,0.26)] transition-all duration-200 flex flex-col overflow-hidden">
+    <article className="group relative rounded-2xl bg-white dark:bg-[#0B1442] border-[1.5px] border-indigo-200/95 dark:border-white/20 ring-1 ring-indigo-100/70 dark:ring-white/5 shadow-[0_10px_28px_-14px_rgba(8,13,43,0.14)] hover:-translate-y-1 hover:border-[#268BFF] dark:hover:border-[#38C8FF]/80 hover:ring-[#268BFF]/20 hover:shadow-[0_22px_44px_-16px_rgba(38,139,255,0.28)] transition-all duration-200 flex flex-col overflow-hidden">
       {/* Subtle Top Color Bar */}
       <div
         aria-hidden="true"
@@ -64,14 +64,14 @@ export function TemplateCard({
         aria-label={`Preview ${template.name} template`}
         className={`relative bg-gradient-to-br ${stageGradient} ${
           compact ? 'p-3.5' : 'p-4 sm:p-5'
-        } border-b border-slate-100 dark:border-white/10 cursor-pointer overflow-hidden`}
+        } border-b border-indigo-100/90 dark:border-white/15 cursor-pointer overflow-hidden`}
       >
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(8,13,43,0.08)_0.75px,transparent_0.75px)] dark:bg-[radial-gradient(rgba(255,255,255,0.12)_0.75px,transparent_0.75px)] [background-size:14px_14px] opacity-40"
         />
 
-        <div className="relative mx-auto aspect-[1/1.18] max-w-[260px] rounded-xl overflow-hidden bg-white shadow-[0_14px_30px_-10px_rgba(8,13,43,0.22)] ring-1 ring-slate-200/90 group-hover:scale-[1.02] transition-transform duration-300">
+        <div className="relative mx-auto aspect-[1/1.18] max-w-[260px] rounded-xl overflow-hidden bg-white shadow-[0_14px_30px_-10px_rgba(8,13,43,0.22)] border border-slate-300/80 dark:border-white/15 group-hover:scale-[1.02] transition-transform duration-300">
           <ResumeDocument templateId={template.id} data={template.sample} thumbnail />
 
           {/* Hover Quick-Preview Pill at Bottom */}
@@ -130,7 +130,7 @@ export function TemplateCard({
             type="button"
             onClick={() => onPreview(template)}
             aria-label={`Preview ${template.name}`}
-            className="inline-flex items-center justify-center gap-1 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-white/10 hover:bg-slate-200/80 dark:hover:bg-white/15 transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center gap-1 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-white/10 border border-slate-200/90 dark:border-white/15 hover:bg-slate-200/80 dark:hover:bg-white/15 transition-colors cursor-pointer"
           >
             <Eye className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Preview</span>

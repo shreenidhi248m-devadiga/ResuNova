@@ -30,11 +30,11 @@ export function TemplatesSection() {
           {RESUME_TEMPLATES.map((tpl) => (
             <article
               key={tpl.id}
-              className="group flex flex-col rounded-2xl bg-white dark:bg-[#0B1442] border border-indigo-100/90 dark:border-white/12 shadow-[0_12px_32px_-14px_rgba(38,139,255,0.16)] dark:shadow-[0_16px_38px_-16px_rgba(0,0,0,0.65)] hover:shadow-[0_24px_48px_-16px_rgba(38,139,255,0.24)] hover:border-[#268BFF]/50 transition-all duration-300 overflow-hidden"
+              className="group flex flex-col rounded-2xl bg-white dark:bg-[#0B1442] border-[1.5px] border-indigo-200/95 dark:border-white/20 ring-1 ring-indigo-100/70 dark:ring-white/5 shadow-[0_12px_32px_-14px_rgba(38,139,255,0.18)] dark:shadow-[0_16px_38px_-16px_rgba(0,0,0,0.65)] hover:shadow-[0_24px_48px_-16px_rgba(38,139,255,0.28)] hover:border-[#268BFF] dark:hover:border-[#38C8FF]/80 hover:ring-[#268BFF]/20 transition-all duration-300 overflow-hidden"
             >
               {/* Clean Shaded Thumbnail Surface (No overlapping badges) */}
-              <div className="bg-gradient-to-br from-[#E9EFFF] to-[#F3EEFF] dark:from-[#0F1B57] dark:to-[#151B4D] p-4 border-b border-indigo-100/80 dark:border-white/10">
-                <div className="aspect-[1/1.22] rounded-xl overflow-hidden bg-white shadow-[0_10px_24px_-8px_rgba(6,11,40,0.15)] border border-slate-200/85 group-hover:scale-[1.015] transition-transform duration-300">
+              <div className="bg-gradient-to-br from-[#E9EFFF] to-[#F3EEFF] dark:from-[#0F1B57] dark:to-[#151B4D] p-4 border-b border-indigo-100/90 dark:border-white/15">
+                <div className="aspect-[1/1.22] rounded-xl overflow-hidden bg-white shadow-[0_10px_24px_-8px_rgba(6,11,40,0.15)] border border-slate-300/80 dark:border-white/15 group-hover:scale-[1.015] transition-transform duration-300">
                   <ResumeDocument
                     templateId={tpl.id}
                     data={tpl.sample}
@@ -88,5 +88,5 @@ export function TemplatesSection() {
         onClose={() => setSelectedTemplate(null)}
       />
     </section>
-  );
+        );
 }
