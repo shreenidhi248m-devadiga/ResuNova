@@ -15,6 +15,7 @@ function createInitialProfile(user) {
     fullName: user?.name || '',
     email: user?.email || '',
     phone: '',
+    photo: '',
     location: '',
     headline: '',
     links: '',
@@ -157,8 +158,8 @@ export function ResumeWorkspaceProvider({ children }) {
       const data =
         initialData ||
         (mode === 'blank'
-          ? createBlankResumeData(user)
-          : createTemplateResumeData(tpl.id, user));
+          ? createBlankResumeData(user, workspace.profile)
+          : createTemplateResumeData(tpl.id, user, workspace.profile));
 
       const cleanTitle =
         title?.trim() ||
@@ -190,7 +191,7 @@ export function ResumeWorkspaceProvider({ children }) {
 
       return newResume;
     },
-    [user],
+    [user, workspace.profile],
   );
 
   const updateResume = useCallback((resumeId, patch, { logUpdate = true } = {}) => {

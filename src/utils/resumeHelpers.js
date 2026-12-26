@@ -10,24 +10,29 @@ export { COUNTRY_OPTIONS, shouldResetCityForSelection, shouldResetStateForCountr
 /**
  * Creates a clean blank resume data payload prefilled with user contact info when available.
  */
-export function createBlankResumeData(user) {
-  const formattedName = user?.name ? formatDisplayName(user.name, user.email) : '';
+export function createBlankResumeData(user, profile) {
+  const formattedName =
+    profile?.fullName?.trim() ||
+    (user?.name ? formatDisplayName(user.name, user.email) : '');
   return {
     fullName: formattedName,
-    role: '',
-    email: user?.email || '',
-    phone: '',
-    location: '',
-    links: '',
-    photo: '',
+    role: profile?.headline?.trim() || '',
+    email: profile?.email?.trim() || user?.email || '',
+    phone: sanitizePhoneInput(profile?.phone || ''),
+    country: profile?.country || '',
+    state: profile?.state || '',
+    city: profile?.city || '',
+    location: profile?.location || '',
+    links: profile?.links || '',
+    photo: profile?.photo || '',
     summary: '',
     experience: [],
     education: {
-      degree: '',
-      school: '',
+      degree: profile?.education?.[0]?.degree || '',
+      school: profile?.education?.[0]?.school || '',
       year: '',
     },
-    skills: [],
+    skills: Array.isArray(profile?.skills) ? [...profile.skills] : [],
     projects: [],
     certifications: [],
   };
@@ -36,16 +41,18 @@ export function createBlankResumeData(user) {
 /**
  * Creates resume data cloned from a template sample, optionally overriding owner identity.
  */
-export function createTemplateResumeData(templateId, user) {
+export function createTemplateResumeData(templateId, user, profile) {
   const tpl = RESUME_TEMPLATES.find((item) => item.id === templateId) || RESUME_TEMPLATES[0];
   const sample = structuredClone(tpl.sample);
-  const formattedName = user?.name ? formatDisplayName(user.name, user.email) : '';
+  const formattedName =
+    profile?.fullName?.trim() ||
+    (user?.name ? formatDisplayName(user.name, user.email) : '');
   return {
     ...sample,
-    photo: sample.photo || '',
+    photo: profile?.photo || sample.photo || '',
     certifications: Array.isArray(sample.certifications) ? sample.certifications : [],
     ...(formattedName ? { fullName: formattedName } : {}),
-    ...(user?.email ? { email: user.email } : {}),
+    ...(profile?.email?.trim() || user?.email ? { email: profile?.email?.trim() || user.email } : {}),
   };
 }
 

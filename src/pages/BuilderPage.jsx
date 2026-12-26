@@ -50,6 +50,7 @@ export function BuilderPage() {
   const { user, logout } = useAuth();
   const {
     resumes,
+    profile,
     createResume,
     updateResume,
     toggleResumeComplete,
@@ -78,7 +79,7 @@ export function BuilderPage() {
   const [resume, setResume] = useState(() =>
     existingResume
       ? structuredClone(existingResume.data)
-      : createTemplateResumeData(matchedTemplate.id, user),
+      : createTemplateResumeData(matchedTemplate.id, user, profile),
   );
   const [newSkill, setNewSkill] = useState('');
   const [newCert, setNewCert] = useState('');
