@@ -42,9 +42,9 @@ function isDarkHexColor(hex) {
   const full =
     clean.length === 3
       ? clean
-        .split('')
-        .map((c) => c + c)
-        .join('')
+          .split('')
+          .map((c) => c + c)
+          .join('')
       : clean;
   const r = parseInt(full.slice(0, 2), 16);
   const g = parseInt(full.slice(2, 4), 16);
@@ -254,8 +254,9 @@ export function ResumeDocument({
       return (
         <div
           style={{ backgroundColor: pageBg }}
-          className={`${titleColorClass} w-full h-full overflow-hidden flex ${fontClass} ${thumbnail ? 'text-[8.5px] leading-[1.35]' : compact ? 'text-[9px] leading-[1.38]' : 'text-[11.5px] leading-[1.5]'
-            }`}
+          className={`${titleColorClass} w-full h-full overflow-hidden flex ${fontClass} ${
+            thumbnail ? 'text-[8.5px] leading-[1.35]' : compact ? 'text-[9px] leading-[1.38]' : 'text-[11.5px] leading-[1.5]'
+          }`}
         >
           <aside
             className={`${thumbnail ? 'w-[34%] p-3' : 'w-[32%] p-4 sm:p-5'} text-white flex flex-col justify-between shrink-0`}
@@ -401,8 +402,9 @@ export function ResumeDocument({
     return (
       <div
         style={{ backgroundColor: pageBg }}
-        className={`${titleColorClass} w-full h-full overflow-hidden flex flex-col ${fontClass} ${thumbnail ? 'text-[8.5px] leading-[1.35]' : compact ? 'text-[9.2px] leading-[1.38]' : 'text-[11.5px] leading-[1.5]'
-          }`}
+        className={`${titleColorClass} w-full h-full overflow-hidden flex flex-col ${fontClass} ${
+          thumbnail ? 'text-[8.5px] leading-[1.35]' : compact ? 'text-[9.2px] leading-[1.38]' : 'text-[11.5px] leading-[1.5]'
+        }`}
       >
         {headerStyle === 'clean' ? (
           <header
