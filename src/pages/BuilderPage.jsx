@@ -2,11 +2,15 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
+  Briefcase,
   Camera,
   Check,
   ChevronDown,
   Download,
   FileDown,
+  FolderKanban,
+  GraduationCap,
+  LayoutTemplate,
   Palette,
   Printer,
   SlidersHorizontal,
@@ -618,9 +622,14 @@ export function BuilderPage() {
 
         <div className="print-container-reset grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Editor Panel */}
-          <div className="no-print lg:col-span-5 space-y-6">
-            {/* Resume Title (mobile/tablet) & Template Switcher */}
-            <section className="rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200 dark:border-white/10 p-5 shadow-xs space-y-3">
+          <div className="no-print lg:col-span-5 space-y-5">
+            {/* 1. Template Style & Custom Studio */}
+            <section className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/85 dark:border-white/12 shadow-[0_10px_28px_-14px_rgba(8,13,43,0.12)] p-5 space-y-4">
+              <div
+                aria-hidden="true"
+                className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF]"
+              />
+
               <div className="md:hidden">
                 <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
                   Resume Title
@@ -633,88 +642,182 @@ export function BuilderPage() {
                 />
               </div>
 
-              <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
-                1. Template Style ({RESUME_TEMPLATES.length} + Custom)
-              </h2>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#743BFF]/15 to-[#268BFF]/20 text-[#268BFF] dark:text-[#38D0FF] ring-1 ring-[#268BFF]/20 flex items-center justify-center shrink-0">
+                    <LayoutTemplate className="w-4 h-4" />
+                  </span>
+                  <div>
+                    <h2 className="font-display text-sm font-bold text-[#060B28] dark:text-white leading-tight">
+                      1. Template Style
+                    </h2>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      Switch anytime without losing text
+                    </p>
+                  </div>
+                </div>
+                <span className="px-2.5 py-0.5 rounded-full bg-[#F4F7FF] dark:bg-white/10 border border-[#268BFF]/20 text-[11px] font-bold text-[#268BFF] dark:text-[#38D0FF] shrink-0">
+                  {RESUME_TEMPLATES.length} + Custom
+                </span>
+              </div>
+
               <button
                 type="button"
                 onClick={() => handleTemplateSwitch('custom')}
-                className={`w-full px-3.5 py-2.5 rounded-xl text-left text-xs font-semibold border transition-all flex items-center justify-between gap-2 cursor-pointer ${
+                className={`w-full p-3 rounded-xl text-left transition-all flex items-center justify-between gap-2.5 cursor-pointer border ${
                   templateId === 'custom'
                     ? 'border-[#268BFF] bg-gradient-to-r from-[#743BFF]/12 via-[#268BFF]/12 to-[#38C8FF]/12 text-[#060B28] dark:text-white shadow-xs ring-2 ring-[#268BFF]/15'
-                    : 'border-dashed border-[#268BFF]/45 bg-[#F4F8FF]/70 dark:bg-[#081038] text-[#268BFF] dark:text-[#38D0FF] hover:bg-[#268BFF]/10'
+                    : 'border-dashed border-[#268BFF]/45 bg-[#F6F9FF] dark:bg-[#081038] text-[#060B28] dark:text-slate-200 hover:bg-[#EEF5FF]'
                 }`}
               >
-                <span className="inline-flex items-center gap-2">
-                  <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
-                  <span>Custom Resume Studio (Design Your Own)</span>
-                </span>
-                {templateId === 'custom' && (
-                  <span className="px-2 py-0.5 rounded-full bg-[#268BFF] text-white text-[10px] font-bold">
-                    Active
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#743BFF] to-[#268BFF] text-white flex items-center justify-center shadow-2xs shrink-0">
+                    <SlidersHorizontal className="w-4 h-4" />
                   </span>
-                )}
+                  <span className="min-w-0">
+                    <span className="block text-xs font-bold truncate">
+                      Custom Resume Studio
+                    </span>
+                    <span className="block text-[10.5px] text-slate-500 dark:text-slate-400 truncate">
+                      Design custom header, colors, font &amp; sections
+                    </span>
+                  </span>
+                </span>
+                <span
+                  className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-bold shrink-0 ${
+                    templateId === 'custom'
+                      ? 'bg-gradient-to-r from-[#743BFF] to-[#268BFF] text-white'
+                      : 'bg-white dark:bg-white/10 text-[#268BFF] dark:text-[#38D0FF] border border-[#268BFF]/25'
+                  }`}
+                >
+                  {templateId === 'custom' ? 'Active' : 'Select'}
+                </span>
               </button>
-              <div className="grid grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-1">
-                {RESUME_TEMPLATES.map((tpl) => (
-                  <button
-                    key={tpl.id}
-                    type="button"
-                    onClick={() => handleTemplateSwitch(tpl.id)}
-                    className={`px-3 py-2 rounded-xl text-left text-xs font-semibold border transition-all flex items-center gap-2 ${
-                      templateId === tpl.id
-                        ? 'border-[#268BFF] bg-[#268BFF]/10 text-[#060B28] dark:text-white shadow-xs'
-                        : 'border-slate-200 dark:border-white/10 bg-white dark:bg-[#081038] text-slate-600 dark:text-slate-300 hover:border-slate-300'
-                    }`}
-                  >
-                    <span
-                      className="w-2 h-2 rounded-full shrink-0"
-                      style={{ backgroundColor: tpl.accentColor }}
-                    />
-                    <span className="truncate">{tpl.name}</span>
-                  </button>
-                ))}
+
+              <div className="grid grid-cols-2 gap-2 max-h-60 overflow-y-auto clean-scrollbar pr-1 pt-0.5">
+                {RESUME_TEMPLATES.map((tpl) => {
+                  const isActive = templateId === tpl.id;
+                  return (
+                    <button
+                      key={tpl.id}
+                      type="button"
+                      onClick={() => handleTemplateSwitch(tpl.id)}
+                      className={`px-3 py-2.5 rounded-xl text-left transition-all flex items-center gap-2.5 cursor-pointer border ${
+                        isActive
+                          ? 'border-[#268BFF] bg-gradient-to-r from-[#268BFF]/[0.1] to-[#38C8FF]/[0.08] text-[#060B28] dark:text-white shadow-2xs ring-1 ring-[#268BFF]/25'
+                          : 'border-slate-200/90 dark:border-white/12 bg-slate-50/70 dark:bg-[#081038] text-slate-700 dark:text-slate-200 hover:border-[#268BFF]/45 hover:bg-white dark:hover:bg-[#0D174A]'
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="w-2.5 h-7 rounded-full shrink-0"
+                        style={{
+                          background: `linear-gradient(180deg, ${tpl.secondaryColor}, ${tpl.accentColor})`,
+                        }}
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-xs font-bold truncate">{tpl.name}</span>
+                        <span className="block text-[10px] text-slate-400 dark:text-slate-400 truncate mt-0.5">
+                          {tpl.category}
+                        </span>
+                      </span>
+                      {isActive && (
+                        <Check className="w-3.5 h-3.5 text-[#268BFF] shrink-0" />
+                      )}
+                    </button>
+                  );
+                })}
               </div>
             </section>
 
             {/* Resume Strength Checker */}
-            <section className="rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200 dark:border-white/10 p-5 shadow-xs space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-[#268BFF] dark:text-[#38D0FF]" />
-                  <h2 className="font-display text-sm font-bold text-[#060B28] dark:text-white">
-                    Resume Strength Checker
-                  </h2>
+            <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-white via-[#F9FAFF] to-[#F3F8FF] dark:from-[#0E174A] dark:via-[#0B1442] dark:to-[#081038] border border-slate-200/85 dark:border-white/12 shadow-[0_10px_28px_-14px_rgba(8,13,43,0.12)] p-5 space-y-3.5">
+              <div
+                aria-hidden="true"
+                className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#268BFF] to-[#38C8FF]"
+              />
+
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-8 h-8 rounded-xl bg-[#268BFF]/12 text-[#268BFF] dark:text-[#38D0FF] ring-1 ring-[#268BFF]/20 flex items-center justify-center shrink-0">
+                    <ShieldCheck className="w-4 h-4" />
+                  </span>
+                  <div>
+                    <h2 className="font-display text-sm font-bold text-[#060B28] dark:text-white leading-tight">
+                      Resume Strength Checker
+                    </h2>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+                      {strength.completedCount} of {strength.totalCount} core checks passed
+                    </p>
+                  </div>
                 </div>
-                <span className="text-sm font-bold text-[#7C3BFF] dark:text-[#38D0FF]">
+                <span
+                  className={`px-2.5 py-1 rounded-full text-xs font-extrabold tabular-nums shrink-0 ${
+                    strength.score >= 80
+                      ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25'
+                      : strength.score >= 50
+                        ? 'bg-[#268BFF]/12 text-[#268BFF] dark:text-[#38D0FF] border border-[#268BFF]/25'
+                        : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25'
+                  }`}
+                >
                   {strength.score}%
                 </span>
               </div>
-              <div className="h-2 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
+
+              <div className="h-2.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-[#7C3BFF] via-[#268BFF] to-[#38C8FF] transition-all duration-300"
                   style={{ width: `${strength.score}%` }}
                 />
               </div>
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
+
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
                 {strength.checks.map((item) => (
-                  <li key={item.key} className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
-                    {item.pass ? (
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                    ) : (
-                      <AlertCircle className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                  <li
+                    key={item.key}
+                    className={`flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border text-xs ${
+                      item.pass
+                        ? 'bg-emerald-50/55 dark:bg-emerald-500/[0.07] border-emerald-200/75 dark:border-emerald-400/20 text-[#060B28] dark:text-slate-100'
+                        : 'bg-amber-50/60 dark:bg-amber-500/[0.07] border-amber-200/80 dark:border-amber-400/20 text-slate-700 dark:text-slate-200'
+                    }`}
+                  >
+                    <span className="flex items-center gap-1.5 min-w-0">
+                      {item.pass ? (
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                      ) : (
+                        <AlertCircle className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                      )}
+                      <span className="truncate font-medium">{item.label}</span>
+                    </span>
+                    {!item.pass && (
+                      <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300 shrink-0 tabular-nums">
+                        +{item.pts}%
+                      </span>
                     )}
-                    <span>{item.label}</span>
                   </li>
                 ))}
               </ul>
             </section>
 
             {/* Personal Details */}
-            <section className="rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200 dark:border-white/10 p-5 shadow-xs space-y-4">
-              <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
-                2. Personal Details
-              </h2>
+            <section className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/85 dark:border-white/12 shadow-[0_10px_28px_-14px_rgba(8,13,43,0.12)] p-5 space-y-4">
+              <div
+                aria-hidden="true"
+                className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#743BFF] to-[#268BFF]"
+              />
+              <div className="flex items-center gap-2.5">
+                <span className="w-8 h-8 rounded-xl bg-[#743BFF]/12 text-[#743BFF] dark:text-[#C4B5FD] ring-1 ring-[#743BFF]/20 flex items-center justify-center shrink-0">
+                  <User className="w-4 h-4" />
+                </span>
+                <div>
+                  <h2 className="font-display text-sm font-bold text-[#060B28] dark:text-white leading-tight">
+                    2. Personal Details
+                  </h2>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    Header identity, contact info &amp; summary
+                  </p>
+                </div>
+              </div>
 
               {/* Optional Resume Photo */}
               <div className="rounded-xl bg-slate-50/80 dark:bg-[#081038] border border-slate-200/80 dark:border-white/10 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -932,15 +1035,24 @@ export function BuilderPage() {
             </section>
 
             {/* Experience */}
-            <section className="rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200 dark:border-white/10 p-5 shadow-xs space-y-4">
-              <div className="flex items-center justify-between">
-                <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
-                  3. Experience
-                </h2>
+            <section className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/85 dark:border-white/12 shadow-[0_10px_28px_-14px_rgba(8,13,43,0.12)] p-5 space-y-4">
+              <div
+                aria-hidden="true"
+                className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#268BFF] to-[#38C8FF]"
+              />
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-8 h-8 rounded-xl bg-[#268BFF]/12 text-[#268BFF] dark:text-[#38D0FF] ring-1 ring-[#268BFF]/20 flex items-center justify-center shrink-0">
+                    <Briefcase className="w-4 h-4" />
+                  </span>
+                  <h2 className="font-display text-sm font-bold text-[#060B28] dark:text-white">
+                    3. Experience
+                  </h2>
+                </div>
                 <button
                   type="button"
                   onClick={handleAddExperience}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#268BFF] dark:text-[#38D0FF] hover:underline"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#268BFF]/10 text-xs font-semibold text-[#268BFF] dark:text-[#38D0FF] hover:bg-[#268BFF]/18 transition-colors cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   Add Role
@@ -997,15 +1109,24 @@ export function BuilderPage() {
             </section>
 
             {/* Projects */}
-            <section className="rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200 dark:border-white/10 p-5 shadow-xs space-y-4">
-              <div className="flex items-center justify-between">
-                <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
-                  4. Projects
-                </h2>
+            <section className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/85 dark:border-white/12 shadow-[0_10px_28px_-14px_rgba(8,13,43,0.12)] p-5 space-y-4">
+              <div
+                aria-hidden="true"
+                className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#743BFF] to-[#38C8FF]"
+              />
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-8 h-8 rounded-xl bg-[#743BFF]/12 text-[#743BFF] dark:text-[#C4B5FD] ring-1 ring-[#743BFF]/20 flex items-center justify-center shrink-0">
+                    <FolderKanban className="w-4 h-4" />
+                  </span>
+                  <h2 className="font-display text-sm font-bold text-[#060B28] dark:text-white">
+                    4. Projects
+                  </h2>
+                </div>
                 <button
                   type="button"
                   onClick={handleAddProject}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#268BFF] dark:text-[#38D0FF] hover:underline"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#268BFF]/10 text-xs font-semibold text-[#268BFF] dark:text-[#38D0FF] hover:bg-[#268BFF]/18 transition-colors cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   Add Project
@@ -1044,10 +1165,19 @@ export function BuilderPage() {
             </section>
 
             {/* Education, Skills & Certifications */}
-            <section className="rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200 dark:border-white/10 p-5 shadow-xs space-y-4">
-              <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
-                5. Education, Skills &amp; Certifications
-              </h2>
+            <section className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/85 dark:border-white/12 shadow-[0_10px_28px_-14px_rgba(8,13,43,0.12)] p-5 space-y-4">
+              <div
+                aria-hidden="true"
+                className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#268BFF] via-[#38C8FF] to-[#743BFF]"
+              />
+              <div className="flex items-center gap-2.5">
+                <span className="w-8 h-8 rounded-xl bg-[#268BFF]/12 text-[#268BFF] dark:text-[#38D0FF] ring-1 ring-[#268BFF]/20 flex items-center justify-center shrink-0">
+                  <GraduationCap className="w-4 h-4" />
+                </span>
+                <h2 className="font-display text-sm font-bold text-[#060B28] dark:text-white">
+                  5. Education, Skills &amp; Certifications
+                </h2>
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <DegreeSearchInput
                   value={resume.education?.degree || ''}
@@ -1128,11 +1258,17 @@ export function BuilderPage() {
             </section>
 
             {/* 6. Custom Design & Custom Sections */}
-            <section className="rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200 dark:border-white/10 p-5 shadow-xs space-y-4">
+            <section className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/85 dark:border-white/12 shadow-[0_10px_28px_-14px_rgba(8,13,43,0.12)] p-5 space-y-4">
+              <div
+                aria-hidden="true"
+                className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-emerald-500 via-[#268BFF] to-[#743BFF]"
+              />
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <SlidersHorizontal className="w-4 h-4 text-[#268BFF] dark:text-[#38D0FF]" />
-                  <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-8 h-8 rounded-xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-300 ring-1 ring-emerald-500/20 flex items-center justify-center shrink-0">
+                    <SlidersHorizontal className="w-4 h-4" />
+                  </span>
+                  <h2 className="font-display text-sm font-bold text-[#060B28] dark:text-white">
                     6. Custom Options &amp; Sections
                   </h2>
                 </div>
