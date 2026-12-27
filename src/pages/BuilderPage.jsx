@@ -42,6 +42,7 @@ import {
 import { exportResumeElementToPdf } from '../utils/pdfExport';
 import {
   CUSTOM_ACCENT_PRESETS,
+  CUSTOM_BG_PRESETS,
   DEFAULT_CUSTOM_STYLE,
   DEFAULT_SECTION_VISIBILITY,
   calculateResumeProgress,
@@ -1377,6 +1378,38 @@ export function BuilderPage() {
                             type="color"
                             value={activeStyle.accentColor}
                             onChange={(e) => handleCustomStyleChange('accentColor', e.target.value)}
+                            className="w-3.5 h-3.5 rounded border-0 bg-transparent p-0 cursor-pointer"
+                          />
+                          Custom
+                        </label>
+                      </div>
+                    </div>
+
+                    <div>
+                      <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-300 mb-1.5 flex items-center gap-1.5">
+                        <Palette className="w-3.5 h-3.5 text-emerald-500" />
+                        Resume Background Color
+                      </p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {CUSTOM_BG_PRESETS.map((preset) => (
+                          <button
+                            key={preset.color}
+                            type="button"
+                            title={preset.name}
+                            onClick={() => handleCustomStyleChange('backgroundColor', preset.color)}
+                            className={`w-6 h-6 rounded-full border-2 transition-transform cursor-pointer shadow-2xs ${
+                              (activeStyle.backgroundColor || '#FFFFFF') === preset.color
+                                ? 'border-[#268BFF] ring-2 ring-[#268BFF]/35 scale-110'
+                                : 'border-slate-300 dark:border-white/25'
+                            }`}
+                            style={{ backgroundColor: preset.color }}
+                          />
+                        ))}
+                        <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-50 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-[11px] font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
+                          <input
+                            type="color"
+                            value={activeStyle.backgroundColor || '#FFFFFF'}
+                            onChange={(e) => handleCustomStyleChange('backgroundColor', e.target.value)}
                             className="w-3.5 h-3.5 rounded border-0 bg-transparent p-0 cursor-pointer"
                           />
                           Custom

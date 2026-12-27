@@ -16,8 +16,19 @@ export const CUSTOM_ACCENT_PRESETS = [
   { name: 'Amber Gold', color: '#D97706' },
 ];
 
+export const CUSTOM_BG_PRESETS = [
+  { name: 'Pure White', color: '#FFFFFF' },
+  { name: 'Soft Ivory', color: '#FFFBEB' },
+  { name: 'Ice Blue', color: '#F0F7FF' },
+  { name: 'Soft Lavender', color: '#F6F4FF' },
+  { name: 'Mint Cream', color: '#ECFDF5' },
+  { name: 'Warm Slate', color: '#F1F5F9' },
+  { name: 'Midnight Navy', color: '#0B1442' },
+];
+
 export const DEFAULT_CUSTOM_STYLE = {
   accentColor: '#268BFF',
+  backgroundColor: '#FFFFFF',
   fontFamily: 'sans',
   headerStyle: 'banner',
   spacing: 'normal',
