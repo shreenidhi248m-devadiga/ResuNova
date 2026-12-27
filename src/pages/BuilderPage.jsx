@@ -3,10 +3,13 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   Camera,
+  Check,
   ChevronDown,
   Download,
   FileDown,
+  Palette,
   Printer,
+  SlidersHorizontal,
   Sparkles,
   ShieldCheck,
   Plus,
@@ -34,8 +37,12 @@ import {
 } from '../components/LocationPickers';
 import { exportResumeElementToPdf } from '../utils/pdfExport';
 import {
+  CUSTOM_ACCENT_PRESETS,
+  DEFAULT_CUSTOM_STYLE,
+  DEFAULT_SECTION_VISIBILITY,
   calculateResumeProgress,
   combineLocationParts,
+  createCustomResumeData,
   createTemplateResumeData,
   formatDisplayName,
   processResumePhotoFile,
@@ -68,21 +75,27 @@ export function BuilderPage() {
     existingResume?.templateId ||
     searchParams.get('template') ||
     RESUME_TEMPLATES[0].id;
+  const isInitialCustom = initialTemplateId === 'custom';
   const matchedTemplate =
     RESUME_TEMPLATES.find((t) => t.id === initialTemplateId) || RESUME_TEMPLATES[0];
 
   const [activeResumeId, setActiveResumeId] = useState(existingResume?.id || null);
   const [resumeTitle, setResumeTitle] = useState(
-    () => existingResume?.title || `${matchedTemplate.name} Resume`,
+    () =>
+      existingResume?.title ||
+      (isInitialCustom ? 'Custom Resume' : `${matchedTemplate.name} Resume`),
   );
-  const [templateId, setTemplateId] = useState(matchedTemplate.id);
+  const [templateId, setTemplateId] = useState(isInitialCustom ? 'custom' : matchedTemplate.id);
   const [resume, setResume] = useState(() =>
     existingResume
       ? structuredClone(existingResume.data)
-      : createTemplateResumeData(matchedTemplate.id, user, profile),
+      : isInitialCustom
+        ? createCustomResumeData(user, profile)
+        : createTemplateResumeData(matchedTemplate.id, user, profile),
   );
   const [newSkill, setNewSkill] = useState('');
   const [newCert, setNewCert] = useState('');
+  const [newCustomSectionTitle, setNewCustomSectionTitle] = useState('');
   const [photoError, setPhotoError] = useState('');
   const [isExporting, setIsExporting] = useState(false);
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
@@ -310,6 +323,79 @@ export function BuilderPage() {
     setResume((prev) => ({
       ...prev,
       certifications: current.filter((_, i) => i !== idx),
+    }));
+  };
+
+  const handleCustomStyleChange = (field, value) => {
+    setTemplateId('custom');
+    setResume((prev) => ({
+      ...prev,
+      customStyle: {
+        ...DEFAULT_CUSTOM_STYLE,
+        ...(prev.customStyle || {}),
+        [field]: value,
+      },
+    }));
+  };
+
+  const handleToggleSectionVisibility = (sectionKey) => {
+    setTemplateId('custom');
+    setResume((prev) => {
+      const current = {
+        ...DEFAULT_SECTION_VISIBILITY,
+        ...(prev.visibleSections || {}),
+      };
+      return {
+        ...prev,
+        visibleSections: {
+          ...current,
+          [sectionKey]: !current[sectionKey],
+        },
+      };
+    });
+  };
+
+  const handleAddCustomSection = (e) => {
+    e.preventDefault();
+    const clean = newCustomSectionTitle.trim();
+    if (!clean) return;
+    setResume((prev) => ({
+      ...prev,
+      customSections: [
+        ...(Array.isArray(prev.customSections) ? prev.customSections : []),
+        {
+          id: `custom-sec-${Date.now()}`,
+          title: clean,
+          items: ['Add key detail or achievement.'],
+        },
+      ],
+    }));
+    setNewCustomSectionTitle('');
+  };
+
+  const handleCustomSectionChange = (idx, field, value) => {
+    setResume((prev) => {
+      const list = [...(Array.isArray(prev.customSections) ? prev.customSections : [])];
+      if (!list[idx]) return prev;
+      list[idx] = {
+        ...list[idx],
+        [field]:
+          field === 'items'
+            ? String(value || '')
+                .split('\n')
+                .filter((line) => line.trim() !== '')
+            : value,
+      };
+      return { ...prev, customSections: list };
+    });
+  };
+
+  const handleRemoveCustomSection = (idx) => {
+    setResume((prev) => ({
+      ...prev,
+      customSections: (Array.isArray(prev.customSections) ? prev.customSections : []).filter(
+        (_, i) => i !== idx,
+      ),
     }));
   };
 
@@ -548,8 +634,27 @@ export function BuilderPage() {
               </div>
 
               <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
-                1. Template Style ({RESUME_TEMPLATES.length})
+                1. Template Style ({RESUME_TEMPLATES.length} + Custom)
               </h2>
+              <button
+                type="button"
+                onClick={() => handleTemplateSwitch('custom')}
+                className={`w-full px-3.5 py-2.5 rounded-xl text-left text-xs font-semibold border transition-all flex items-center justify-between gap-2 cursor-pointer ${
+                  templateId === 'custom'
+                    ? 'border-[#268BFF] bg-gradient-to-r from-[#743BFF]/12 via-[#268BFF]/12 to-[#38C8FF]/12 text-[#060B28] dark:text-white shadow-xs ring-2 ring-[#268BFF]/15'
+                    : 'border-dashed border-[#268BFF]/45 bg-[#F4F8FF]/70 dark:bg-[#081038] text-[#268BFF] dark:text-[#38D0FF] hover:bg-[#268BFF]/10'
+                }`}
+              >
+                <span className="inline-flex items-center gap-2">
+                  <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
+                  <span>Custom Resume Studio (Design Your Own)</span>
+                </span>
+                {templateId === 'custom' && (
+                  <span className="px-2 py-0.5 rounded-full bg-[#268BFF] text-white text-[10px] font-bold">
+                    Active
+                  </span>
+                )}
+              </button>
               <div className="grid grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-1">
                 {RESUME_TEMPLATES.map((tpl) => (
                   <button
@@ -1021,6 +1126,217 @@ export function BuilderPage() {
                 </div>
               )}
             </section>
+
+            {/* 6. Custom Design & Custom Sections */}
+            <section className="rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200 dark:border-white/10 p-5 shadow-xs space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <SlidersHorizontal className="w-4 h-4 text-[#268BFF] dark:text-[#38D0FF]" />
+                  <h2 className="font-display text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
+                    6. Custom Options &amp; Sections
+                  </h2>
+                </div>
+                {templateId !== 'custom' && (
+                  <button
+                    type="button"
+                    onClick={() => handleTemplateSwitch('custom')}
+                    className="text-[11px] font-semibold text-[#268BFF] dark:text-[#38D0FF] hover:underline cursor-pointer"
+                  >
+                    Use Custom Layout
+                  </button>
+                )}
+              </div>
+
+              {(() => {
+                const activeStyle = {
+                  ...DEFAULT_CUSTOM_STYLE,
+                  ...(resume.customStyle || {}),
+                };
+                const activeVisible = {
+                  ...DEFAULT_SECTION_VISIBILITY,
+                  ...(resume.visibleSections || {}),
+                };
+                const customSections = Array.isArray(resume.customSections)
+                  ? resume.customSections
+                  : [];
+
+                return (
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-300 mb-1.5">
+                          Header Style
+                        </p>
+                        <div className="grid grid-cols-3 gap-1.5">
+                          {[
+                            { id: 'banner', label: 'Banner' },
+                            { id: 'clean', label: 'Clean' },
+                            { id: 'split', label: 'Sidebar' },
+                          ].map((opt) => (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() => handleCustomStyleChange('headerStyle', opt.id)}
+                              className={`px-2 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
+                                activeStyle.headerStyle === opt.id
+                                  ? 'bg-[#268BFF] text-white border-transparent'
+                                  : 'bg-slate-50 dark:bg-[#081038] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/15'
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div>
+                        <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-300 mb-1.5">
+                          Typography
+                        </p>
+                        <div className="grid grid-cols-3 gap-1.5">
+                          {[
+                            { id: 'sans', label: 'Sans' },
+                            { id: 'serif', label: 'Serif' },
+                            { id: 'mono', label: 'Mono' },
+                          ].map((opt) => (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() => handleCustomStyleChange('fontFamily', opt.id)}
+                              className={`px-2 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
+                                activeStyle.fontFamily === opt.id
+                                  ? 'bg-[#743BFF] text-white border-transparent'
+                                  : 'bg-slate-50 dark:bg-[#081038] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/15'
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-300 mb-1.5 flex items-center gap-1.5">
+                        <Palette className="w-3.5 h-3.5 text-[#268BFF]" />
+                        Accent Color
+                      </p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {CUSTOM_ACCENT_PRESETS.map((preset) => (
+                          <button
+                            key={preset.color}
+                            type="button"
+                            title={preset.name}
+                            onClick={() => handleCustomStyleChange('accentColor', preset.color)}
+                            className={`w-6 h-6 rounded-full border-2 transition-transform cursor-pointer ${
+                              activeStyle.accentColor === preset.color
+                                ? 'border-[#060B28] dark:border-white scale-110'
+                                : 'border-white dark:border-white/20'
+                            }`}
+                            style={{ backgroundColor: preset.color }}
+                          />
+                        ))}
+                        <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-50 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-[11px] font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
+                          <input
+                            type="color"
+                            value={activeStyle.accentColor}
+                            onChange={(e) => handleCustomStyleChange('accentColor', e.target.value)}
+                            className="w-3.5 h-3.5 rounded border-0 bg-transparent p-0 cursor-pointer"
+                          />
+                          Custom
+                        </label>
+                      </div>
+                    </div>
+
+                    <div>
+                      <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-300 mb-1.5">
+                        Toggle Sections
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {[
+                          { key: 'summary', label: 'Summary' },
+                          { key: 'experience', label: 'Experience' },
+                          { key: 'projects', label: 'Projects' },
+                          { key: 'education', label: 'Education' },
+                          { key: 'skills', label: 'Skills' },
+                          { key: 'certifications', label: 'Certifications' },
+                        ].map((sec) => {
+                          const on = activeVisible[sec.key];
+                          return (
+                            <button
+                              key={sec.key}
+                              type="button"
+                              onClick={() => handleToggleSectionVisibility(sec.key)}
+                              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer ${
+                                on
+                                  ? 'bg-[#268BFF]/10 border-[#268BFF]/40 text-[#268BFF] dark:text-[#38D0FF]'
+                                  : 'bg-slate-50 dark:bg-[#081038] border-slate-200 dark:border-white/15 text-slate-400 line-through'
+                              }`}
+                            >
+                              {on && <Check className="w-3 h-3" />}
+                              {sec.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="space-y-2.5 pt-2 border-t border-slate-100 dark:border-white/10">
+                      <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-300">
+                        Custom Sections (Languages, Awards, Volunteer Work, etc.)
+                      </p>
+                      <form onSubmit={handleAddCustomSection} className="flex gap-2">
+                        <input
+                          type="text"
+                          placeholder="New custom section title..."
+                          value={newCustomSectionTitle}
+                          onChange={(e) => setNewCustomSectionTitle(e.target.value)}
+                          className="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white"
+                        />
+                        <button
+                          type="submit"
+                          className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-[#060B28] dark:bg-gradient-to-r dark:from-[#7C3BFF] dark:to-[#268BFF] text-white text-xs font-semibold cursor-pointer"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          Add
+                        </button>
+                      </form>
+
+                      {customSections.map((sec, idx) => (
+                        <div
+                          key={sec.id || idx}
+                          className="p-3 rounded-xl bg-slate-50 dark:bg-[#081038] border border-slate-200/80 dark:border-white/10 space-y-2"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <input
+                              type="text"
+                              value={sec.title}
+                              onChange={(e) => handleCustomSectionChange(idx, 'title', e.target.value)}
+                              className="flex-1 px-2.5 py-1 rounded-lg bg-white dark:bg-[#0E184E] border border-slate-200 dark:border-white/15 text-xs font-bold text-[#060B28] dark:text-white"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveCustomSection(idx)}
+                              aria-label={`Remove ${sec.title}`}
+                              className="text-slate-400 hover:text-rose-500 cursor-pointer"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                          <textarea
+                            rows={2}
+                            placeholder="One item per line"
+                            value={Array.isArray(sec.items) ? sec.items.join('\n') : ''}
+                            onChange={(e) => handleCustomSectionChange(idx, 'items', e.target.value)}
+                            className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#0E184E] border border-slate-200 dark:border-white/15 text-xs text-[#060B28] dark:text-white leading-relaxed"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
+            </section>
           </div>
 
           {/* Right Live Resume Document */}
@@ -1038,7 +1354,9 @@ export function BuilderPage() {
                     Live Resume Preview
                   </span>
                   <span className="px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-[10.5px] font-medium text-cyan-200">
-                    {RESUME_TEMPLATES.find((t) => t.id === templateId)?.name || 'Template'}
+                    {templateId === 'custom'
+                      ? 'Custom Studio'
+                      : RESUME_TEMPLATES.find((t) => t.id === templateId)?.name || 'Template'}
                   </span>
                 </div>
 

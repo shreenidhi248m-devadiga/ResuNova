@@ -7,6 +7,31 @@ import {
 
 export { COUNTRY_OPTIONS, shouldResetCityForSelection, shouldResetStateForCountry };
 
+export const CUSTOM_ACCENT_PRESETS = [
+  { name: 'ResuNova Blue', color: '#268BFF' },
+  { name: 'Royal Violet', color: '#743BFF' },
+  { name: 'Emerald', color: '#059669' },
+  { name: 'Midnight Slate', color: '#1E293B' },
+  { name: 'Crimson', color: '#E11D48' },
+  { name: 'Amber Gold', color: '#D97706' },
+];
+
+export const DEFAULT_CUSTOM_STYLE = {
+  accentColor: '#268BFF',
+  fontFamily: 'sans',
+  headerStyle: 'banner',
+  spacing: 'normal',
+};
+
+export const DEFAULT_SECTION_VISIBILITY = {
+  summary: true,
+  experience: true,
+  projects: true,
+  education: true,
+  skills: true,
+  certifications: true,
+};
+
 /**
  * Creates a clean blank resume data payload prefilled with user contact info when available.
  */
@@ -35,6 +60,61 @@ export function createBlankResumeData(user, profile) {
     skills: Array.isArray(profile?.skills) ? [...profile.skills] : [],
     projects: [],
     certifications: [],
+    customStyle: { ...DEFAULT_CUSTOM_STYLE },
+    visibleSections: { ...DEFAULT_SECTION_VISIBILITY },
+    customSections: [],
+  };
+}
+
+/**
+ * Creates a customizable resume configured with user-selected layout, colors, fonts,
+ * visible sections, and custom sections.
+ */
+export function createCustomResumeData(user, profile, customConfig = {}) {
+  const base = createBlankResumeData(user, profile);
+  const style = {
+    ...DEFAULT_CUSTOM_STYLE,
+    ...(customConfig.customStyle || {}),
+  };
+  const visibleSections = {
+    ...DEFAULT_SECTION_VISIBILITY,
+    ...(customConfig.visibleSections || {}),
+  };
+  const customSections = Array.isArray(customConfig.customSections)
+    ? customConfig.customSections.map((sec, idx) => ({
+        id: sec.id || `custom-sec-${Date.now()}-${idx}`,
+        title: String(sec.title || 'Custom Section').trim() || 'Custom Section',
+        items: Array.isArray(sec.items) && sec.items.length > 0
+          ? sec.items
+          : ['Add your details for this section.'],
+      }))
+    : [];
+
+  return {
+    ...base,
+    summary: visibleSections.summary ? base.summary : '',
+    experience:
+      Array.isArray(profile?.experience) && profile.experience.length > 0
+        ? profile.experience.map((exp) => ({
+            title: exp.title || 'Role Title',
+            company: exp.company || 'Organization',
+            period: exp.period || '2024 – Present',
+            bullets: Array.isArray(exp.bullets) && exp.bullets.length > 0
+              ? exp.bullets
+              : ['Key achievement or project impact.'],
+          }))
+        : [],
+    projects:
+      Array.isArray(profile?.projects) && profile.projects.length > 0
+        ? profile.projects.map((p) => ({
+            name: p.name || 'Project Name',
+            detail: p.detail || '',
+          }))
+        : [],
+    certifications: Array.isArray(profile?.certifications) ? [...profile.certifications] : [],
+    customStyle: style,
+    visibleSections,
+    customSections,
   };
 }
 
@@ -51,6 +131,9 @@ export function createTemplateResumeData(templateId, user, profile) {
     ...sample,
     photo: profile?.photo || sample.photo || '',
     certifications: Array.isArray(sample.certifications) ? sample.certifications : [],
+    customStyle: { ...DEFAULT_CUSTOM_STYLE, accentColor: tpl.accentColor },
+    visibleSections: { ...DEFAULT_SECTION_VISIBILITY },
+    customSections: [],
     ...(formattedName ? { fullName: formattedName } : {}),
     ...(profile?.email?.trim() || user?.email ? { email: profile?.email?.trim() || user.email } : {}),
   };

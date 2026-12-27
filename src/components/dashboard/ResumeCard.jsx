@@ -45,6 +45,7 @@ export function ResumeCard({
 
   const template =
     RESUME_TEMPLATES.find((t) => t.id === resume.templateId) || RESUME_TEMPLATES[0];
+  const templateLabel = resume.templateId === 'custom' ? 'Custom Studio' : template.name;
   const progress = calculateResumeProgress(resume.data);
   const isCompleted = Boolean(resume.isCompleted);
 
@@ -167,7 +168,7 @@ export function ResumeCard({
             {resume.title}
           </h3>
           <div className="flex items-center justify-between gap-2 text-[11.5px] text-slate-500 dark:text-slate-400 mt-1">
-            <span className="truncate">{template.name}</span>
+            <span className="truncate">{templateLabel}</span>
             <span className="shrink-0">Edited {formatRelativeDate(resume.updatedAt)}</span>
           </div>
         </div>

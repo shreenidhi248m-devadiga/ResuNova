@@ -1,7 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useAuth } from './AuthContext';
 import { RESUME_TEMPLATES } from '../data/templates';
-import { createBlankResumeData, createTemplateResumeData } from '../utils/resumeHelpers';
+import {
+  createBlankResumeData,
+  createCustomResumeData,
+  createTemplateResumeData,
+} from '../utils/resumeHelpers';
 
 const WORKSPACE_STORAGE_PREFIX = 'resunova-workspace-v1:';
 
@@ -153,23 +157,37 @@ export function ResumeWorkspaceProvider({ children }) {
   };
 
   const createResume = useCallback(
-    ({ title, templateId = RESUME_TEMPLATES[0].id, mode = 'template', initialData } = {}) => {
+    ({
+      title,
+      templateId = RESUME_TEMPLATES[0].id,
+      mode = 'template',
+      customConfig,
+      initialData,
+    } = {}) => {
       const now = new Date().toISOString();
+      const isCustomMode = mode === 'custom' || templateId === 'custom';
       const tpl = RESUME_TEMPLATES.find((t) => t.id === templateId) || RESUME_TEMPLATES[0];
+      const resolvedTemplateId = isCustomMode ? 'custom' : tpl.id;
       const data =
         initialData ||
-        (mode === 'blank'
-          ? createBlankResumeData(user, workspace.profile)
-          : createTemplateResumeData(tpl.id, user, workspace.profile));
+        (isCustomMode
+          ? createCustomResumeData(user, workspace.profile, customConfig)
+          : mode === 'blank'
+            ? createBlankResumeData(user, workspace.profile)
+            : createTemplateResumeData(tpl.id, user, workspace.profile));
 
       const cleanTitle =
         title?.trim() ||
-        (mode === 'blank' ? 'Untitled Resume' : `${tpl.name} Resume`);
+        (isCustomMode
+          ? 'Custom Resume'
+          : mode === 'blank'
+            ? 'Untitled Resume'
+            : `${tpl.name} Resume`);
 
       const newResume = {
         id: makeId('res'),
         title: cleanTitle,
-        templateId: tpl.id,
+        templateId: resolvedTemplateId,
         data,
         isCompleted: false,
         createdAt: now,
@@ -179,9 +197,13 @@ export function ResumeWorkspaceProvider({ children }) {
 
       setWorkspace((prev) => {
         const logs = appendEvent(prev, {
-          type: mode === 'blank' ? 'resume_created' : 'template_selected',
-          title: mode === 'blank' ? 'Resume created' : 'Template selected',
-          detail: `"${cleanTitle}" using ${tpl.name}`,
+          type: mode === 'blank' || isCustomMode ? 'resume_created' : 'template_selected',
+          title: 'Resume created',
+          detail: isCustomMode
+            ? `"${cleanTitle}" with Custom Studio layout`
+            : mode === 'blank'
+              ? `"${cleanTitle}" from blank canvas`
+              : `"${cleanTitle}" using ${tpl.name}`,
         });
         return {
           ...prev,

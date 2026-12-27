@@ -8,10 +8,19 @@ import {
   FilePlus2,
   FileText,
   LayoutTemplate,
+  Palette,
+  Plus,
+  SlidersHorizontal,
   Sparkles,
+  Trash2,
   X,
 } from 'lucide-react';
 import { RESUME_TEMPLATES } from '../../data/templates';
+import {
+  CUSTOM_ACCENT_PRESETS,
+  DEFAULT_CUSTOM_STYLE,
+  DEFAULT_SECTION_VISIBILITY,
+} from '../../utils/resumeHelpers';
 import { ResumeDocument } from '../ResumeDocument';
 
 export function ConfirmDialog({
@@ -200,16 +209,35 @@ const QUICK_TITLE_PRESETS = [
   'Product Intern Resume',
 ];
 
+const CUSTOM_SECTION_SUGGESTIONS = ['Languages', 'Achievements', 'Volunteer Work', 'Publications'];
+
+const SECTION_LABELS = [
+  { key: 'summary', label: 'Summary' },
+  { key: 'experience', label: 'Experience' },
+  { key: 'projects', label: 'Projects' },
+  { key: 'education', label: 'Education' },
+  { key: 'skills', label: 'Skills' },
+  { key: 'certifications', label: 'Certifications' },
+];
+
 export function CreateResumeModal({ open, initialMode = 'template', initialTemplateId, onClose, onCreate }) {
   const [title, setTitle] = useState('');
   const [mode, setMode] = useState(initialMode);
   const [templateId, setTemplateId] = useState(initialTemplateId || RESUME_TEMPLATES[0].id);
+  const [customStyle, setCustomStyle] = useState(() => ({ ...DEFAULT_CUSTOM_STYLE }));
+  const [visibleSections, setVisibleSections] = useState(() => ({ ...DEFAULT_SECTION_VISIBILITY }));
+  const [customSections, setCustomSections] = useState([]);
+  const [newSectionTitle, setNewSectionTitle] = useState('');
   const [error, setError] = useState('');
 
   useEffect(() => {
     if (!open) return;
     setMode(initialMode);
     setTemplateId(initialTemplateId || RESUME_TEMPLATES[0].id);
+    setCustomStyle({ ...DEFAULT_CUSTOM_STYLE });
+    setVisibleSections({ ...DEFAULT_SECTION_VISIBILITY });
+    setCustomSections([]);
+    setNewSectionTitle('');
     setTitle('');
     setError('');
   }, [open, initialMode, initialTemplateId]);
@@ -228,6 +256,20 @@ export function CreateResumeModal({ open, initialMode = 'template', initialTempl
   const selectedTemplate =
     RESUME_TEMPLATES.find((item) => item.id === templateId) || RESUME_TEMPLATES[0];
 
+  const handleAddCustomSection = (rawTitle) => {
+    const clean = String(rawTitle ?? newSectionTitle).trim();
+    if (!clean) return;
+    if (customSections.some((s) => s.title.toLowerCase() === clean.toLowerCase())) {
+      setNewSectionTitle('');
+      return;
+    }
+    setCustomSections((prev) => [
+      ...prev,
+      { id: `sec-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, title: clean, items: [`Details for ${clean}`] },
+    ]);
+    setNewSectionTitle('');
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!title.trim()) {
@@ -236,8 +278,12 @@ export function CreateResumeModal({ open, initialMode = 'template', initialTempl
     }
     onCreate({
       title: title.trim(),
-      templateId,
+      templateId: mode === 'custom' ? 'custom' : templateId,
       mode,
+      customConfig:
+        mode === 'custom'
+          ? { customStyle, visibleSections, customSections }
+          : undefined,
     });
   };
 
@@ -347,28 +393,28 @@ export function CreateResumeModal({ open, initialMode = 'template', initialTempl
             <p className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
               Starting Point
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <button
                 type="button"
                 onClick={() => setMode('template')}
-                className={`relative p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-3 ${
+                className={`relative p-3 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-2.5 ${
                   mode === 'template'
                     ? 'border-[#268BFF] bg-gradient-to-br from-[#268BFF]/[0.09] to-[#38C8FF]/[0.12] dark:from-[#268BFF]/20 dark:to-[#38C8FF]/15 text-[#080D2B] dark:text-white ring-2 ring-[#268BFF]/20 shadow-xs'
                     : 'border-slate-200/90 dark:border-white/15 bg-slate-50/60 dark:bg-[#081038] text-slate-600 dark:text-slate-300 hover:border-slate-300 hover:bg-white'
                 }`}
               >
-                <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#268BFF] to-[#38C8FF] text-white flex items-center justify-center shadow-xs shrink-0">
+                <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#268BFF] to-[#38C8FF] text-white flex items-center justify-center shadow-xs shrink-0">
                   <LayoutTemplate className="w-4 h-4" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs sm:text-[13px] font-bold">Use Template Sample</p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
-                    Pre-filled sections ready to customize
+                  <p className="text-xs font-bold">Template Sample</p>
+                  <p className="text-[10.5px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+                    Pre-filled sections
                   </p>
                 </div>
                 {mode === 'template' && (
-                  <span className="w-5 h-5 rounded-full bg-[#268BFF] text-white flex items-center justify-center shrink-0">
-                    <Check className="w-3 h-3" />
+                  <span className="w-4 h-4 rounded-full bg-[#268BFF] text-white flex items-center justify-center shrink-0">
+                    <Check className="w-2.5 h-2.5" />
                   </span>
                 )}
               </button>
@@ -376,105 +422,320 @@ export function CreateResumeModal({ open, initialMode = 'template', initialTempl
               <button
                 type="button"
                 onClick={() => setMode('blank')}
-                className={`relative p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-3 ${
+                className={`relative p-3 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-2.5 ${
                   mode === 'blank'
                     ? 'border-[#743BFF] bg-gradient-to-br from-[#743BFF]/[0.09] to-[#268BFF]/[0.08] dark:from-[#743BFF]/20 dark:to-[#268BFF]/15 text-[#080D2B] dark:text-white ring-2 ring-[#743BFF]/20 shadow-xs'
                     : 'border-slate-200/90 dark:border-white/15 bg-slate-50/60 dark:bg-[#081038] text-slate-600 dark:text-slate-300 hover:border-slate-300 hover:bg-white'
                 }`}
               >
-                <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#743BFF] to-[#5B5BFF] text-white flex items-center justify-center shadow-xs shrink-0">
+                <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#743BFF] to-[#5B5BFF] text-white flex items-center justify-center shadow-xs shrink-0">
                   <FilePlus2 className="w-4 h-4" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs sm:text-[13px] font-bold">Start from Scratch</p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
-                    Clean slate with your name &amp; email
+                  <p className="text-xs font-bold">Start from Scratch</p>
+                  <p className="text-[10.5px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+                    Clean blank slate
                   </p>
                 </div>
                 {mode === 'blank' && (
-                  <span className="w-5 h-5 rounded-full bg-[#743BFF] text-white flex items-center justify-center shrink-0">
-                    <Check className="w-3 h-3" />
+                  <span className="w-4 h-4 rounded-full bg-[#743BFF] text-white flex items-center justify-center shrink-0">
+                    <Check className="w-2.5 h-2.5" />
+                  </span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setMode('custom')}
+                className={`relative p-3 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-2.5 ${
+                  mode === 'custom'
+                    ? 'border-emerald-500 bg-gradient-to-br from-emerald-500/[0.09] to-cyan-500/[0.1] dark:from-emerald-500/20 dark:to-cyan-500/15 text-[#080D2B] dark:text-white ring-2 ring-emerald-500/20 shadow-xs'
+                    : 'border-slate-200/90 dark:border-white/15 bg-slate-50/60 dark:bg-[#081038] text-slate-600 dark:text-slate-300 hover:border-slate-300 hover:bg-white'
+                }`}
+              >
+                <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white flex items-center justify-center shadow-xs shrink-0">
+                  <SlidersHorizontal className="w-4 h-4" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-bold">Custom Resume</p>
+                  <p className="text-[10.5px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+                    Your layout &amp; sections
+                  </p>
+                </div>
+                {mode === 'custom' && (
+                  <span className="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0">
+                    <Check className="w-2.5 h-2.5" />
                   </span>
                 )}
               </button>
             </div>
           </div>
 
-          {/* Template Picker */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-                Select Resume Style
-              </p>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#F4F7FF] dark:bg-white/10 text-[11px] font-semibold text-[#268BFF] dark:text-[#38D0FF] tabular-nums">
-                {RESUME_TEMPLATES.length} Designs
-              </span>
-            </div>
+          {mode === 'custom' ? (
+            <div className="rounded-2xl bg-slate-50/90 dark:bg-[#081038] border border-slate-200/85 dark:border-white/15 p-4 space-y-4 max-h-60 overflow-y-auto clean-scrollbar">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {/* Header Layout */}
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300 mb-1.5">
+                    Header Layout
+                  </p>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {[
+                      { id: 'banner', label: 'Banner' },
+                      { id: 'clean', label: 'Clean' },
+                      { id: 'split', label: 'Sidebar' },
+                    ].map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setCustomStyle((prev) => ({ ...prev, headerStyle: opt.id }))}
+                        className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer ${
+                          customStyle.headerStyle === opt.id
+                            ? 'bg-[#268BFF] text-white border-transparent shadow-2xs'
+                            : 'bg-white dark:bg-[#0B1442] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/15'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-56 overflow-y-auto clean-scrollbar pr-1">
-              {RESUME_TEMPLATES.map((tpl) => {
-                const isSelected = templateId === tpl.id;
-                return (
+                {/* Font Style */}
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300 mb-1.5">
+                    Typography
+                  </p>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {[
+                      { id: 'sans', label: 'Sans' },
+                      { id: 'serif', label: 'Serif' },
+                      { id: 'mono', label: 'Mono' },
+                    ].map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setCustomStyle((prev) => ({ ...prev, fontFamily: opt.id }))}
+                        className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer ${
+                          customStyle.fontFamily === opt.id
+                            ? 'bg-[#743BFF] text-white border-transparent shadow-2xs'
+                            : 'bg-white dark:bg-[#0B1442] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/15'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Accent Color */}
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300 mb-1.5 flex items-center gap-1.5">
+                  <Palette className="w-3.5 h-3.5 text-[#268BFF]" />
+                  Accent Color
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  {CUSTOM_ACCENT_PRESETS.map((preset) => (
+                    <button
+                      key={preset.color}
+                      type="button"
+                      title={preset.name}
+                      onClick={() => setCustomStyle((prev) => ({ ...prev, accentColor: preset.color }))}
+                      className={`w-7 h-7 rounded-full border-2 transition-transform cursor-pointer ${
+                        customStyle.accentColor === preset.color
+                          ? 'border-[#080D2B] dark:border-white scale-110 shadow-sm'
+                          : 'border-white dark:border-white/20 hover:scale-105'
+                      }`}
+                      style={{ backgroundColor: preset.color }}
+                    />
+                  ))}
+                  <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white dark:bg-[#0B1442] border border-slate-200 dark:border-white/15 text-[11px] font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
+                    <input
+                      type="color"
+                      value={customStyle.accentColor}
+                      onChange={(e) => setCustomStyle((prev) => ({ ...prev, accentColor: e.target.value }))}
+                      className="w-4 h-4 rounded border-0 bg-transparent cursor-pointer p-0"
+                    />
+                    Custom
+                  </label>
+                </div>
+              </div>
+
+              {/* Sections to Include */}
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300 mb-1.5">
+                  Sections Included
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {SECTION_LABELS.map((sec) => {
+                    const active = visibleSections[sec.key];
+                    return (
+                      <button
+                        key={sec.key}
+                        type="button"
+                        onClick={() =>
+                          setVisibleSections((prev) => ({ ...prev, [sec.key]: !prev[sec.key] }))
+                        }
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer ${
+                          active
+                            ? 'bg-[#268BFF]/12 border-[#268BFF]/40 text-[#268BFF] dark:text-[#38D0FF]'
+                            : 'bg-white dark:bg-[#0B1442] border-slate-200 dark:border-white/15 text-slate-400 line-through'
+                        }`}
+                      >
+                        {active && <Check className="w-3 h-3" />}
+                        {sec.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Add Custom Sections */}
+              <div className="space-y-1.5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
+                  Add Custom Sections <span className="font-normal text-slate-400">(optional)</span>
+                </p>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={newSectionTitle}
+                    onChange={(e) => setNewSectionTitle(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddCustomSection();
+                      }
+                    }}
+                    placeholder="e.g. Languages, Awards, Volunteer Work"
+                    className="flex-1 px-3 py-1.5 rounded-xl bg-white dark:bg-[#0B1442] border border-slate-200 dark:border-white/15 text-xs text-[#080D2B] dark:text-white focus:outline-none focus:border-[#268BFF]"
+                  />
                   <button
-                    key={tpl.id}
                     type="button"
-                    onClick={() => setTemplateId(tpl.id)}
-                    className={`group relative overflow-hidden p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-3 ${
-                      isSelected
-                        ? 'border-[#268BFF] bg-gradient-to-r from-[#268BFF]/[0.09] to-[#38C8FF]/[0.07] dark:from-[#268BFF]/20 dark:to-[#38C8FF]/15 text-[#080D2B] dark:text-white ring-2 ring-[#268BFF]/18 shadow-2xs'
-                        : 'border-slate-200/85 dark:border-white/15 bg-slate-50/50 dark:bg-[#081038] text-slate-700 dark:text-slate-200 hover:border-[#268BFF]/40 hover:bg-white dark:hover:bg-[#0D174A]'
-                    }`}
+                    onClick={() => handleAddCustomSection()}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#080D2B] dark:bg-[#268BFF] text-white cursor-pointer"
                   >
-                    {/* Mini Style Swatch */}
-                    <span
-                      aria-hidden="true"
-                      className="w-8 h-10 rounded-lg border border-slate-200/90 dark:border-white/15 bg-white dark:bg-[#050922] overflow-hidden flex flex-col shrink-0 shadow-2xs"
+                    <Plus className="w-3.5 h-3.5" />
+                    Add
+                  </button>
+                </div>
+                <div className="flex flex-wrap gap-1.5 pt-0.5">
+                  {CUSTOM_SECTION_SUGGESTIONS.map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => handleAddCustomSection(s)}
+                      className="px-2 py-0.5 rounded-md bg-white dark:bg-white/10 border border-slate-200/80 dark:border-white/10 text-[10.5px] font-medium text-slate-500 dark:text-slate-300 hover:border-[#268BFF] hover:text-[#268BFF] cursor-pointer"
+                    >
+                      + {s}
+                    </button>
+                  ))}
+                </div>
+                {customSections.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {customSections.map((sec) => (
+                      <span
+                        key={sec.id}
+                        className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/12 border border-emerald-500/30 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300"
+                      >
+                        {sec.title}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setCustomSections((prev) => prev.filter((item) => item.id !== sec.id))
+                          }
+                          aria-label={`Remove ${sec.title}`}
+                          className="hover:text-rose-600 cursor-pointer"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          ) : (
+            /* Template Picker */
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                  Select Resume Style
+                </p>
+                <span className="px-2.5 py-0.5 rounded-full bg-[#F4F7FF] dark:bg-white/10 text-[11px] font-semibold text-[#268BFF] dark:text-[#38D0FF] tabular-nums">
+                  {RESUME_TEMPLATES.length} Designs
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-56 overflow-y-auto clean-scrollbar pr-1">
+                {RESUME_TEMPLATES.map((tpl) => {
+                  const isSelected = templateId === tpl.id;
+                  return (
+                    <button
+                      key={tpl.id}
+                      type="button"
+                      onClick={() => setTemplateId(tpl.id)}
+                      className={`group relative overflow-hidden p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-3 ${
+                        isSelected
+                          ? 'border-[#268BFF] bg-gradient-to-r from-[#268BFF]/[0.09] to-[#38C8FF]/[0.07] dark:from-[#268BFF]/20 dark:to-[#38C8FF]/15 text-[#080D2B] dark:text-white ring-2 ring-[#268BFF]/18 shadow-2xs'
+                          : 'border-slate-200/85 dark:border-white/15 bg-slate-50/50 dark:bg-[#081038] text-slate-700 dark:text-slate-200 hover:border-[#268BFF]/40 hover:bg-white dark:hover:bg-[#0D174A]'
+                      }`}
                     >
                       <span
-                        className="h-2.5 w-full block"
-                        style={{
-                          background: `linear-gradient(90deg, ${tpl.secondaryColor}, ${tpl.accentColor})`,
-                        }}
-                      />
-                      <span className="p-1 space-y-1 flex-1">
+                        aria-hidden="true"
+                        className="w-8 h-10 rounded-lg border border-slate-200/90 dark:border-white/15 bg-white dark:bg-[#050922] overflow-hidden flex flex-col shrink-0 shadow-2xs"
+                      >
                         <span
-                          className="block h-1 w-4 rounded-full"
-                          style={{ backgroundColor: tpl.accentColor }}
+                          className="h-2.5 w-full block"
+                          style={{
+                            background: `linear-gradient(90deg, ${tpl.secondaryColor}, ${tpl.accentColor})`,
+                          }}
                         />
-                        <span className="block h-0.5 w-5 rounded-full bg-slate-200 dark:bg-white/20" />
-                        <span className="block h-0.5 w-3.5 rounded-full bg-slate-200 dark:bg-white/20" />
+                        <span className="p-1 space-y-1 flex-1">
+                          <span
+                            className="block h-1 w-4 rounded-full"
+                            style={{ backgroundColor: tpl.accentColor }}
+                          />
+                          <span className="block h-0.5 w-5 rounded-full bg-slate-200 dark:bg-white/20" />
+                          <span className="block h-0.5 w-3.5 rounded-full bg-slate-200 dark:bg-white/20" />
+                        </span>
                       </span>
-                    </span>
 
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold truncate">{tpl.name}</p>
-                      <p className="text-[10.5px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                        {tpl.category}
-                      </p>
-                    </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-bold truncate">{tpl.name}</p>
+                        <p className="text-[10.5px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                          {tpl.category}
+                        </p>
+                      </div>
 
-                    {isSelected && (
-                      <span className="w-5 h-5 rounded-full bg-[#268BFF] text-white flex items-center justify-center shrink-0">
-                        <Check className="w-3 h-3" />
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
+                      {isSelected && (
+                        <span className="w-5 h-5 rounded-full bg-[#268BFF] text-white flex items-center justify-center shrink-0">
+                          <Check className="w-3 h-3" />
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Footer Action Bar */}
           <div className="pt-3 border-t border-slate-100 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
             <div className="text-[11.5px] text-slate-500 dark:text-slate-300 flex items-center gap-1.5 min-w-0">
               <span
                 className="w-2 h-2 rounded-full shrink-0"
-                style={{ backgroundColor: selectedTemplate.accentColor }}
+                style={{
+                  backgroundColor:
+                    mode === 'custom' ? customStyle.accentColor : selectedTemplate.accentColor,
+                }}
               />
               <span className="truncate">
                 Selected:{' '}
                 <strong className="text-[#080D2B] dark:text-white">
-                  {selectedTemplate.name}
+                  {mode === 'custom'
+                    ? `Custom (${customStyle.headerStyle}, ${customStyle.fontFamily})`
+                    : selectedTemplate.name}
                 </strong>
               </span>
             </div>

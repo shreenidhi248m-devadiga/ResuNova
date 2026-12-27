@@ -95,8 +95,8 @@ export function DashboardPage() {
     navigate(`/builder?resumeId=${encodeURIComponent(resumeId)}`);
   };
 
-  const handleCreateAndOpen = ({ title, templateId, mode }) => {
-    const created = createResume({ title, templateId, mode });
+  const handleCreateAndOpen = ({ title, templateId, mode, customConfig }) => {
+    const created = createResume({ title, templateId, mode, customConfig });
     setCreateModalState({ open: false, mode: 'template', templateId: undefined });
     navigate(`/builder?resumeId=${encodeURIComponent(created.id)}`);
   };

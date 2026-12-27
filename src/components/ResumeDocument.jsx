@@ -54,6 +54,405 @@ export function ResumeDocument({
     .map((c) => (typeof c === 'string' ? c : c?.name))
     .filter(Boolean);
   const education = safeData.education || {};
+  const customSections = Array.isArray(safeData.customSections) ? safeData.customSections : [];
+  const customStyle = safeData.customStyle || {};
+  const visibleSections = {
+    summary: true,
+    experience: true,
+    projects: true,
+    education: true,
+    skills: true,
+    certifications: true,
+    ...(safeData.visibleSections || {}),
+  };
+
+  // Custom User-Designed Resume Layout
+  if (templateId === 'custom') {
+    const accent = customStyle.accentColor || '#268BFF';
+    const fontClass =
+      customStyle.fontFamily === 'serif'
+        ? 'font-serif'
+        : customStyle.fontFamily === 'mono'
+          ? 'font-mono'
+          : 'font-sans';
+    const headerStyle = customStyle.headerStyle || 'banner';
+    const spacingPad =
+      customStyle.spacing === 'compact'
+        ? 'p-3.5 sm:p-4 space-y-2'
+        : customStyle.spacing === 'spacious'
+          ? 'p-5 sm:p-6 space-y-4'
+          : 'p-4 sm:p-5 space-y-3';
+    const gapSpace =
+      customStyle.spacing === 'compact'
+        ? 'space-y-2'
+        : customStyle.spacing === 'spacious'
+          ? 'space-y-3.5'
+          : 'space-y-2.5';
+
+    const renderCustomBody = () => (
+      <div className={`${thumbnail ? 'p-3.5 space-y-2.5' : spacingPad} flex-1 flex flex-col justify-between`}>
+        <div className={gapSpace}>
+          {visibleSections.summary && safeData.summary && (
+            <section>
+              <h4
+                className="font-bold uppercase tracking-wider text-[0.75em] border-b border-slate-200 pb-0.5 mb-1"
+                style={{ color: accent }}
+              >
+                Professional Summary
+              </h4>
+              <p className={`text-slate-600 ${thumbnail ? 'line-clamp-3' : ''}`}>{safeData.summary}</p>
+            </section>
+          )}
+
+          {visibleSections.experience && experience.length > 0 && (
+            <section>
+              <h4
+                className="font-bold uppercase tracking-wider text-[0.75em] border-b border-slate-200 pb-0.5 mb-1.5"
+                style={{ color: accent }}
+              >
+                Experience
+              </h4>
+              <div className="space-y-2">
+                {experience.map((exp, idx) => (
+                  <div key={idx}>
+                    <div className="flex justify-between items-baseline gap-2">
+                      <span className="font-semibold text-[#080D2B] truncate">{exp.title}</span>
+                      <span className="text-slate-500 text-[0.85em] shrink-0">{exp.period}</span>
+                    </div>
+                    <p className="font-medium text-[0.9em]" style={{ color: accent }}>
+                      {exp.company}
+                    </p>
+                    <ul className="mt-0.5 space-y-0.5 text-slate-600 list-disc pl-3.5">
+                      {(thumbnail ? exp.bullets?.slice(0, 1) : exp.bullets)?.map((b, i) => (
+                        <li key={i} className={thumbnail ? 'line-clamp-2' : ''}>{b}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {!thumbnail && visibleSections.projects && projects.length > 0 && (
+            <section>
+              <h4
+                className="font-bold uppercase tracking-wider text-[0.75em] border-b border-slate-200 pb-0.5 mb-1"
+                style={{ color: accent }}
+              >
+                Projects
+              </h4>
+              <div className="space-y-1">
+                {projects.map((proj, idx) => (
+                  <div key={idx} className="flex flex-col">
+                    <span className="font-semibold text-[#080D2B]">{proj.name}</span>
+                    <span className="text-slate-600">{proj.detail}</span>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {!thumbnail &&
+            customSections.map((sec) => (
+              <section key={sec.id || sec.title}>
+                <h4
+                  className="font-bold uppercase tracking-wider text-[0.75em] border-b border-slate-200 pb-0.5 mb-1"
+                  style={{ color: accent }}
+                >
+                  {sec.title}
+                </h4>
+                {Array.isArray(sec.items) && sec.items.length > 0 && (
+                  <ul className="space-y-0.5 text-slate-600 list-disc pl-3.5">
+                    {sec.items.map((item, idx) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            ))}
+        </div>
+
+        {(visibleSections.education && education.degree) || (visibleSections.skills && skills.length > 0) ? (
+          <div className={`grid ${thumbnail ? 'grid-cols-1 gap-2' : 'grid-cols-1 sm:grid-cols-2 gap-3'} pt-2 border-t border-slate-200/80`}>
+            {visibleSections.education && education.degree && (
+              <section>
+                <h4 className="font-bold uppercase tracking-wider text-[0.75em] mb-0.5" style={{ color: accent }}>
+                  Education
+                </h4>
+                <p className="font-semibold text-[#080D2B] truncate">{education.degree}</p>
+                <p className="text-slate-600 truncate">{education.school}</p>
+              </section>
+            )}
+
+            {visibleSections.skills && skills.length > 0 && (
+              <section>
+                <h4 className="font-bold uppercase tracking-wider text-[0.75em] mb-1" style={{ color: accent }}>
+                  Skills
+                </h4>
+                <div className="flex flex-wrap gap-1">
+                  {skills.map((skill) => (
+                    <span
+                      key={skill}
+                      className="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200/80 text-[#080D2B] font-medium text-[0.84em]"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
+        ) : null}
+
+        {!thumbnail && visibleSections.certifications && certNames.length > 0 && (
+          <section className="pt-1.5 border-t border-slate-100">
+            <h4 className="font-bold uppercase tracking-wider text-[0.75em] mb-0.5" style={{ color: accent }}>
+              Certifications
+            </h4>
+            <p className="text-slate-600">{certNames.join(' • ')}</p>
+          </section>
+        )}
+
+        {!thumbnail && safeData.links && (
+          <div className="pt-1.5 border-t border-slate-100 flex items-center gap-1.5 text-[0.84em] text-slate-500">
+            <Globe className="w-3 h-3" style={{ color: accent }} />
+            <span>{safeData.links}</span>
+          </div>
+        )}
+      </div>
+    );
+
+    if (headerStyle === 'split') {
+      return (
+        <div
+          className={`bg-white text-[#080D2B] w-full h-full overflow-hidden flex ${fontClass} ${
+            thumbnail ? 'text-[8.5px] leading-[1.35]' : compact ? 'text-[9px] leading-[1.38]' : 'text-[11.5px] leading-[1.5]'
+          }`}
+        >
+          <aside
+            className={`${thumbnail ? 'w-[34%] p-3' : 'w-[32%] p-4 sm:p-5'} text-white flex flex-col justify-between shrink-0`}
+            style={{ backgroundColor: '#080D2B', borderRight: `3px solid ${accent}` }}
+          >
+            <div>
+              <ResumePhoto
+                src={safeData.photo}
+                alt={safeData.fullName}
+                thumbnail={thumbnail}
+                compact={compact}
+                shape="rounded"
+                className="mb-2.5 ring-2 ring-white/40"
+              />
+              <h3 className={`font-bold text-white leading-tight ${thumbnail ? 'text-[11px]' : compact ? 'text-[12.5px]' : 'text-[18px]'}`}>
+                {safeData.fullName || 'Your Name'}
+              </h3>
+              {safeData.role && (
+                <p className="font-medium mt-0.5 text-[0.92em]" style={{ color: accent }}>
+                  {safeData.role}
+                </p>
+              )}
+
+              <div className="mt-3 space-y-1 text-slate-300 text-[0.86em]">
+                {safeData.email && <p className="truncate">{safeData.email}</p>}
+                {safeData.phone && <p>{safeData.phone}</p>}
+                {safeData.location && <p className="truncate">{safeData.location}</p>}
+              </div>
+
+              {visibleSections.skills && skills.length > 0 && (
+                <div className="mt-4">
+                  <h4 className="font-bold uppercase tracking-wider text-[0.75em] mb-1.5" style={{ color: accent }}>
+                    Skills
+                  </h4>
+                  <div className="flex flex-wrap gap-1">
+                    {skills.map((skill) => (
+                      <span
+                        key={skill}
+                        className="px-1.5 py-0.5 rounded bg-white/10 text-white text-[0.82em]"
+                      >
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {visibleSections.education && education.degree && (
+              <div className="mt-3 pt-2.5 border-t border-white/15">
+                <h4 className="font-bold uppercase tracking-wider text-[0.75em] mb-0.5" style={{ color: accent }}>
+                  Education
+                </h4>
+                <p className="font-semibold text-white line-clamp-2">{education.degree}</p>
+                <p className="text-slate-300 text-[0.88em] truncate">{education.school}</p>
+              </div>
+            )}
+          </aside>
+
+          <div className="flex-1 flex flex-col justify-between overflow-hidden">
+            <div className={`${thumbnail ? 'p-3 space-y-2' : spacingPad} flex-1 flex flex-col justify-between`}>
+              <div className={gapSpace}>
+                {visibleSections.summary && safeData.summary && (
+                  <section>
+                    <h4 className="font-bold uppercase tracking-wider text-[0.75em] border-b border-slate-200 pb-0.5 mb-1" style={{ color: accent }}>
+                      Profile
+                    </h4>
+                    <p className="text-slate-600">{safeData.summary}</p>
+                  </section>
+                )}
+
+                {visibleSections.experience && experience.length > 0 && (
+                  <section>
+                    <h4 className="font-bold uppercase tracking-wider text-[0.75em] border-b border-slate-200 pb-0.5 mb-1.5" style={{ color: accent }}>
+                      Experience
+                    </h4>
+                    <div className="space-y-2">
+                      {experience.map((exp, idx) => (
+                        <div key={idx}>
+                          <div className="flex justify-between items-baseline gap-1.5">
+                            <span className="font-semibold text-[#080D2B] truncate">{exp.title}</span>
+                            <span className="text-slate-500 text-[0.84em] shrink-0">{exp.period}</span>
+                          </div>
+                          <p className="font-medium text-[0.9em]" style={{ color: accent }}>{exp.company}</p>
+                          <ul className="mt-0.5 space-y-0.5 text-slate-600 list-disc pl-3.5">
+                            {(thumbnail ? exp.bullets?.slice(0, 1) : exp.bullets)?.map((b, i) => (
+                              <li key={i}>{b}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
+                {!thumbnail && visibleSections.projects && projects.length > 0 && (
+                  <section>
+                    <h4 className="font-bold uppercase tracking-wider text-[0.75em] border-b border-slate-200 pb-0.5 mb-1" style={{ color: accent }}>
+                      Projects
+                    </h4>
+                    <div className="space-y-1">
+                      {projects.map((proj, idx) => (
+                        <div key={idx}>
+                          <span className="font-semibold text-[#080D2B]">{proj.name}</span>
+                          <p className="text-slate-600">{proj.detail}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
+                {!thumbnail &&
+                  customSections.map((sec) => (
+                    <section key={sec.id || sec.title}>
+                      <h4 className="font-bold uppercase tracking-wider text-[0.75em] border-b border-slate-200 pb-0.5 mb-1" style={{ color: accent }}>
+                        {sec.title}
+                      </h4>
+                      {Array.isArray(sec.items) && sec.items.length > 0 && (
+                        <ul className="space-y-0.5 text-slate-600 list-disc pl-3.5">
+                          {sec.items.map((item, idx) => (
+                            <li key={idx}>{item}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </section>
+                  ))}
+              </div>
+
+              {!thumbnail && visibleSections.certifications && certNames.length > 0 && (
+                <section className="pt-1.5 border-t border-slate-100">
+                  <h4 className="font-bold uppercase tracking-wider text-[0.75em] mb-0.5" style={{ color: accent }}>
+                    Certifications
+                  </h4>
+                  <p className="text-slate-600">{certNames.join(' • ')}</p>
+                </section>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div
+        className={`bg-white text-[#080D2B] w-full h-full overflow-hidden flex flex-col ${fontClass} ${
+          thumbnail ? 'text-[8.5px] leading-[1.35]' : compact ? 'text-[9.2px] leading-[1.38]' : 'text-[11.5px] leading-[1.5]'
+        }`}
+      >
+        {headerStyle === 'clean' ? (
+          <header
+            className={`${thumbnail ? 'px-3.5 py-2.5' : 'px-4 sm:px-5 py-3.5'} bg-white border-b-2 shrink-0`}
+            style={{ borderColor: accent }}
+          >
+            <div className="flex justify-between items-center gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <ResumePhoto
+                  src={safeData.photo}
+                  alt={safeData.fullName}
+                  thumbnail={thumbnail}
+                  compact={compact}
+                  shape="rounded"
+                  className="ring-1 ring-slate-200"
+                />
+                <div className="min-w-0">
+                  <h3 className={`font-bold tracking-tight text-[#080D2B] truncate ${thumbnail ? 'text-[12.5px]' : compact ? 'text-[14.5px]' : 'text-[21px]'}`}>
+                    {safeData.fullName || 'Your Name'}
+                  </h3>
+                  {safeData.role && (
+                    <p className="font-semibold mt-0.5 truncate" style={{ color: accent }}>
+                      {safeData.role}
+                    </p>
+                  )}
+                </div>
+              </div>
+              {!thumbnail && (
+                <div className="text-right text-[0.84em] text-slate-600 space-y-0.5 shrink-0">
+                  {safeData.email && <p>{safeData.email}</p>}
+                  {(safeData.phone || safeData.location) && (
+                    <p>{[safeData.phone, safeData.location].filter(Boolean).join(' • ')}</p>
+                  )}
+                </div>
+              )}
+            </div>
+          </header>
+        ) : (
+          <header
+            className={`text-white relative overflow-hidden shrink-0 ${thumbnail ? 'px-3.5 py-2.5' : 'px-4 sm:px-5 py-3.5'}`}
+            style={{ backgroundColor: '#060B28', borderBottom: `3px solid ${accent}` }}
+          >
+            <div className="relative z-10 flex justify-between items-center gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <ResumePhoto
+                  src={safeData.photo}
+                  alt={safeData.fullName}
+                  thumbnail={thumbnail}
+                  compact={compact}
+                  className="ring-2 ring-white/50"
+                />
+                <div className="min-w-0">
+                  <h3 className={`font-bold tracking-tight text-white truncate ${thumbnail ? 'text-[12.5px]' : compact ? 'text-[14.5px]' : 'text-[21px]'}`}>
+                    {safeData.fullName || 'Your Name'}
+                  </h3>
+                  {safeData.role && (
+                    <p className="font-medium mt-0.5 truncate" style={{ color: accent }}>
+                      {safeData.role}
+                    </p>
+                  )}
+                </div>
+              </div>
+              {!thumbnail && (
+                <div className="text-right text-[0.84em] text-slate-300 space-y-0.5 shrink-0">
+                  {safeData.email && <p>{safeData.email}</p>}
+                  {(safeData.phone || safeData.location) && (
+                    <p>{[safeData.phone, safeData.location].filter(Boolean).join(' • ')}</p>
+                  )}
+                </div>
+              )}
+            </div>
+          </header>
+        )}
+
+        {renderCustomBody()}
+      </div>
+    );
+  }
 
   // Creative Edge: two-column sidebar layout
   if (templateId === 'creative-edge') {
@@ -1554,6 +1953,22 @@ export function ResumeDocument({
             <p className="text-slate-600">{certNames.join(' • ')}</p>
           </section>
         )}
+
+        {!thumbnail &&
+          customSections.map((sec) => (
+            <section key={sec.id || sec.title} className="pt-1.5 border-t border-slate-100">
+              <h4 className="font-bold uppercase tracking-wider text-[0.75em] text-[#268BFF] mb-0.5">
+                {sec.title}
+              </h4>
+              {Array.isArray(sec.items) && sec.items.length > 0 && (
+                <ul className="space-y-0.5 text-slate-600 list-disc pl-3.5">
+                  {sec.items.map((item, idx) => (
+                    <li key={idx}>{item}</li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          ))}
 
         {!thumbnail && safeData.links && (
           <div className="pt-1.5 border-t border-slate-100 flex items-center gap-1.5 text-[0.84em] text-slate-500">
