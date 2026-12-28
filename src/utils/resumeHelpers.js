@@ -27,18 +27,47 @@ export const CUSTOM_BG_PRESETS = [
 ];
 
 export const CUSTOM_FONT_OPTIONS = [
+  // Sans Serif
   { id: 'inter', label: 'Inter (Modern Clean)', category: 'Sans Serif', cssFamily: '"Inter", system-ui, sans-serif' },
   { id: 'plus-jakarta', label: 'Plus Jakarta Sans (Geometric)', category: 'Sans Serif', cssFamily: '"Plus Jakarta Sans", "Inter", sans-serif' },
   { id: 'manrope', label: 'Manrope (Crisp UI)', category: 'Sans Serif', cssFamily: '"Manrope", "Inter", sans-serif' },
-  { id: 'poppins', label: 'Poppins (Friendly Modern)', category: 'Sans Serif', cssFamily: '"Poppins", "Inter", sans-serif' },
+  { id: 'dm-sans', label: 'DM Sans (Balanced Clean)', category: 'Sans Serif', cssFamily: '"DM Sans", "Inter", sans-serif' },
+  { id: 'ibm-plex-sans', label: 'IBM Plex Sans (Corporate Tech)', category: 'Sans Serif', cssFamily: '"IBM Plex Sans", Arial, sans-serif' },
+  { id: 'source-sans', label: 'Source Sans 3 (ATS Standard)', category: 'Sans Serif', cssFamily: '"Source Sans 3", Arial, sans-serif' },
+  { id: 'open-sans', label: 'Open Sans (Neutral Readable)', category: 'Sans Serif', cssFamily: '"Open Sans", Arial, sans-serif' },
   { id: 'roboto', label: 'Roboto (ATS Classic)', category: 'Sans Serif', cssFamily: '"Roboto", Arial, sans-serif' },
-  { id: 'lato', label: 'Lato (Corporate)', category: 'Sans Serif', cssFamily: '"Lato", Arial, sans-serif' },
+  { id: 'lato', label: 'Lato (Corporate Friendly)', category: 'Sans Serif', cssFamily: '"Lato", Arial, sans-serif' },
+  { id: 'poppins', label: 'Poppins (Friendly Modern)', category: 'Sans Serif', cssFamily: '"Poppins", "Inter", sans-serif' },
+  { id: 'montserrat', label: 'Montserrat (Bold Creative)', category: 'Sans Serif', cssFamily: '"Montserrat", "Inter", sans-serif' },
+  { id: 'outfit', label: 'Outfit (Sleek Product)', category: 'Sans Serif', cssFamily: '"Outfit", "Inter", sans-serif' },
+  { id: 'work-sans', label: 'Work Sans (Editorial Sans)', category: 'Sans Serif', cssFamily: '"Work Sans", "Inter", sans-serif' },
+  { id: 'nunito-sans', label: 'Nunito Sans (Soft Rounded)', category: 'Sans Serif', cssFamily: '"Nunito Sans", "Inter", sans-serif' },
+  { id: 'raleway', label: 'Raleway (Stylish Minimal)', category: 'Sans Serif', cssFamily: '"Raleway", "Inter", sans-serif' },
+  { id: 'space-grotesk', label: 'Space Grotesk (Startup Tech)', category: 'Sans Serif', cssFamily: '"Space Grotesk", "Inter", sans-serif' },
+  { id: 'calibri', label: 'Calibri / System Sans (Classic ATS)', category: 'Sans Serif', cssFamily: 'Calibri, "Segoe UI", Arial, sans-serif' },
+  { id: 'helvetica', label: 'Helvetica / Arial (Universal)', category: 'Sans Serif', cssFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif' },
+
+  // Serif
   { id: 'merriweather', label: 'Merriweather (Editorial)', category: 'Serif', cssFamily: '"Merriweather", Georgia, serif' },
   { id: 'lora', label: 'Lora (Refined Serif)', category: 'Serif', cssFamily: '"Lora", Georgia, serif' },
   { id: 'playfair', label: 'Playfair Display (Executive)', category: 'Serif', cssFamily: '"Playfair Display", Georgia, serif' },
+  { id: 'eb-garamond', label: 'EB Garamond (Academic Classic)', category: 'Serif', cssFamily: '"EB Garamond", Georgia, serif' },
+  { id: 'libre-baskerville', label: 'Libre Baskerville (Formal)', category: 'Serif', cssFamily: '"Libre Baskerville", Georgia, serif' },
+  { id: 'crimson-pro', label: 'Crimson Pro (Scholar)', category: 'Serif', cssFamily: '"Crimson Pro", Georgia, serif' },
+  { id: 'cormorant', label: 'Cormorant Garamond (Luxury)', category: 'Serif', cssFamily: '"Cormorant Garamond", Georgia, serif' },
   { id: 'georgia', label: 'Georgia (Traditional)', category: 'Serif', cssFamily: 'Georgia, "Times New Roman", serif' },
+  { id: 'times-new-roman', label: 'Times New Roman (Standard)', category: 'Serif', cssFamily: '"Times New Roman", Times, serif' },
+
+  // Monospace
   { id: 'jetbrains-mono', label: 'JetBrains Mono (Developer)', category: 'Monospace', cssFamily: '"JetBrains Mono", ui-monospace, monospace' },
+  { id: 'ibm-plex-mono', label: 'IBM Plex Mono (Engineering)', category: 'Monospace', cssFamily: '"IBM Plex Mono", ui-monospace, monospace' },
+  { id: 'fira-code', label: 'Fira Code (Technical)', category: 'Monospace', cssFamily: '"Fira Code", ui-monospace, monospace' },
 ];
+
+export const CUSTOM_FONT_GROUPS = ['Sans Serif', 'Serif', 'Monospace'].map((category) => ({
+  category,
+  options: CUSTOM_FONT_OPTIONS.filter((opt) => opt.category === category),
+}));
 
 export function resolveCustomFontFamily(fontId) {
   if (!fontId || fontId === 'sans') return '"Inter", system-ui, sans-serif';

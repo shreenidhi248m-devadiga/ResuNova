@@ -43,7 +43,7 @@ import { RESUME_TEMPLATES } from '../../data/templates';
 import {
   CUSTOM_ACCENT_PRESETS,
   CUSTOM_BG_PRESETS,
-  CUSTOM_FONT_OPTIONS,
+  CUSTOM_FONT_GROUPS,
   DEFAULT_CUSTOM_STYLE,
   DEFAULT_SECTION_VISIBILITY,
   analyzeResumeData,
@@ -2582,14 +2582,18 @@ const CUSTOM_CREATE_SECTIONS = [
                                 onChange={(e) => setCustomStyle((prev) => ({ ...prev, fontFamily: e.target.value }))}
                                 className="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-xs font-semibold text-[#080D2B] dark:text-white focus:outline-none focus:border-[#268BFF] cursor-pointer"
                               >
-                                {CUSTOM_FONT_OPTIONS.map((fontOpt) => (
-                                  <option
-                                    key={fontOpt.id}
-                                    value={fontOpt.id}
-                                    style={{ fontFamily: fontOpt.cssFamily }}
-                                  >
-                                    {fontOpt.label}
-                                  </option>
+                                {CUSTOM_FONT_GROUPS.map((group) => (
+                                  <optgroup key={group.category} label={group.category}>
+                                    {group.options.map((fontOpt) => (
+                                      <option
+                                        key={fontOpt.id}
+                                        value={fontOpt.id}
+                                        style={{ fontFamily: fontOpt.cssFamily }}
+                                      >
+                                        {fontOpt.label}
+                                      </option>
+                                    ))}
+                                  </optgroup>
                                 ))}
                               </select>
                             </div>
