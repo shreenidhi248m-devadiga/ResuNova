@@ -87,10 +87,11 @@ export function ConfirmDialog({
           <button
             type="button"
             onClick={onConfirm}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold text-white transition-all ${destructive
+            className={`px-4 py-2 rounded-xl text-xs font-semibold text-white transition-all ${
+              destructive
                 ? 'bg-rose-600 hover:bg-rose-700'
                 : 'bg-gradient-to-r from-[#743BFF] to-[#268BFF] hover:brightness-105'
-              }`}
+            }`}
           >
             {confirmLabel}
           </button>
@@ -375,10 +376,11 @@ export function CreateResumeModal({ open, initialMode = 'template', initialTempl
                     setTitle(preset);
                     if (error) setError('');
                   }}
-                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${title === preset
+                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+                    title === preset
                       ? 'bg-[#268BFF]/12 border-[#268BFF]/40 text-[#268BFF] dark:text-[#38D0FF]'
                       : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200/80 dark:border-white/10 text-slate-500 dark:text-slate-300 hover:border-[#268BFF]/40 hover:text-[#268BFF]'
-                    }`}
+                  }`}
                 >
                   {preset}
                 </button>
@@ -397,10 +399,11 @@ export function CreateResumeModal({ open, initialMode = 'template', initialTempl
               <button
                 type="button"
                 onClick={() => setMode('template')}
-                className={`relative p-3 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-2.5 ${mode === 'template'
+                className={`relative p-3 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-2.5 ${
+                  mode === 'template'
                     ? 'border-[#268BFF] bg-gradient-to-br from-[#268BFF]/[0.09] to-[#38C8FF]/[0.12] dark:from-[#268BFF]/20 dark:to-[#38C8FF]/15 text-[#080D2B] dark:text-white ring-2 ring-[#268BFF]/20 shadow-xs'
                     : 'border-slate-200/90 dark:border-white/15 bg-slate-50/60 dark:bg-[#081038] text-slate-600 dark:text-slate-300 hover:border-slate-300 hover:bg-white'
-                  }`}
+                }`}
               >
                 <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#268BFF] to-[#38C8FF] text-white flex items-center justify-center shadow-xs shrink-0">
                   <LayoutTemplate className="w-4 h-4" />
@@ -421,10 +424,11 @@ export function CreateResumeModal({ open, initialMode = 'template', initialTempl
               <button
                 type="button"
                 onClick={() => setMode('blank')}
-                className={`relative p-3 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-2.5 ${mode === 'blank'
+                className={`relative p-3 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-2.5 ${
+                  mode === 'blank'
                     ? 'border-[#743BFF] bg-gradient-to-br from-[#743BFF]/[0.09] to-[#268BFF]/[0.08] dark:from-[#743BFF]/20 dark:to-[#268BFF]/15 text-[#080D2B] dark:text-white ring-2 ring-[#743BFF]/20 shadow-xs'
                     : 'border-slate-200/90 dark:border-white/15 bg-slate-50/60 dark:bg-[#081038] text-slate-600 dark:text-slate-300 hover:border-slate-300 hover:bg-white'
-                  }`}
+                }`}
               >
                 <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#743BFF] to-[#5B5BFF] text-white flex items-center justify-center shadow-xs shrink-0">
                   <FilePlus2 className="w-4 h-4" />
@@ -445,10 +449,11 @@ export function CreateResumeModal({ open, initialMode = 'template', initialTempl
               <button
                 type="button"
                 onClick={() => setMode('custom')}
-                className={`relative p-3 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-2.5 ${mode === 'custom'
+                className={`relative p-3 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-2.5 ${
+                  mode === 'custom'
                     ? 'border-emerald-500 bg-gradient-to-br from-emerald-500/[0.09] to-cyan-500/[0.1] dark:from-emerald-500/20 dark:to-cyan-500/15 text-[#080D2B] dark:text-white ring-2 ring-emerald-500/20 shadow-xs'
                     : 'border-slate-200/90 dark:border-white/15 bg-slate-50/60 dark:bg-[#081038] text-slate-600 dark:text-slate-300 hover:border-slate-300 hover:bg-white'
-                  }`}
+                }`}
               >
                 <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white flex items-center justify-center shadow-xs shrink-0">
                   <SlidersHorizontal className="w-4 h-4" />
@@ -486,10 +491,11 @@ export function CreateResumeModal({ open, initialMode = 'template', initialTempl
                         key={opt.id}
                         type="button"
                         onClick={() => setCustomStyle((prev) => ({ ...prev, headerStyle: opt.id }))}
-                        className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer ${customStyle.headerStyle === opt.id
+                        className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer ${
+                          customStyle.headerStyle === opt.id
                             ? 'bg-[#268BFF] text-white border-transparent shadow-2xs'
                             : 'bg-white dark:bg-[#0B1442] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/15'
-                          }`}
+                        }`}
                       >
                         {opt.label}
                       </button>
@@ -545,10 +551,11 @@ export function CreateResumeModal({ open, initialMode = 'template', initialTempl
                       type="button"
                       title={preset.name}
                       onClick={() => setCustomStyle((prev) => ({ ...prev, accentColor: preset.color }))}
-                      className={`w-7 h-7 rounded-full border-2 transition-transform cursor-pointer ${customStyle.accentColor === preset.color
+                      className={`w-7 h-7 rounded-full border-2 transition-transform cursor-pointer ${
+                        customStyle.accentColor === preset.color
                           ? 'border-[#080D2B] dark:border-white scale-110 shadow-sm'
                           : 'border-white dark:border-white/20 hover:scale-105'
-                        }`}
+                      }`}
                       style={{ backgroundColor: preset.color }}
                     />
                   ))}
@@ -577,10 +584,11 @@ export function CreateResumeModal({ open, initialMode = 'template', initialTempl
                       type="button"
                       title={preset.name}
                       onClick={() => setCustomStyle((prev) => ({ ...prev, backgroundColor: preset.color }))}
-                      className={`w-7 h-7 rounded-full border-2 transition-transform cursor-pointer shadow-2xs ${(customStyle.backgroundColor || '#FFFFFF') === preset.color
+                      className={`w-7 h-7 rounded-full border-2 transition-transform cursor-pointer shadow-2xs ${
+                        (customStyle.backgroundColor || '#FFFFFF') === preset.color
                           ? 'border-[#268BFF] ring-2 ring-[#268BFF]/35 scale-110 shadow-sm'
                           : 'border-slate-300 dark:border-white/25 hover:scale-105'
-                        }`}
+                      }`}
                       style={{ backgroundColor: preset.color }}
                     />
                   ))}
@@ -611,10 +619,11 @@ export function CreateResumeModal({ open, initialMode = 'template', initialTempl
                         onClick={() =>
                           setVisibleSections((prev) => ({ ...prev, [sec.key]: !prev[sec.key] }))
                         }
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer ${active
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer ${
+                          active
                             ? 'bg-[#268BFF]/12 border-[#268BFF]/40 text-[#268BFF] dark:text-[#38D0FF]'
                             : 'bg-white dark:bg-[#0B1442] border-slate-200 dark:border-white/15 text-slate-400 line-through'
-                          }`}
+                        }`}
                       >
                         {active && <Check className="w-3 h-3" />}
                         {sec.label}
@@ -708,10 +717,11 @@ export function CreateResumeModal({ open, initialMode = 'template', initialTempl
                       key={tpl.id}
                       type="button"
                       onClick={() => setTemplateId(tpl.id)}
-                      className={`group relative overflow-hidden p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-3 ${isSelected
+                      className={`group relative overflow-hidden p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-3 ${
+                        isSelected
                           ? 'border-[#268BFF] bg-gradient-to-r from-[#268BFF]/[0.09] to-[#38C8FF]/[0.07] dark:from-[#268BFF]/20 dark:to-[#38C8FF]/15 text-[#080D2B] dark:text-white ring-2 ring-[#268BFF]/18 shadow-2xs'
                           : 'border-slate-200/85 dark:border-white/15 bg-slate-50/50 dark:bg-[#081038] text-slate-700 dark:text-slate-200 hover:border-[#268BFF]/40 hover:bg-white dark:hover:bg-[#0D174A]'
-                        }`}
+                      }`}
                     >
                       <span
                         aria-hidden="true"
