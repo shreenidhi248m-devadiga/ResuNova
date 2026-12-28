@@ -107,6 +107,20 @@ export const CUSTOM_FONT_OPTIONS = [
   { id: 'courgette', label: 'Courgette (Readable Script)', category: 'Cursive & Script', cssFamily: '"Courgette", cursive' },
   { id: 'yellowtail', label: 'Yellowtail (Classic Script)', category: 'Cursive & Script', cssFamily: '"Yellowtail", cursive' },
 
+  // Bold & Italic Styles (12)
+  { id: 'inter-bold', label: 'Inter Bold', category: 'Bold & Italic', cssFamily: '"Inter", system-ui, sans-serif', fontWeight: 700 },
+  { id: 'inter-italic', label: 'Inter Italic', category: 'Bold & Italic', cssFamily: '"Inter", system-ui, sans-serif', fontStyle: 'italic' },
+  { id: 'inter-bold-italic', label: 'Inter Bold Italic', category: 'Bold & Italic', cssFamily: '"Inter", system-ui, sans-serif', fontWeight: 700, fontStyle: 'italic' },
+  { id: 'poppins-bold', label: 'Poppins Bold', category: 'Bold & Italic', cssFamily: '"Poppins", "Inter", sans-serif', fontWeight: 700 },
+  { id: 'poppins-italic', label: 'Poppins Italic', category: 'Bold & Italic', cssFamily: '"Poppins", "Inter", sans-serif', fontStyle: 'italic' },
+  { id: 'montserrat-bold', label: 'Montserrat Bold', category: 'Bold & Italic', cssFamily: '"Montserrat", "Inter", sans-serif', fontWeight: 700 },
+  { id: 'merriweather-bold', label: 'Merriweather Bold', category: 'Bold & Italic', cssFamily: '"Merriweather", Georgia, serif', fontWeight: 700 },
+  { id: 'lora-italic', label: 'Lora Italic', category: 'Bold & Italic', cssFamily: '"Lora", Georgia, serif', fontStyle: 'italic' },
+  { id: 'playfair-bold-italic', label: 'Playfair Display Bold Italic', category: 'Bold & Italic', cssFamily: '"Playfair Display", Georgia, serif', fontWeight: 700, fontStyle: 'italic' },
+  { id: 'dancing-script-bold', label: 'Dancing Script Bold (Cursive)', category: 'Bold & Italic', cssFamily: '"Dancing Script", "Brush Script MT", cursive', fontWeight: 700 },
+  { id: 'jetbrains-mono-bold', label: 'JetBrains Mono Bold', category: 'Bold & Italic', cssFamily: '"JetBrains Mono", ui-monospace, monospace', fontWeight: 700 },
+  { id: 'jetbrains-mono-italic', label: 'JetBrains Mono Italic', category: 'Bold & Italic', cssFamily: '"JetBrains Mono", ui-monospace, monospace', fontStyle: 'italic' },
+
   // Monospace (7)
   { id: 'jetbrains-mono', label: 'JetBrains Mono (Developer)', category: 'Monospace', cssFamily: '"JetBrains Mono", ui-monospace, monospace' },
   { id: 'ibm-plex-mono', label: 'IBM Plex Mono (Engineering)', category: 'Monospace', cssFamily: '"IBM Plex Mono", ui-monospace, monospace' },
@@ -118,6 +132,7 @@ export const CUSTOM_FONT_OPTIONS = [
 ];
 
 export const CUSTOM_FONT_GROUPS = [
+  'Bold & Italic',
   'Sans Serif',
   'Serif',
   'Display & Creative',
@@ -129,30 +144,28 @@ export const CUSTOM_FONT_GROUPS = [
   options: CUSTOM_FONT_OPTIONS.filter((opt) => opt.category === category),
 }));
 
-export function isCursiveFontId(fontId) {
-  return CUSTOM_FONT_OPTIONS.some(
-    (item) => item.id === fontId && item.category === 'Cursive & Script',
-  );
+export function resolveCustomFontMeta(fontId) {
+  if (!fontId || fontId === 'sans') {
+    return { cssFamily: '"Inter", system-ui, sans-serif' };
+  }
+  if (fontId === 'serif') {
+    return { cssFamily: '"Merriweather", Georgia, serif' };
+  }
+  if (fontId === 'mono') {
+    return { cssFamily: '"JetBrains Mono", ui-monospace, monospace' };
+  }
+  const matched = CUSTOM_FONT_OPTIONS.find((item) => item.id === fontId);
+  return matched || { cssFamily: '"Inter", system-ui, sans-serif' };
 }
 
-export function resolveCustomFontFamily(fontId, isCursive = false) {
-  if (isCursive && !isCursiveFontId(fontId)) {
-    return '"Dancing Script", "Brush Script MT", cursive';
-  }
-  if (!fontId || fontId === 'sans') return '"Inter", system-ui, sans-serif';
-  if (fontId === 'serif') return '"Merriweather", Georgia, serif';
-  if (fontId === 'mono') return '"JetBrains Mono", ui-monospace, monospace';
-  const matched = CUSTOM_FONT_OPTIONS.find((item) => item.id === fontId);
-  return matched ? matched.cssFamily : '"Inter", system-ui, sans-serif';
+export function resolveCustomFontFamily(fontId) {
+  return resolveCustomFontMeta(fontId).cssFamily;
 }
 
 export const DEFAULT_CUSTOM_STYLE = {
   accentColor: '#268BFF',
   backgroundColor: '#FFFFFF',
   fontFamily: 'inter',
-  isBold: false,
-  isItalic: false,
-  isCursive: false,
   headerStyle: 'banner',
   spacing: 'normal',
 };

@@ -51,7 +51,6 @@ import {
   createCustomResumeData,
   createTemplateResumeData,
   formatDisplayName,
-  isCursiveFontId,
   processResumePhotoFile,
   sanitizePhoneInput,
   shouldResetCityForSelection,
@@ -1338,19 +1337,7 @@ export function BuilderPage() {
                         <select
                           id="builder-font-select"
                           value={activeStyle.fontFamily || 'inter'}
-                          onChange={(e) => {
-                            const nextFont = e.target.value;
-                            setTemplateId('custom');
-                            setResume((prev) => ({
-                              ...prev,
-                              customStyle: {
-                                ...DEFAULT_CUSTOM_STYLE,
-                                ...(prev.customStyle || {}),
-                                fontFamily: nextFont,
-                                isCursive: isCursiveFontId(nextFont),
-                              },
-                            }));
-                          }}
+                          onChange={(e) => handleCustomStyleChange('fontFamily', e.target.value)}
                           className="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-xs font-semibold text-[#060B28] dark:text-white focus:outline-none focus:border-[#268BFF] cursor-pointer"
                         >
                           {CUSTOM_FONT_GROUPS.map((group) => (
@@ -1359,7 +1346,11 @@ export function BuilderPage() {
                                 <option
                                   key={fontOpt.id}
                                   value={fontOpt.id}
-                                  style={{ fontFamily: fontOpt.cssFamily }}
+                                  style={{
+                                    fontFamily: fontOpt.cssFamily,
+                                    fontWeight: fontOpt.fontWeight || 'normal',
+                                    fontStyle: fontOpt.fontStyle || 'normal',
+                                  }}
                                 >
                                   {fontOpt.label}
                                 </option>
@@ -1367,71 +1358,6 @@ export function BuilderPage() {
                             </optgroup>
                           ))}
                         </select>
-                      </div>
-                    </div>
-
-                    {/* Text Emphasis: Bold, Italic, Cursive */}
-                    <div>
-                      <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-300 mb-1.5">
-                        Text Style
-                      </p>
-                      <div className="grid grid-cols-3 gap-2">
-                        <button
-                          type="button"
-                          onClick={() => handleCustomStyleChange('isBold', !activeStyle.isBold)}
-                          aria-pressed={Boolean(activeStyle.isBold)}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
-                            activeStyle.isBold
-                              ? 'bg-[#060B28] dark:bg-[#268BFF] text-white border-transparent shadow-2xs'
-                              : 'bg-slate-50 dark:bg-[#081038] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-white/15'
-                          }`}
-                        >
-                          B · Bold
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleCustomStyleChange('isItalic', !activeStyle.isItalic)}
-                          aria-pressed={Boolean(activeStyle.isItalic)}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-semibold italic border transition-all cursor-pointer ${
-                            activeStyle.isItalic
-                              ? 'bg-[#743BFF] text-white border-transparent shadow-2xs'
-                              : 'bg-slate-50 dark:bg-[#081038] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-white/15'
-                          }`}
-                        >
-                          I · Italic
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const currentlyCursive =
-                              Boolean(activeStyle.isCursive) || isCursiveFontId(activeStyle.fontFamily);
-                            setTemplateId('custom');
-                            setResume((prev) => ({
-                              ...prev,
-                              customStyle: {
-                                ...DEFAULT_CUSTOM_STYLE,
-                                ...(prev.customStyle || {}),
-                                isCursive: !currentlyCursive,
-                                fontFamily: !currentlyCursive
-                                  ? isCursiveFontId(activeStyle.fontFamily)
-                                    ? activeStyle.fontFamily
-                                    : 'dancing-script'
-                                  : isCursiveFontId(activeStyle.fontFamily)
-                                    ? 'inter'
-                                    : activeStyle.fontFamily,
-                              },
-                            }));
-                          }}
-                          aria-pressed={Boolean(activeStyle.isCursive) || isCursiveFontId(activeStyle.fontFamily)}
-                          style={{ fontFamily: '"Dancing Script", cursive' }}
-                          className={`px-3 py-1.5 rounded-lg text-sm font-bold border transition-all cursor-pointer ${
-                            activeStyle.isCursive || isCursiveFontId(activeStyle.fontFamily)
-                              ? 'bg-gradient-to-r from-[#743BFF] to-[#268BFF] text-white border-transparent shadow-2xs'
-                              : 'bg-slate-50 dark:bg-[#081038] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-white/15'
-                          }`}
-                        >
-                          Cursive
-                        </button>
                       </div>
                     </div>
 

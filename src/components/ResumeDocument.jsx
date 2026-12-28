@@ -1,6 +1,6 @@
 import React from 'react';
 import { Mail, Phone, MapPin, Globe } from 'lucide-react';
-import { resolveCustomFontFamily } from '../utils/resumeHelpers';
+import { resolveCustomFontMeta } from '../utils/resumeHelpers';
 
 /**
  * Renders an authentic, neatly proportioned resume document in one of four styles:
@@ -43,9 +43,9 @@ function isDarkHexColor(hex) {
   const full =
     clean.length === 3
       ? clean
-          .split('')
-          .map((c) => c + c)
-          .join('')
+        .split('')
+        .map((c) => c + c)
+        .join('')
       : clean;
   const r = parseInt(full.slice(0, 2), 16);
   const g = parseInt(full.slice(2, 4), 16);
@@ -98,15 +98,16 @@ export function ResumeDocument({
     const chipClass = isDarkBg
       ? 'bg-white/10 border-white/15 text-white'
       : 'bg-slate-100 border-slate-200/80 text-[#080D2B]';
-    const customFontCss = resolveCustomFontFamily(
-      customStyle.fontFamily,
-      Boolean(customStyle.isCursive),
-    );
+    const fontMeta = resolveCustomFontMeta(customStyle.fontFamily);
     const customContainerStyle = {
       backgroundColor: pageBg,
-      fontFamily: customFontCss,
-      ...(customStyle.isBold ? { fontWeight: 700 } : {}),
-      ...(customStyle.isItalic ? { fontStyle: 'italic' } : {}),
+      fontFamily: fontMeta.cssFamily,
+      ...(fontMeta.fontWeight || customStyle.isBold
+        ? { fontWeight: fontMeta.fontWeight || 700 }
+        : {}),
+      ...(fontMeta.fontStyle || customStyle.isItalic
+        ? { fontStyle: fontMeta.fontStyle || 'italic' }
+        : {}),
     };
     const headerStyle = customStyle.headerStyle || 'banner';
     const spacingPad =
@@ -259,9 +260,8 @@ export function ResumeDocument({
       return (
         <div
           style={customContainerStyle}
-          className={`${titleColorClass} w-full h-full overflow-hidden flex ${
-            thumbnail ? 'text-[8.5px] leading-[1.35]' : compact ? 'text-[9px] leading-[1.38]' : 'text-[11.5px] leading-[1.5]'
-          }`}
+          className={`${titleColorClass} w-full h-full overflow-hidden flex ${thumbnail ? 'text-[8.5px] leading-[1.35]' : compact ? 'text-[9px] leading-[1.38]' : 'text-[11.5px] leading-[1.5]'
+            }`}
         >
           <aside
             className={`${thumbnail ? 'w-[34%] p-3' : 'w-[32%] p-4 sm:p-5'} text-white flex flex-col justify-between shrink-0`}
@@ -407,9 +407,8 @@ export function ResumeDocument({
     return (
       <div
         style={customContainerStyle}
-        className={`${titleColorClass} w-full h-full overflow-hidden flex flex-col ${
-          thumbnail ? 'text-[8.5px] leading-[1.35]' : compact ? 'text-[9.2px] leading-[1.38]' : 'text-[11.5px] leading-[1.5]'
-        }`}
+        className={`${titleColorClass} w-full h-full overflow-hidden flex flex-col ${thumbnail ? 'text-[8.5px] leading-[1.35]' : compact ? 'text-[9.2px] leading-[1.38]' : 'text-[11.5px] leading-[1.5]'
+          }`}
       >
         {headerStyle === 'clean' ? (
           <header
