@@ -26,10 +26,32 @@ export const CUSTOM_BG_PRESETS = [
   { name: 'Midnight Navy', color: '#0B1442' },
 ];
 
+export const CUSTOM_FONT_OPTIONS = [
+  { id: 'inter', label: 'Inter (Modern Clean)', category: 'Sans Serif', cssFamily: '"Inter", system-ui, sans-serif' },
+  { id: 'plus-jakarta', label: 'Plus Jakarta Sans (Geometric)', category: 'Sans Serif', cssFamily: '"Plus Jakarta Sans", "Inter", sans-serif' },
+  { id: 'manrope', label: 'Manrope (Crisp UI)', category: 'Sans Serif', cssFamily: '"Manrope", "Inter", sans-serif' },
+  { id: 'poppins', label: 'Poppins (Friendly Modern)', category: 'Sans Serif', cssFamily: '"Poppins", "Inter", sans-serif' },
+  { id: 'roboto', label: 'Roboto (ATS Classic)', category: 'Sans Serif', cssFamily: '"Roboto", Arial, sans-serif' },
+  { id: 'lato', label: 'Lato (Corporate)', category: 'Sans Serif', cssFamily: '"Lato", Arial, sans-serif' },
+  { id: 'merriweather', label: 'Merriweather (Editorial)', category: 'Serif', cssFamily: '"Merriweather", Georgia, serif' },
+  { id: 'lora', label: 'Lora (Refined Serif)', category: 'Serif', cssFamily: '"Lora", Georgia, serif' },
+  { id: 'playfair', label: 'Playfair Display (Executive)', category: 'Serif', cssFamily: '"Playfair Display", Georgia, serif' },
+  { id: 'georgia', label: 'Georgia (Traditional)', category: 'Serif', cssFamily: 'Georgia, "Times New Roman", serif' },
+  { id: 'jetbrains-mono', label: 'JetBrains Mono (Developer)', category: 'Monospace', cssFamily: '"JetBrains Mono", ui-monospace, monospace' },
+];
+
+export function resolveCustomFontFamily(fontId) {
+  if (!fontId || fontId === 'sans') return '"Inter", system-ui, sans-serif';
+  if (fontId === 'serif') return '"Merriweather", Georgia, serif';
+  if (fontId === 'mono') return '"JetBrains Mono", ui-monospace, monospace';
+  const matched = CUSTOM_FONT_OPTIONS.find((item) => item.id === fontId);
+  return matched ? matched.cssFamily : '"Inter", system-ui, sans-serif';
+}
+
 export const DEFAULT_CUSTOM_STYLE = {
   accentColor: '#268BFF',
   backgroundColor: '#FFFFFF',
-  fontFamily: 'sans',
+  fontFamily: 'inter',
   headerStyle: 'banner',
   spacing: 'normal',
 };

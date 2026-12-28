@@ -43,6 +43,7 @@ import { RESUME_TEMPLATES } from '../../data/templates';
 import {
   CUSTOM_ACCENT_PRESETS,
   CUSTOM_BG_PRESETS,
+  CUSTOM_FONT_OPTIONS,
   DEFAULT_CUSTOM_STYLE,
   DEFAULT_SECTION_VISIBILITY,
   analyzeResumeData,
@@ -2569,29 +2570,28 @@ const CUSTOM_CREATE_SECTIONS = [
                             </div>
 
                             <div>
-                              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300 mb-1.5">
-                                Font Style
-                              </p>
-                              <div className="grid grid-cols-3 gap-1.5">
-                                {[
-                                  { id: 'sans', label: 'Sans' },
-                                  { id: 'serif', label: 'Serif' },
-                                  { id: 'mono', label: 'Mono' },
-                                ].map((opt) => (
-                                  <button
-                                    key={opt.id}
-                                    type="button"
-                                    onClick={() => setCustomStyle((prev) => ({ ...prev, fontFamily: opt.id }))}
-                                    className={`px-2 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
-                                      customStyle.fontFamily === opt.id
-                                        ? 'bg-[#743BFF] text-white border-transparent'
-                                        : 'bg-slate-50 dark:bg-[#081038] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/15'
-                                    }`}
+                              <label
+                                htmlFor="create-view-font-select"
+                                className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300 mb-1.5"
+                              >
+                                Font Family
+                              </label>
+                              <select
+                                id="create-view-font-select"
+                                value={customStyle.fontFamily || 'inter'}
+                                onChange={(e) => setCustomStyle((prev) => ({ ...prev, fontFamily: e.target.value }))}
+                                className="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-xs font-semibold text-[#080D2B] dark:text-white focus:outline-none focus:border-[#268BFF] cursor-pointer"
+                              >
+                                {CUSTOM_FONT_OPTIONS.map((fontOpt) => (
+                                  <option
+                                    key={fontOpt.id}
+                                    value={fontOpt.id}
+                                    style={{ fontFamily: fontOpt.cssFamily }}
                                   >
-                                    {opt.label}
-                                  </button>
+                                    {fontOpt.label}
+                                  </option>
                                 ))}
-                              </div>
+                              </select>
                             </div>
                           </div>
 

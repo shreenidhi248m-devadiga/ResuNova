@@ -1,5 +1,6 @@
 import React from 'react';
 import { Mail, Phone, MapPin, Globe } from 'lucide-react';
+import { resolveCustomFontFamily } from '../utils/resumeHelpers';
 
 /**
  * Renders an authentic, neatly proportioned resume document in one of four styles:
@@ -97,12 +98,7 @@ export function ResumeDocument({
     const chipClass = isDarkBg
       ? 'bg-white/10 border-white/15 text-white'
       : 'bg-slate-100 border-slate-200/80 text-[#080D2B]';
-    const fontClass =
-      customStyle.fontFamily === 'serif'
-        ? 'font-serif'
-        : customStyle.fontFamily === 'mono'
-          ? 'font-mono'
-          : 'font-sans';
+    const customFontCss = resolveCustomFontFamily(customStyle.fontFamily);
     const headerStyle = customStyle.headerStyle || 'banner';
     const spacingPad =
       customStyle.spacing === 'compact'
@@ -253,8 +249,8 @@ export function ResumeDocument({
     if (headerStyle === 'split') {
       return (
         <div
-          style={{ backgroundColor: pageBg }}
-          className={`${titleColorClass} w-full h-full overflow-hidden flex ${fontClass} ${
+          style={{ backgroundColor: pageBg, fontFamily: customFontCss }}
+          className={`${titleColorClass} w-full h-full overflow-hidden flex ${
             thumbnail ? 'text-[8.5px] leading-[1.35]' : compact ? 'text-[9px] leading-[1.38]' : 'text-[11.5px] leading-[1.5]'
           }`}
         >
@@ -401,8 +397,8 @@ export function ResumeDocument({
 
     return (
       <div
-        style={{ backgroundColor: pageBg }}
-        className={`${titleColorClass} w-full h-full overflow-hidden flex flex-col ${fontClass} ${
+        style={{ backgroundColor: pageBg, fontFamily: customFontCss }}
+        className={`${titleColorClass} w-full h-full overflow-hidden flex flex-col ${
           thumbnail ? 'text-[8.5px] leading-[1.35]' : compact ? 'text-[9.2px] leading-[1.38]' : 'text-[11.5px] leading-[1.5]'
         }`}
       >
