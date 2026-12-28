@@ -86,6 +86,27 @@ export const CUSTOM_FONT_OPTIONS = [
   { id: 'bodoni-moda', label: 'Bodoni Moda (Fashion Editorial)', category: 'Display & Creative', cssFamily: '"Bodoni Moda", Georgia, serif' },
   { id: 'cinzel', label: 'Cinzel (Classic Executive)', category: 'Display & Creative', cssFamily: '"Cinzel", Georgia, serif' },
 
+  // Bold & Impact Display (6)
+  { id: 'oswald', label: 'Oswald (Bold Structured)', category: 'Bold & Display', cssFamily: '"Oswald", "Inter", sans-serif' },
+  { id: 'bebas-neue', label: 'Bebas Neue (Bold Headline)', category: 'Bold & Display', cssFamily: '"Bebas Neue", "Inter", sans-serif' },
+  { id: 'archivo-black', label: 'Archivo Black (Heavy Impact)', category: 'Bold & Display', cssFamily: '"Archivo Black", "Inter", sans-serif' },
+  { id: 'anton', label: 'Anton (Ultra Bold)', category: 'Bold & Display', cssFamily: '"Anton", "Inter", sans-serif' },
+  { id: 'righteous', label: 'Righteous (Geometric Bold)', category: 'Bold & Display', cssFamily: '"Righteous", "Inter", sans-serif' },
+  { id: 'paytone-one', label: 'Paytone One (Heavy Studio)', category: 'Bold & Display', cssFamily: '"Paytone One", "Inter", sans-serif' },
+
+  // Cursive & Script (11)
+  { id: 'dancing-script', label: 'Dancing Script (Flowing Cursive)', category: 'Cursive & Script', cssFamily: '"Dancing Script", "Brush Script MT", cursive' },
+  { id: 'great-vibes', label: 'Great Vibes (Calligraphy)', category: 'Cursive & Script', cssFamily: '"Great Vibes", "Brush Script MT", cursive' },
+  { id: 'pacifico', label: 'Pacifico (Brush Script)', category: 'Cursive & Script', cssFamily: '"Pacifico", cursive' },
+  { id: 'caveat', label: 'Caveat (Clean Handwritten)', category: 'Cursive & Script', cssFamily: '"Caveat", cursive' },
+  { id: 'satisfy', label: 'Satisfy (Signature Cursive)', category: 'Cursive & Script', cssFamily: '"Satisfy", cursive' },
+  { id: 'sacramento', label: 'Sacramento (Monoline Script)', category: 'Cursive & Script', cssFamily: '"Sacramento", cursive' },
+  { id: 'allura', label: 'Allura (Elegant Signature)', category: 'Cursive & Script', cssFamily: '"Allura", cursive' },
+  { id: 'alex-brush', label: 'Alex Brush (Formal Brush)', category: 'Cursive & Script', cssFamily: '"Alex Brush", cursive' },
+  { id: 'kaushan-script', label: 'Kaushan Script (Bold Brush)', category: 'Cursive & Script', cssFamily: '"Kaushan Script", cursive' },
+  { id: 'courgette', label: 'Courgette (Readable Script)', category: 'Cursive & Script', cssFamily: '"Courgette", cursive' },
+  { id: 'yellowtail', label: 'Yellowtail (Classic Script)', category: 'Cursive & Script', cssFamily: '"Yellowtail", cursive' },
+
   // Monospace (7)
   { id: 'jetbrains-mono', label: 'JetBrains Mono (Developer)', category: 'Monospace', cssFamily: '"JetBrains Mono", ui-monospace, monospace' },
   { id: 'ibm-plex-mono', label: 'IBM Plex Mono (Engineering)', category: 'Monospace', cssFamily: '"IBM Plex Mono", ui-monospace, monospace' },
@@ -96,14 +117,28 @@ export const CUSTOM_FONT_OPTIONS = [
   { id: 'inconsolata', label: 'Inconsolata (Compact Mono)', category: 'Monospace', cssFamily: '"Inconsolata", ui-monospace, monospace' },
 ];
 
-export const CUSTOM_FONT_GROUPS = ['Sans Serif', 'Serif', 'Display & Creative', 'Monospace'].map(
-  (category) => ({
-    category,
-    options: CUSTOM_FONT_OPTIONS.filter((opt) => opt.category === category),
-  }),
-);
+export const CUSTOM_FONT_GROUPS = [
+  'Sans Serif',
+  'Serif',
+  'Display & Creative',
+  'Bold & Display',
+  'Cursive & Script',
+  'Monospace',
+].map((category) => ({
+  category,
+  options: CUSTOM_FONT_OPTIONS.filter((opt) => opt.category === category),
+}));
 
-export function resolveCustomFontFamily(fontId) {
+export function isCursiveFontId(fontId) {
+  return CUSTOM_FONT_OPTIONS.some(
+    (item) => item.id === fontId && item.category === 'Cursive & Script',
+  );
+}
+
+export function resolveCustomFontFamily(fontId, isCursive = false) {
+  if (isCursive && !isCursiveFontId(fontId)) {
+    return '"Dancing Script", "Brush Script MT", cursive';
+  }
   if (!fontId || fontId === 'sans') return '"Inter", system-ui, sans-serif';
   if (fontId === 'serif') return '"Merriweather", Georgia, serif';
   if (fontId === 'mono') return '"JetBrains Mono", ui-monospace, monospace';
@@ -115,6 +150,9 @@ export const DEFAULT_CUSTOM_STYLE = {
   accentColor: '#268BFF',
   backgroundColor: '#FFFFFF',
   fontFamily: 'inter',
+  isBold: false,
+  isItalic: false,
+  isCursive: false,
   headerStyle: 'banner',
   spacing: 'normal',
 };

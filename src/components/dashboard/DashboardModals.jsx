@@ -22,6 +22,7 @@ import {
   CUSTOM_FONT_GROUPS,
   DEFAULT_CUSTOM_STYLE,
   DEFAULT_SECTION_VISIBILITY,
+  isCursiveFontId,
 } from '../../utils/resumeHelpers';
 import { ResumeDocument } from '../ResumeDocument';
 
@@ -514,7 +515,14 @@ export function CreateResumeModal({ open, initialMode = 'template', initialTempl
                   <select
                     id="modal-font-select"
                     value={customStyle.fontFamily || 'inter'}
-                    onChange={(e) => setCustomStyle((prev) => ({ ...prev, fontFamily: e.target.value }))}
+                    onChange={(e) => {
+                      const nextFont = e.target.value;
+                      setCustomStyle((prev) => ({
+                        ...prev,
+                        fontFamily: nextFont,
+                        isCursive: isCursiveFontId(nextFont),
+                      }));
+                    }}
                     className="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-[#0B1442] border border-slate-200 dark:border-white/15 text-xs font-semibold text-[#080D2B] dark:text-white focus:outline-none focus:border-[#268BFF] cursor-pointer"
                   >
                     {CUSTOM_FONT_GROUPS.map((group) => (
@@ -531,6 +539,66 @@ export function CreateResumeModal({ open, initialMode = 'template', initialTempl
                       </optgroup>
                     ))}
                   </select>
+                </div>
+              </div>
+
+              {/* Text Emphasis: Bold, Italic, Cursive */}
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300 mb-1.5">
+                  Text Style
+                </p>
+                <div className="grid grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setCustomStyle((prev) => ({ ...prev, isBold: !prev.isBold }))}
+                    aria-pressed={Boolean(customStyle.isBold)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+                      customStyle.isBold
+                        ? 'bg-[#080D2B] dark:bg-[#268BFF] text-white border-transparent shadow-2xs'
+                        : 'bg-white dark:bg-[#0B1442] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-white/15'
+                    }`}
+                  >
+                    B · Bold
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCustomStyle((prev) => ({ ...prev, isItalic: !prev.isItalic }))}
+                    aria-pressed={Boolean(customStyle.isItalic)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold italic border transition-all cursor-pointer ${
+                      customStyle.isItalic
+                        ? 'bg-[#743BFF] text-white border-transparent shadow-2xs'
+                        : 'bg-white dark:bg-[#0B1442] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-white/15'
+                    }`}
+                  >
+                    I · Italic
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const currentlyCursive =
+                        Boolean(customStyle.isCursive) || isCursiveFontId(customStyle.fontFamily);
+                      setCustomStyle((prev) => ({
+                        ...prev,
+                        isCursive: !currentlyCursive,
+                        fontFamily: !currentlyCursive
+                          ? isCursiveFontId(prev.fontFamily)
+                            ? prev.fontFamily
+                            : 'dancing-script'
+                          : isCursiveFontId(prev.fontFamily)
+                            ? 'inter'
+                            : prev.fontFamily,
+                      }));
+                    }}
+                    aria-pressed={Boolean(customStyle.isCursive) || isCursiveFontId(customStyle.fontFamily)}
+                    style={{ fontFamily: '"Dancing Script", cursive' }}
+                    className={`px-3 py-1.5 rounded-lg text-sm font-bold border transition-all cursor-pointer ${
+                      customStyle.isCursive || isCursiveFontId(customStyle.fontFamily)
+                        ? 'bg-gradient-to-r from-[#743BFF] to-[#268BFF] text-white border-transparent shadow-2xs'
+                        : 'bg-white dark:bg-[#0B1442] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-white/15'
+                    }`}
+                  >
+                    Cursive
+                  </button>
                 </div>
               </div>
 

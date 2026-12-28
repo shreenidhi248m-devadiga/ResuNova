@@ -98,7 +98,16 @@ export function ResumeDocument({
     const chipClass = isDarkBg
       ? 'bg-white/10 border-white/15 text-white'
       : 'bg-slate-100 border-slate-200/80 text-[#080D2B]';
-    const customFontCss = resolveCustomFontFamily(customStyle.fontFamily);
+    const customFontCss = resolveCustomFontFamily(
+      customStyle.fontFamily,
+      Boolean(customStyle.isCursive),
+    );
+    const customContainerStyle = {
+      backgroundColor: pageBg,
+      fontFamily: customFontCss,
+      ...(customStyle.isBold ? { fontWeight: 700 } : {}),
+      ...(customStyle.isItalic ? { fontStyle: 'italic' } : {}),
+    };
     const headerStyle = customStyle.headerStyle || 'banner';
     const spacingPad =
       customStyle.spacing === 'compact'
@@ -249,7 +258,7 @@ export function ResumeDocument({
     if (headerStyle === 'split') {
       return (
         <div
-          style={{ backgroundColor: pageBg, fontFamily: customFontCss }}
+          style={customContainerStyle}
           className={`${titleColorClass} w-full h-full overflow-hidden flex ${
             thumbnail ? 'text-[8.5px] leading-[1.35]' : compact ? 'text-[9px] leading-[1.38]' : 'text-[11.5px] leading-[1.5]'
           }`}
@@ -397,7 +406,7 @@ export function ResumeDocument({
 
     return (
       <div
-        style={{ backgroundColor: pageBg, fontFamily: customFontCss }}
+        style={customContainerStyle}
         className={`${titleColorClass} w-full h-full overflow-hidden flex flex-col ${
           thumbnail ? 'text-[8.5px] leading-[1.35]' : compact ? 'text-[9.2px] leading-[1.38]' : 'text-[11.5px] leading-[1.5]'
         }`}
