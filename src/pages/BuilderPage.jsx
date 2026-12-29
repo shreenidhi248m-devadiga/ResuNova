@@ -34,6 +34,7 @@ import { useAuth } from '../context/AuthContext';
 import { useResumeWorkspace } from '../context/ResumeWorkspaceContext';
 import { SectionHeroBanner } from '../components/dashboard/SectionHeroBanner';
 import { DegreeSearchInput } from '../components/DegreeSearchInput';
+import { ColorPickerControl } from '../components/ColorPickerControl';
 import {
   CitySearchInput,
   CountrySearchInput,
@@ -1381,15 +1382,12 @@ export function BuilderPage() {
                             style={{ backgroundColor: preset.color }}
                           />
                         ))}
-                        <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-50 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-[11px] font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
-                          <input
-                            type="color"
-                            value={activeStyle.accentColor}
-                            onChange={(e) => handleCustomStyleChange('accentColor', e.target.value)}
-                            className="w-3.5 h-3.5 rounded border-0 bg-transparent p-0 cursor-pointer"
-                          />
-                          Custom
-                        </label>
+                        <ColorPickerControl
+                          value={activeStyle.accentColor}
+                          onChange={(nextColor) => handleCustomStyleChange('accentColor', nextColor)}
+                          title="Custom Accent Color"
+                          variant="accent"
+                        />
                       </div>
                     </div>
 
@@ -1413,15 +1411,14 @@ export function BuilderPage() {
                             style={{ backgroundColor: preset.color }}
                           />
                         ))}
-                        <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-50 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-[11px] font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
-                          <input
-                            type="color"
-                            value={activeStyle.backgroundColor || '#FFFFFF'}
-                            onChange={(e) => handleCustomStyleChange('backgroundColor', e.target.value)}
-                            className="w-3.5 h-3.5 rounded border-0 bg-transparent p-0 cursor-pointer"
-                          />
-                          Custom
-                        </label>
+                        <ColorPickerControl
+                          value={activeStyle.backgroundColor || '#FFFFFF'}
+                          onChange={(nextColor) =>
+                            handleCustomStyleChange('backgroundColor', nextColor)
+                          }
+                          title="Resume Background Color"
+                          variant="background"
+                        />
                       </div>
                     </div>
 
