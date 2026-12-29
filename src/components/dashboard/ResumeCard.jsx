@@ -90,14 +90,28 @@ export function ResumeCard({
           )}
         </span>
 
-        {/* Contextual Menu */}
-        <div ref={menuRef} className="absolute top-2.5 right-2.5">
+        {/* Top-Right Quick Actions: Direct Delete + Contextual Menu */}
+        <div ref={menuRef} className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setMenuOpen(false);
+              onDelete(resume);
+            }}
+            aria-label={`Delete ${resume.title}`}
+            title="Delete resume"
+            className="w-8 h-8 rounded-xl bg-white/95 dark:bg-[#080D2B]/90 border border-rose-200/80 dark:border-rose-400/25 text-rose-500 hover:text-white hover:bg-rose-600 hover:border-rose-600 flex items-center justify-center shadow-xs transition-colors cursor-pointer"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+
           <button
             type="button"
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-label={`More actions for ${resume.title}`}
             aria-expanded={menuOpen}
-            className="w-8 h-8 rounded-xl bg-white/95 dark:bg-[#080D2B]/90 border border-slate-200/80 dark:border-white/15 text-slate-600 dark:text-slate-200 hover:text-[#268BFF] flex items-center justify-center shadow-xs transition-colors"
+            className="w-8 h-8 rounded-xl bg-white/95 dark:bg-[#080D2B]/90 border border-slate-200/80 dark:border-white/15 text-slate-600 dark:text-slate-200 hover:text-[#268BFF] flex items-center justify-center shadow-xs transition-colors cursor-pointer"
           >
             <MoreVertical className="w-4 h-4" />
           </button>
@@ -105,7 +119,7 @@ export function ResumeCard({
           {menuOpen && (
             <div
               role="menu"
-              className="absolute right-0 mt-1.5 w-44 rounded-xl bg-white dark:bg-[#080E30] border border-slate-200 dark:border-white/15 shadow-xl p-1 z-30"
+              className="absolute right-0 top-full mt-1.5 w-44 rounded-xl bg-white dark:bg-[#080E30] border border-slate-200 dark:border-white/15 shadow-xl p-1 z-30"
             >
               <button
                 type="button"
