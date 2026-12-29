@@ -1,6 +1,56 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, Copy, Pipette, Sliders, Sparkles, SwatchBook, X } from 'lucide-react';
+import {
+  Check,
+  Copy,
+  Grid2x2,
+  Pipette,
+  Sliders,
+  Sparkles,
+  SwatchBook,
+  X,
+} from 'lucide-react';
+
+const NEUTRAL_HD_ROW = [
+  '#FFFFFF', '#F8FAFC', '#F1F5F9', '#E2E8F0',
+  '#CBD5E1', '#94A3B8', '#64748B', '#475569',
+  '#334155', '#1E293B', '#0F172A', '#000000',
+];
+
+const HD_SPECTRUM_HUES = [
+  350, // Crimson
+  12,  // Coral
+  26,  // Tangerine
+  44,  // Amber Gold
+  78,  // Lime
+  142, // Emerald
+  170, // Teal
+  192, // Cyan
+  214, // Electric Blue
+  240, // Indigo
+  268, // Violet
+  318, // Magenta
+];
+
+const HD_ACCENT_TIERS = [
+  { s: 94, l: 91 },
+  { s: 95, l: 80 },
+  { s: 96, l: 66 },
+  { s: 98, l: 52 },
+  { s: 94, l: 42 },
+  { s: 90, l: 32 },
+  { s: 84, l: 21 },
+];
+
+const HD_BACKGROUND_TIERS = [
+  { s: 92, l: 96 },
+  { s: 92, l: 90 },
+  { s: 92, l: 80 },
+  { s: 95, l: 64 },
+  { s: 94, l: 48 },
+  { s: 88, l: 34 },
+  { s: 82, l: 20 },
+];
 
 const ACCENT_STUDIO_SWATCHES = [
   '#268BFF', '#0EA5E9', '#38C8FF', '#0284C7',
@@ -135,7 +185,7 @@ function hexToHsv(hex) {
   return { h, s, v };
 }
 
-function hsvToHex(h, s, v) {
+function hsvToRgb(h, s, v) {
   const sat = Math.max(0, Math.min(100, s)) / 100;
   const val = Math.max(0, Math.min(100, v)) / 100;
   const hue = ((h % 360) + 360) % 360;
@@ -143,6 +193,50 @@ function hsvToHex(h, s, v) {
   const c = val * sat;
   const x = c * (1 - Math.abs(((hue / 60) % 2) - 1));
   const m = val - c;
+
+  let r1 = 0;
+  let g1 = 0;
+  let b1 = 0;
+
+  if (hue < 60) {
+    r1 = c;
+    g1 = x;
+  } else if (hue < 120) {
+    r1 = x;
+    g1 = c;
+  } else if (hue < 180) {
+    g1 = c;
+    b1 = x;
+  } else if (hue < 240) {
+    g1 = x;
+    b1 = c;
+  } else if (hue < 300) {
+    r1 = x;
+    b1 = c;
+  } else {
+    r1 = c;
+    b1 = x;
+  }
+
+  return {
+    r: Math.round((r1 + m) * 255),
+    g: Math.round((g1 + m) * 255),
+    b: Math.round((b1 + m) * 255),
+  };
+}
+
+function hsvToHex(h, s, v) {
+  const { r, g, b } = hsvToRgb(h, s, v);
+  return rgbToHex(r, g, b);
+}
+
+function hslToHex(h, s, l) {
+  const hue = ((h % 360) + 360) % 360;
+  const sat = Math.max(0, Math.min(100, s)) / 100;
+  const lig = Math.max(0, Math.min(100, l)) / 100;
+  const c = (1 - Math.abs(2 * lig - 1)) * sat;
+  const x = c * (1 - Math.abs(((hue / 60) % 2) - 1));
+  const m = lig - c / 2;
 
   let r1 = 0;
   let g1 = 0;
@@ -177,6 +271,80 @@ function isLightColor(hex) {
   return luminance > 0.62;
 }
 
+function drawHdSpectrumCanvas(canvas, hue) {
+  if (!canvas) return;
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+
+  const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+  const width = Math.max(1, Math.round(rect.width * dpr));
+  const height = Math.max(1, Math.round(rect.height * dpr));
+
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+  }
+
+  const ctx = canvas.getContext('2d', { alpha: false });
+  if (!ctx) return;
+
+  const image = ctx.createImageData(width, height);
+  const data = image.data;
+  const pure = hsvToRgb(hue, 100, 100);
+
+  for (let y = 0; y < height; y++) {
+    const val = 1 - y / Math.max(1, height - 1);
+    for (let x = 0; x < width; x++) {
+      const sat = x / Math.max(1, width - 1);
+      const r = Math.round(((1 - sat) * 255 + sat * pure.r) * val);
+      const g = Math.round(((1 - sat) * 255 + sat * pure.g) * val);
+      const b = Math.round(((1 - sat) * 255 + sat * pure.b) * val);
+      const idx = (y * width + x) * 4;
+      data[idx] = r;
+      data[idx + 1] = g;
+      data[idx + 2] = b;
+      data[idx + 3] = 255;
+    }
+  }
+
+  ctx.putImageData(image, 0, 0);
+}
+
+function drawHdHueCanvas(canvas) {
+  if (!canvas) return;
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+
+  const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+  const width = Math.max(1, Math.round(rect.width * dpr));
+  const height = Math.max(1, Math.round(rect.height * dpr));
+
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+  }
+
+  const ctx = canvas.getContext('2d', { alpha: false });
+  if (!ctx) return;
+
+  const image = ctx.createImageData(width, height);
+  const data = image.data;
+
+  for (let x = 0; x < width; x++) {
+    const hue = (x / Math.max(1, width - 1)) * 360;
+    const { r, g, b } = hsvToRgb(hue, 100, 100);
+    for (let y = 0; y < height; y++) {
+      const idx = (y * width + x) * 4;
+      data[idx] = r;
+      data[idx + 1] = g;
+      data[idx + 2] = b;
+      data[idx + 3] = 255;
+    }
+  }
+
+  ctx.putImageData(image, 0, 0);
+}
+
 export function ColorPickerControl({
   value = '#268BFF',
   onChange,
@@ -186,7 +354,7 @@ export function ColorPickerControl({
 }) {
   const normalized = normalizeHex(value, variant === 'background' ? '#FFFFFF' : '#268BFF');
   const [open, setOpen] = useState(false);
-  const [tab, setTab] = useState('spectrum');
+  const [tab, setTab] = useState('grid');
   const [hsv, setHsv] = useState(() => hexToHsv(normalized));
   const [hexDraft, setHexDraft] = useState(normalized);
   const [copied, setCopied] = useState(false);
@@ -196,6 +364,8 @@ export function ColorPickerControl({
   const popoverRef = useRef(null);
   const svAreaRef = useRef(null);
   const hueAreaRef = useRef(null);
+  const svCanvasRef = useRef(null);
+  const hueCanvasRef = useRef(null);
 
   const supportsEyeDropper =
     typeof window !== 'undefined' && typeof window.EyeDropper === 'function';
@@ -211,8 +381,8 @@ export function ColorPickerControl({
   const updatePopoverPosition = useCallback(() => {
     if (!triggerRef.current) return;
     const rect = triggerRef.current.getBoundingClientRect();
-    const popW = 308;
-    const popH = 420;
+    const popW = Math.min(324, window.innerWidth - 24);
+    const popH = 445;
     const margin = 12;
 
     let left = rect.left;
@@ -258,6 +428,15 @@ export function ColorPickerControl({
       window.removeEventListener('scroll', handleReposition, true);
     };
   }, [open, updatePopoverPosition]);
+
+  useEffect(() => {
+    if (!open || tab !== 'spectrum') return;
+    const raf = requestAnimationFrame(() => {
+      drawHdSpectrumCanvas(svCanvasRef.current, hsv.h);
+      drawHdHueCanvas(hueCanvasRef.current);
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [open, tab, hsv.h]);
 
   const commitHex = (nextHex) => {
     const clean = normalizeHex(nextHex, normalized);
@@ -329,15 +508,25 @@ export function ColorPickerControl({
 
   const rgb = useMemo(() => hexToRgb(normalized), [normalized]);
 
+  const hdGridRows = useMemo(() => {
+    const tiers = variant === 'background' ? HD_BACKGROUND_TIERS : HD_ACCENT_TIERS;
+    return [
+      NEUTRAL_HD_ROW,
+      ...tiers.map((tier) =>
+        HD_SPECTRUM_HUES.map((hue) => hslToHex(hue, tier.s, tier.l)),
+      ),
+    ];
+  }, [variant]);
+
   const tonalShades = useMemo(() => {
     return [
-      hsvToHex(hsv.h, Math.min(100, hsv.s + 10), Math.max(22, hsv.v - 38)),
-      hsvToHex(hsv.h, Math.min(100, hsv.s + 5), Math.max(35, hsv.v - 18)),
-      normalized,
-      hsvToHex(hsv.h, Math.max(12, Math.round(hsv.s * 0.55)), Math.min(98, hsv.v + 16)),
-      hsvToHex(hsv.h, Math.max(6, Math.round(hsv.s * 0.2)), 99),
+      hsvToHex(hsv.h, Math.min(100, Math.max(hsv.s, 75)), 34),
+      hsvToHex(hsv.h, Math.min(100, Math.max(hsv.s, 85)), 58),
+      hsvToHex(hsv.h, Math.min(100, Math.max(hsv.s, 92)), 88),
+      hsvToHex(hsv.h, 52, 96),
+      hsvToHex(hsv.h, 18, 99),
     ];
-  }, [hsv, normalized]);
+  }, [hsv.h, hsv.s]);
 
   const swatches =
     variant === 'background' ? BACKGROUND_STUDIO_SWATCHES : ACCENT_STUDIO_SWATCHES;
@@ -346,7 +535,6 @@ export function ColorPickerControl({
       ? DESIGNER_PALETTE_GROUPS.background
       : DESIGNER_PALETTE_GROUPS.accent;
   const huePureColor = hsvToHex(hsv.h, 100, 100);
-  const lightSelected = isLightColor(normalized);
 
   return (
     <>
@@ -378,17 +566,17 @@ export function ColorPickerControl({
             role="dialog"
             aria-label={title}
             style={{ top: popoverPos.top, left: popoverPos.left }}
-            className="fixed z-[90] w-[308px] rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/95 dark:border-white/15 shadow-[0_26px_64px_-14px_rgba(8,13,43,0.4)] dark:shadow-[0_26px_64px_-14px_rgba(0,0,0,0.85)] overflow-hidden select-none"
+            className="fixed z-[90] w-[324px] max-w-[calc(100vw-24px)] rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/95 dark:border-white/15 shadow-[0_26px_64px_-14px_rgba(8,13,43,0.4)] dark:shadow-[0_26px_64px_-14px_rgba(0,0,0,0.85)] overflow-hidden select-none"
           >
             {/* Header */}
             <div className="px-3.5 py-2.5 bg-gradient-to-r from-[#060B28] via-[#0E1952] to-[#132269] text-white flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <span
-                  className="w-4 h-4 rounded-full ring-2 ring-white/50 shrink-0"
+                  className="w-4 h-4 rounded-full ring-2 ring-white/55 shrink-0"
                   style={{ backgroundColor: normalized }}
                 />
                 <span className="font-display text-xs font-bold truncate">{title}</span>
-                <span className="px-1.5 py-0.5 rounded bg-white/12 text-[9.5px] font-mono text-cyan-200 shrink-0">
+                <span className="px-1.5 py-0.5 rounded bg-cyan-400/20 border border-cyan-300/30 text-[9.5px] font-mono font-bold text-cyan-200 shrink-0">
                   HD
                 </span>
               </div>
@@ -403,9 +591,10 @@ export function ColorPickerControl({
             </div>
 
             {/* Studio Mode Tabs */}
-            <div className="px-3.5 pt-2.5 pb-1 bg-slate-50/70 dark:bg-[#081038] border-b border-slate-100 dark:border-white/10">
-              <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-200/65 dark:bg-white/5">
+            <div className="px-3 pt-2.5 pb-1.5 bg-slate-50/75 dark:bg-[#081038] border-b border-slate-100 dark:border-white/10">
+              <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-slate-200/65 dark:bg-white/5">
                 {[
+                  { id: 'grid', label: 'HD Grid', icon: Grid2x2 },
                   { id: 'spectrum', label: 'Spectrum', icon: Sparkles },
                   { id: 'palette', label: 'Palettes', icon: SwatchBook },
                   { id: 'sliders', label: 'RGB / HSL', icon: Sliders },
@@ -414,13 +603,13 @@ export function ColorPickerControl({
                     key={tabId}
                     type="button"
                     onClick={() => setTab(tabId)}
-                    className={`inline-flex items-center justify-center gap-1 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
+                    className={`inline-flex items-center justify-center gap-1 py-1 px-1 rounded-lg text-[10.5px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
                       tab === tabId
                         ? 'bg-white dark:bg-[#13205E] text-[#268BFF] dark:text-[#38D0FF] shadow-2xs'
                         : 'text-slate-600 dark:text-slate-300 hover:text-[#080D2B] dark:hover:text-white'
                     }`}
                   >
-                    <TabIcon className="w-3 h-3" />
+                    <TabIcon className="w-3 h-3 shrink-0" />
                     {tabLabel}
                   </button>
                 ))}
@@ -428,9 +617,81 @@ export function ColorPickerControl({
             </div>
 
             <div className="p-3.5 space-y-3">
+              {tab === 'grid' && (
+                <>
+                  {/* Crystal-Sharp 12x8 HD Color Matrix */}
+                  <div className="p-1.5 rounded-xl bg-slate-100/90 dark:bg-[#060B28] ring-1 ring-slate-200 dark:ring-white/15 space-y-[2px]">
+                    {hdGridRows.map((row, rowIdx) => (
+                      <div key={rowIdx} className="grid grid-cols-12 gap-[2px]">
+                        {row.map((cellHex, cellIdx) => {
+                          const active = normalized === cellHex;
+                          return (
+                            <button
+                              key={`${rowIdx}-${cellIdx}-${cellHex}`}
+                              type="button"
+                              title={cellHex}
+                              aria-label={`Select color ${cellHex}`}
+                              onClick={() => commitHex(cellHex)}
+                              style={{ backgroundColor: cellHex }}
+                              className={`h-[19px] w-full rounded-[3px] transition-transform cursor-pointer flex items-center justify-center ${
+                                active
+                                  ? 'ring-2 ring-[#268BFF] ring-offset-1 ring-offset-white dark:ring-offset-[#060B28] scale-110 z-10'
+                                  : 'hover:scale-[1.15] hover:z-10 hover:ring-1 hover:ring-white/90'
+                              }`}
+                            >
+                              {active && (
+                                <Check
+                                  className={`w-2.5 h-2.5 ${
+                                    isLightColor(cellHex) ? 'text-[#080D2B]' : 'text-white'
+                                  }`}
+                                />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Vivid Shades & Tints Strip */}
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      <span>Vivid Shades &amp; Tints</span>
+                      <span className="font-mono text-slate-500 dark:text-slate-300">
+                        {hsv.h}° · {hsv.s}% · {hsv.v}%
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-5 gap-1.5">
+                      {tonalShades.map((shadeHex, idx) => (
+                        <button
+                          key={`${shadeHex}-${idx}`}
+                          type="button"
+                          title={shadeHex}
+                          onClick={() => commitHex(shadeHex)}
+                          style={{ backgroundColor: shadeHex }}
+                          className={`h-5.5 rounded-md border transition-transform cursor-pointer flex items-center justify-center ${
+                            normalized === shadeHex
+                              ? 'border-[#268BFF] ring-2 ring-[#268BFF]/35 scale-105'
+                              : 'border-slate-300/70 dark:border-white/20 hover:scale-105'
+                          }`}
+                        >
+                          {normalized === shadeHex && (
+                            <Check
+                              className={`w-2.5 h-2.5 ${
+                                isLightColor(shadeHex) ? 'text-[#080D2B]' : 'text-white'
+                              }`}
+                            />
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
+
               {tab === 'spectrum' && (
                 <>
-                  {/* Crisp sRGB HD 2D Saturation / Brightness Canvas */}
+                  {/* Retina HiDPI Pixel-Exact 2D Canvas */}
                   <div
                     ref={svAreaRef}
                     onPointerDown={(e) => {
@@ -442,13 +703,9 @@ export function ColorPickerControl({
                         handleSvPointer(e.clientX, e.clientY);
                       }
                     }}
-                    style={{
-                      backgroundColor: huePureColor,
-                      backgroundImage:
-                        'linear-gradient(to top, #000000 0%, rgba(0, 0, 0, 0) 100%), linear-gradient(to right, #ffffff 0%, rgba(255, 255, 255, 0) 100%)',
-                    }}
                     className="relative h-36 w-full rounded-xl overflow-hidden cursor-crosshair ring-1 ring-slate-300/80 dark:ring-white/20 touch-none"
                   >
+                    <canvas ref={svCanvasRef} className="block w-full h-full" />
                     <span
                       aria-hidden="true"
                       style={{
@@ -456,11 +713,11 @@ export function ColorPickerControl({
                         top: `${100 - hsv.v}%`,
                         backgroundColor: normalized,
                       }}
-                      className="absolute -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full border-2 border-white ring-1 ring-black/40 shadow-md pointer-events-none"
+                      className="absolute -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full border-2 border-white ring-1 ring-black/45 shadow-md pointer-events-none"
                     />
                   </div>
 
-                  {/* Crisp Rainbow Hue Slider */}
+                  {/* HiDPI Pixel-Exact Hue Canvas Bar */}
                   <div
                     ref={hueAreaRef}
                     onPointerDown={(e) => {
@@ -472,46 +729,20 @@ export function ColorPickerControl({
                         handleHuePointer(e.clientX);
                       }
                     }}
-                    style={{
-                      background:
-                        'linear-gradient(90deg, #FF0000 0%, #FFFF00 17%, #00FF00 33%, #00FFFF 50%, #0000FF 67%, #FF00FF 83%, #FF0000 100%)',
-                    }}
                     className="relative h-3.5 w-full rounded-full cursor-pointer ring-1 ring-slate-300/80 dark:ring-white/25 touch-none"
                   >
+                    <canvas
+                      ref={hueCanvasRef}
+                      className="block w-full h-full rounded-full"
+                    />
                     <span
                       aria-hidden="true"
                       style={{
                         left: `${(hsv.h / 360) * 100}%`,
                         backgroundColor: huePureColor,
                       }}
-                      className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full border-2 border-white ring-1 ring-black/35 shadow-md pointer-events-none"
+                      className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full border-2 border-white ring-1 ring-black/40 shadow-md pointer-events-none"
                     />
-                  </div>
-
-                  {/* Live Shades & Tints Row */}
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                      <span>Shades &amp; Tints</span>
-                      <span className="font-mono text-slate-500 dark:text-slate-300">
-                        {hsv.h}° · {hsv.s}% · {hsv.v}%
-                      </span>
-                    </div>
-                    <div className="grid grid-cols-5 gap-1.5">
-                      {tonalShades.map((shadeHex, idx) => (
-                        <button
-                          key={`${shadeHex}-${idx}`}
-                          type="button"
-                          title={`Select ${shadeHex}`}
-                          onClick={() => commitHex(shadeHex)}
-                          style={{ backgroundColor: shadeHex }}
-                          className={`h-5 rounded-md border transition-transform cursor-pointer ${
-                            normalized === shadeHex
-                              ? 'border-[#268BFF] ring-2 ring-[#268BFF]/35 scale-105'
-                              : 'border-slate-300/70 dark:border-white/20 hover:scale-105'
-                          }`}
-                        />
-                      ))}
-                    </div>
                   </div>
 
                   {/* Quick Swatches */}
@@ -525,7 +756,7 @@ export function ColorPickerControl({
                           title={swatch}
                           onClick={() => commitHex(swatch)}
                           style={{ backgroundColor: swatch }}
-                          className={`w-6 h-6 rounded-lg border transition-transform cursor-pointer flex items-center justify-center ${
+                          className={`w-full h-6 rounded-md border transition-transform cursor-pointer flex items-center justify-center ${
                             active
                               ? 'border-[#268BFF] ring-2 ring-[#268BFF]/40 scale-110'
                               : 'border-slate-300/80 dark:border-white/20 hover:scale-105'
@@ -546,7 +777,7 @@ export function ColorPickerControl({
               )}
 
               {tab === 'palette' && (
-                <div className="space-y-3 max-h-[248px] overflow-y-auto clean-scrollbar pr-0.5">
+                <div className="space-y-3 max-h-[244px] overflow-y-auto clean-scrollbar pr-0.5">
                   {paletteGroups.map((group) => (
                     <div key={group.group} className="space-y-1.5">
                       <p className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">
@@ -603,9 +834,24 @@ export function ColorPickerControl({
                       RGB Channels
                     </p>
                     {[
-                      { key: 'r', label: 'Red', value: rgb.r, gradient: `linear-gradient(90deg, rgb(0,${rgb.g},${rgb.b}), rgb(255,${rgb.g},${rgb.b}))` },
-                      { key: 'g', label: 'Green', value: rgb.g, gradient: `linear-gradient(90deg, rgb(${rgb.r},0,${rgb.b}), rgb(${rgb.r},255,${rgb.b}))` },
-                      { key: 'b', label: 'Blue', value: rgb.b, gradient: `linear-gradient(90deg, rgb(${rgb.r},${rgb.g},0), rgb(${rgb.r},${rgb.g},255))` },
+                      {
+                        key: 'r',
+                        label: 'Red',
+                        value: rgb.r,
+                        gradient: `linear-gradient(90deg, rgb(0,${rgb.g},${rgb.b}), rgb(255,${rgb.g},${rgb.b}))`,
+                      },
+                      {
+                        key: 'g',
+                        label: 'Green',
+                        value: rgb.g,
+                        gradient: `linear-gradient(90deg, rgb(${rgb.r},0,${rgb.b}), rgb(${rgb.r},255,${rgb.b}))`,
+                      },
+                      {
+                        key: 'b',
+                        label: 'Blue',
+                        value: rgb.b,
+                        gradient: `linear-gradient(90deg, rgb(${rgb.r},${rgb.g},0), rgb(${rgb.r},${rgb.g},255))`,
+                      },
                     ].map((channel) => (
                       <div key={channel.key} className="space-y-1">
                         <div className="flex items-center justify-between text-[11px]">
@@ -633,7 +879,7 @@ export function ColorPickerControl({
                     ))}
                   </div>
 
-                  {/* HSV Saturation & Brightness Sliders */}
+                  {/* HSV Hue, Saturation & Brightness Sliders */}
                   <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-white/10">
                     <p className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">
                       Saturation &amp; Brightness
