@@ -1368,20 +1368,26 @@ export function BuilderPage() {
                         Accent Color
                       </p>
                       <div className="flex flex-wrap items-center gap-2">
-                        {CUSTOM_ACCENT_PRESETS.map((preset) => (
-                          <button
-                            key={preset.color}
-                            type="button"
-                            title={preset.name}
-                            onClick={() => handleCustomStyleChange('accentColor', preset.color)}
-                            className={`w-6 h-6 rounded-full border-2 transition-transform cursor-pointer ${
-                              activeStyle.accentColor === preset.color
-                                ? 'border-[#060B28] dark:border-white scale-110'
-                                : 'border-white dark:border-white/20'
-                            }`}
-                            style={{ backgroundColor: preset.color }}
-                          />
-                        ))}
+                        {CUSTOM_ACCENT_PRESETS.map((preset) => {
+                          const isSelected = activeStyle.accentColor?.toUpperCase() === preset.color.toUpperCase();
+                          return (
+                            <button
+                              key={preset.color}
+                              type="button"
+                              title={preset.name}
+                              onClick={() => handleCustomStyleChange('accentColor', preset.color)}
+                              className={`w-6.5 h-6.5 rounded-full border-2 transition-all cursor-pointer ${
+                                isSelected
+                                  ? 'border-white ring-2 ring-[#268BFF] scale-115 shadow-md'
+                                  : 'border-white/80 dark:border-white/25 hover:scale-110'
+                              }`}
+                              style={{
+                                backgroundColor: preset.color,
+                                boxShadow: isSelected ? `0 0 12px 1px ${preset.color}88` : undefined,
+                              }}
+                            />
+                          );
+                        })}
                         <ColorPickerControl
                           value={activeStyle.accentColor}
                           onChange={(nextColor) => handleCustomStyleChange('accentColor', nextColor)}
@@ -1397,20 +1403,26 @@ export function BuilderPage() {
                         Resume Background Color
                       </p>
                       <div className="flex flex-wrap items-center gap-2">
-                        {CUSTOM_BG_PRESETS.map((preset) => (
-                          <button
-                            key={preset.color}
-                            type="button"
-                            title={preset.name}
-                            onClick={() => handleCustomStyleChange('backgroundColor', preset.color)}
-                            className={`w-6 h-6 rounded-full border-2 transition-transform cursor-pointer shadow-2xs ${
-                              (activeStyle.backgroundColor || '#FFFFFF') === preset.color
-                                ? 'border-[#268BFF] ring-2 ring-[#268BFF]/35 scale-110'
-                                : 'border-slate-300 dark:border-white/25'
-                            }`}
-                            style={{ backgroundColor: preset.color }}
-                          />
-                        ))}
+                        {CUSTOM_BG_PRESETS.map((preset) => {
+                          const isSelected = (activeStyle.backgroundColor || '#FFFFFF').toUpperCase() === preset.color.toUpperCase();
+                          return (
+                            <button
+                              key={preset.color}
+                              type="button"
+                              title={preset.name}
+                              onClick={() => handleCustomStyleChange('backgroundColor', preset.color)}
+                              className={`w-6.5 h-6.5 rounded-full border-2 transition-all cursor-pointer shadow-2xs ${
+                                isSelected
+                                  ? 'border-[#268BFF] ring-2 ring-[#268BFF]/55 scale-115 shadow-md'
+                                  : 'border-slate-300 dark:border-white/25 hover:scale-110'
+                              }`}
+                              style={{
+                                backgroundColor: preset.color,
+                                boxShadow: isSelected ? '0 0 10px 1px rgba(38,139,255,0.4)' : undefined,
+                              }}
+                            />
+                          );
+                        })}
                         <ColorPickerControl
                           value={activeStyle.backgroundColor || '#FFFFFF'}
                           onChange={(nextColor) =>

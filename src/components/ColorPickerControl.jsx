@@ -33,23 +33,23 @@ const HD_SPECTRUM_HUES = [
 ];
 
 const HD_ACCENT_TIERS = [
-  { s: 94, l: 91 },
-  { s: 95, l: 80 },
-  { s: 96, l: 66 },
-  { s: 98, l: 52 },
-  { s: 94, l: 42 },
-  { s: 90, l: 32 },
-  { s: 84, l: 21 },
+  { s: 100, l: 91 },
+  { s: 100, l: 79 },
+  { s: 100, l: 64 },
+  { s: 100, l: 50 },
+  { s: 98, l: 41 },
+  { s: 94, l: 31 },
+  { s: 88, l: 20 },
 ];
 
 const HD_BACKGROUND_TIERS = [
-  { s: 92, l: 96 },
-  { s: 92, l: 90 },
-  { s: 92, l: 80 },
-  { s: 95, l: 64 },
-  { s: 94, l: 48 },
-  { s: 88, l: 34 },
-  { s: 82, l: 20 },
+  { s: 96, l: 96 },
+  { s: 96, l: 90 },
+  { s: 96, l: 80 },
+  { s: 100, l: 64 },
+  { s: 98, l: 48 },
+  { s: 92, l: 34 },
+  { s: 86, l: 20 },
 ];
 
 const ACCENT_STUDIO_SWATCHES = [
@@ -276,7 +276,7 @@ function drawHdSpectrumCanvas(canvas, hue) {
   const rect = canvas.getBoundingClientRect();
   if (!rect.width || !rect.height) return;
 
-  const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+  const dpr = Math.max(2, Math.min(3, window.devicePixelRatio || 2));
   const width = Math.max(1, Math.round(rect.width * dpr));
   const height = Math.max(1, Math.round(rect.height * dpr));
 
@@ -315,7 +315,7 @@ function drawHdHueCanvas(canvas) {
   const rect = canvas.getBoundingClientRect();
   if (!rect.width || !rect.height) return;
 
-  const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+  const dpr = Math.max(2, Math.min(3, window.devicePixelRatio || 2));
   const width = Math.max(1, Math.round(rect.width * dpr));
   const height = Math.max(1, Math.round(rect.height * dpr));
 
@@ -572,11 +572,14 @@ export function ColorPickerControl({
             <div className="px-3.5 py-2.5 bg-gradient-to-r from-[#060B28] via-[#0E1952] to-[#132269] text-white flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <span
-                  className="w-4 h-4 rounded-full ring-2 ring-white/55 shrink-0"
-                  style={{ backgroundColor: normalized }}
+                  className="w-4.5 h-4.5 rounded-full ring-2 ring-white shrink-0"
+                  style={{
+                    backgroundColor: normalized,
+                    boxShadow: `0 0 12px 1px ${normalized}`,
+                  }}
                 />
                 <span className="font-display text-xs font-bold truncate">{title}</span>
-                <span className="px-1.5 py-0.5 rounded bg-cyan-400/20 border border-cyan-300/30 text-[9.5px] font-mono font-bold text-cyan-200 shrink-0">
+                <span className="px-1.5 py-0.5 rounded bg-cyan-400/25 border border-cyan-300/40 text-[9.5px] font-mono font-bold text-cyan-200 shrink-0">
                   HD
                 </span>
               </div>
@@ -632,11 +635,14 @@ export function ColorPickerControl({
                               title={cellHex}
                               aria-label={`Select color ${cellHex}`}
                               onClick={() => commitHex(cellHex)}
-                              style={{ backgroundColor: cellHex }}
-                              className={`h-[19px] w-full rounded-[3px] transition-transform cursor-pointer flex items-center justify-center ${
+                              style={{
+                                backgroundColor: cellHex,
+                                boxShadow: active ? `0 0 10px 1px ${cellHex}` : undefined,
+                              }}
+                              className={`h-[20px] w-full rounded-[3px] transition-transform cursor-pointer flex items-center justify-center ${
                                 active
-                                  ? 'ring-2 ring-[#268BFF] ring-offset-1 ring-offset-white dark:ring-offset-[#060B28] scale-110 z-10'
-                                  : 'hover:scale-[1.15] hover:z-10 hover:ring-1 hover:ring-white/90'
+                                  ? 'ring-2 ring-white outline outline-2 outline-[#268BFF] scale-[1.15] z-20'
+                                  : 'hover:scale-[1.18] hover:z-10 hover:ring-2 hover:ring-white'
                               }`}
                             >
                               {active && (
@@ -668,11 +674,17 @@ export function ColorPickerControl({
                           type="button"
                           title={shadeHex}
                           onClick={() => commitHex(shadeHex)}
-                          style={{ backgroundColor: shadeHex }}
-                          className={`h-5.5 rounded-md border transition-transform cursor-pointer flex items-center justify-center ${
+                          style={{
+                            backgroundColor: shadeHex,
+                            boxShadow:
+                              normalized === shadeHex
+                                ? `0 0 10px 0px ${shadeHex}`
+                                : undefined,
+                          }}
+                          className={`h-6 rounded-md border transition-transform cursor-pointer flex items-center justify-center ${
                             normalized === shadeHex
-                              ? 'border-[#268BFF] ring-2 ring-[#268BFF]/35 scale-105'
-                              : 'border-slate-300/70 dark:border-white/20 hover:scale-105'
+                              ? 'border-white ring-2 ring-[#268BFF] scale-105 shadow-sm'
+                              : 'border-slate-300/70 dark:border-white/20 hover:scale-105 hover:ring-1 hover:ring-[#268BFF]/60'
                           }`}
                         >
                           {normalized === shadeHex && (
@@ -933,8 +945,11 @@ export function ColorPickerControl({
               {/* Bottom Hex + Eyedropper + Copy + Done */}
               <div className="flex items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-white/10">
                 <span
-                  className="w-7 h-7 rounded-lg border border-slate-300/80 dark:border-white/20 shrink-0 shadow-2xs"
-                  style={{ backgroundColor: normalized }}
+                  className="w-7.5 h-7.5 rounded-lg border-2 border-white ring-1 ring-slate-300/80 dark:ring-white/25 shrink-0"
+                  style={{
+                    backgroundColor: normalized,
+                    boxShadow: `0 0 12px 0px ${normalized}80`,
+                  }}
                 />
                 <input
                   type="text"

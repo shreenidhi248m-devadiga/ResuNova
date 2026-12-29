@@ -2235,8 +2235,8 @@ export function HelpSupportView() {
                       setOpenIndex(0);
                     }}
                     className={`px-3 py-1 rounded-full text-[11.5px] font-semibold border transition-all cursor-pointer ${active
-                        ? 'bg-gradient-to-r from-[#743BFF] to-[#268BFF] text-white border-transparent shadow-xs'
-                        : 'bg-slate-50 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/15 hover:border-[#268BFF]/45 hover:text-[#268BFF]'
+                      ? 'bg-gradient-to-r from-[#743BFF] to-[#268BFF] text-white border-transparent shadow-xs'
+                      : 'bg-slate-50 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/15 hover:border-[#268BFF]/45 hover:text-[#268BFF]'
                       }`}
                   >
                     {cat}
@@ -2265,8 +2265,8 @@ export function HelpSupportView() {
                   <div
                     key={item.q}
                     className={`rounded-2xl border transition-all overflow-hidden ${isOpen
-                        ? 'bg-gradient-to-br from-[#F7F9FF] via-white to-[#EFF6FF] dark:from-[#0F1B54] dark:via-[#0D174A] dark:to-[#09123B] border-[#268BFF]/40 shadow-[0_8px_22px_-12px_rgba(38,139,255,0.3)]'
-                        : 'bg-white dark:bg-[#0B1442] border-slate-200/85 dark:border-white/12 hover:border-[#268BFF]/35'
+                      ? 'bg-gradient-to-br from-[#F7F9FF] via-white to-[#EFF6FF] dark:from-[#0F1B54] dark:via-[#0D174A] dark:to-[#09123B] border-[#268BFF]/40 shadow-[0_8px_22px_-12px_rgba(38,139,255,0.3)]'
+                      : 'bg-white dark:bg-[#0B1442] border-slate-200/85 dark:border-white/12 hover:border-[#268BFF]/35'
                       }`}
                   >
                     <button
@@ -2556,8 +2556,8 @@ export function CreateResumeView({ onCreateResume, onPreviewTemplate }) {
                     type="button"
                     onClick={() => setCustomStyle((prev) => ({ ...prev, headerStyle: opt.id }))}
                     className={`px-2 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${customStyle.headerStyle === opt.id
-                        ? 'bg-[#268BFF] text-white border-transparent'
-                        : 'bg-slate-50 dark:bg-[#081038] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/15'
+                      ? 'bg-[#268BFF] text-white border-transparent'
+                      : 'bg-slate-50 dark:bg-[#081038] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/15'
                       }`}
                   >
                     {opt.label}
@@ -2606,28 +2606,25 @@ export function CreateResumeView({ onCreateResume, onPreviewTemplate }) {
               Accent Color
             </p>
             <div className="flex flex-wrap items-center gap-2">
-              {CUSTOM_ACCENT_PRESETS.map((preset) => (
-                <button
-                  key={preset.color}
-                  type="button"
-                  title={preset.name}
-                  onClick={() => setCustomStyle((prev) => ({ ...prev, accentColor: preset.color }))}
-                  className={`w-7 h-7 rounded-full border-2 transition-transform cursor-pointer ${customStyle.accentColor === preset.color
-                      ? 'border-[#080D2B] dark:border-white scale-110'
-                      : 'border-white dark:border-white/20'
-                    }`}
-                  style={{ backgroundColor: preset.color }}
-                />
-              ))}
-              <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-50 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
-                <input
-                  type="color"
-                  value={customStyle.accentColor}
-                  onChange={(e) => setCustomStyle((prev) => ({ ...prev, accentColor: e.target.value }))}
-                  className="w-4 h-4 rounded border-0 bg-transparent cursor-pointer p-0"
-                />
-                Custom
-              </label>
+              {CUSTOM_ACCENT_PRESETS.map((preset) => {
+                const isSelected = customStyle.accentColor?.toUpperCase() === preset.color.toUpperCase();
+                return (
+                  <button
+                    key={preset.color}
+                    type="button"
+                    title={preset.name}
+                    onClick={() => setCustomStyle((prev) => ({ ...prev, accentColor: preset.color }))}
+                    className={`w-7 h-7 rounded-full border-2 transition-all cursor-pointer ${isSelected
+                      ? 'border-white ring-2 ring-[#268BFF] scale-115 shadow-md'
+                      : 'border-white/80 dark:border-white/25 hover:scale-110'
+                      }`}
+                    style={{
+                      backgroundColor: preset.color,
+                      boxShadow: isSelected ? `0 0 14px 1px ${preset.color}88` : undefined,
+                    }}
+                  />
+                );
+              })}
               <ColorPickerControl
                 value={customStyle.accentColor}
                 onChange={(nextColor) =>
@@ -2645,28 +2642,25 @@ export function CreateResumeView({ onCreateResume, onPreviewTemplate }) {
               Background Color
             </p>
             <div className="flex flex-wrap items-center gap-2">
-              {CUSTOM_BG_PRESETS.map((preset) => (
-                <button
-                  key={preset.color}
-                  type="button"
-                  title={preset.name}
-                  onClick={() => setCustomStyle((prev) => ({ ...prev, backgroundColor: preset.color }))}
-                  className={`w-7 h-7 rounded-full border-2 transition-transform cursor-pointer shadow-2xs ${(customStyle.backgroundColor || '#FFFFFF') === preset.color
-                      ? 'border-[#268BFF] ring-2 ring-[#268BFF]/35 scale-110'
-                      : 'border-slate-300 dark:border-white/25'
-                    }`}
-                  style={{ backgroundColor: preset.color }}
-                />
-              ))}
-              <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-50 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
-                <input
-                  type="color"
-                  value={customStyle.backgroundColor || '#FFFFFF'}
-                  onChange={(e) => setCustomStyle((prev) => ({ ...prev, backgroundColor: e.target.value }))}
-                  className="w-4 h-4 rounded border-0 bg-transparent cursor-pointer p-0"
-                />
-                Custom
-              </label>
+              {CUSTOM_BG_PRESETS.map((preset) => {
+                const isSelected = (customStyle.backgroundColor || '#FFFFFF').toUpperCase() === preset.color.toUpperCase();
+                return (
+                  <button
+                    key={preset.color}
+                    type="button"
+                    title={preset.name}
+                    onClick={() => setCustomStyle((prev) => ({ ...prev, backgroundColor: preset.color }))}
+                    className={`w-7 h-7 rounded-full border-2 transition-all cursor-pointer shadow-2xs ${isSelected
+                      ? 'border-[#268BFF] ring-2 ring-[#268BFF]/55 scale-115 shadow-md'
+                      : 'border-slate-300 dark:border-white/25 hover:scale-110'
+                      }`}
+                    style={{
+                      backgroundColor: preset.color,
+                      boxShadow: isSelected ? '0 0 12px 1px rgba(38,139,255,0.4)' : undefined,
+                    }}
+                  />
+                );
+              })}
               <ColorPickerControl
                 value={customStyle.backgroundColor || '#FFFFFF'}
                 onChange={(nextColor) =>
@@ -2693,8 +2687,8 @@ export function CreateResumeView({ onCreateResume, onPreviewTemplate }) {
                       setVisibleSections((prev) => ({ ...prev, [sec.key]: !prev[sec.key] }))
                     }
                     className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border cursor-pointer ${on
-                        ? 'bg-[#268BFF]/12 border-[#268BFF]/40 text-[#268BFF] dark:text-[#38D0FF]'
-                        : 'bg-slate-50 dark:bg-[#081038] border-slate-200 dark:border-white/15 text-slate-400 line-through'
+                      ? 'bg-[#268BFF]/12 border-[#268BFF]/40 text-[#268BFF] dark:text-[#38D0FF]'
+                      : 'bg-slate-50 dark:bg-[#081038] border-slate-200 dark:border-white/15 text-slate-400 line-through'
                       }`}
                   >
                     {on && <Check className="w-3 h-3" />}
