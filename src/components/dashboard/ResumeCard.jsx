@@ -157,19 +157,6 @@ export function ResumeCard({
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
                 {isCompleted ? 'Mark In Progress' : 'Mark Complete'}
               </button>
-              <div className="my-1 border-t border-slate-100 dark:border-white/10" />
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setMenuOpen(false);
-                  onDelete(resume);
-                }}
-                className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                Delete
-              </button>
             </div>
           )}
         </div>
