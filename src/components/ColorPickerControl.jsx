@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, Pipette, X } from 'lucide-react';
+import { Check, Copy, Pipette, Sliders, Sparkles, SwatchBook, X } from 'lucide-react';
 
 const ACCENT_STUDIO_SWATCHES = [
   '#268BFF', '#0EA5E9', '#38C8FF', '#0284C7',
@@ -16,15 +16,75 @@ const BACKGROUND_STUDIO_SWATCHES = [
   '#F6F4FF', '#F3E8FF', '#ECFDF5', '#0B1442',
 ];
 
+const DESIGNER_PALETTE_GROUPS = {
+  accent: [
+    {
+      group: 'ResuNova Signature',
+      colors: [
+        { name: 'Electric Blue', hex: '#268BFF' },
+        { name: 'Royal Violet', hex: '#743BFF' },
+        { name: 'Cyan Glow', hex: '#06B6D4' },
+        { name: 'Midnight Navy', hex: '#0F172A' },
+      ],
+    },
+    {
+      group: 'Corporate & Executive',
+      colors: [
+        { name: 'Cobalt', hex: '#1D4ED8' },
+        { name: 'Indigo', hex: '#4338CA' },
+        { name: 'Forest Emerald', hex: '#047857' },
+        { name: 'Burgundy', hex: '#9F1239' },
+      ],
+    },
+    {
+      group: 'Vibrant Creative',
+      colors: [
+        { name: 'Crimson', hex: '#E11D48' },
+        { name: 'Tangerine', hex: '#EA580C' },
+        { name: 'Amber Gold', hex: '#D97706' },
+        { name: 'Magenta', hex: '#C026D3' },
+      ],
+    },
+  ],
+  background: [
+    {
+      group: 'Crisp Paper Whites',
+      colors: [
+        { name: 'Pure White', hex: '#FFFFFF' },
+        { name: 'Snow Tint', hex: '#F8FAFC' },
+        { name: 'Cool Mist', hex: '#F1F5F9' },
+        { name: 'Warm Ivory', hex: '#FFFDF7' },
+      ],
+    },
+    {
+      group: 'Soft Pastel Tints',
+      colors: [
+        { name: 'Ice Blue', hex: '#EFF6FF' },
+        { name: 'Soft Lavender', hex: '#F5F3FF' },
+        { name: 'Mint Cream', hex: '#ECFDF5' },
+        { name: 'Rose Blush', hex: '#FFF1F2' },
+      ],
+    },
+    {
+      group: 'Bold Studio Surfaces',
+      colors: [
+        { name: 'Champagne', hex: '#FEF9C3' },
+        { name: 'Slate Tint', hex: '#E2E8F0' },
+        { name: 'Deep Navy', hex: '#0B1442' },
+        { name: 'Obsidian', hex: '#0F172A' },
+      ],
+    },
+  ],
+};
+
 function normalizeHex(input, fallback = '#268BFF') {
   const raw = String(input || '').trim().replace(/^#/, '');
   if (/^[0-9a-fA-F]{3}$/.test(raw)) {
-    const expanded = raw
+    return `#${raw
       .split('')
       .map((c) => c + c)
       .join('')
-      .toUpperCase();
-    return `#${expanded}`;
+      .toUpperCase()}`;
   }
   if (/^[0-9a-fA-F]{6}$/.test(raw)) {
     return `#${raw.toUpperCase()}`;
@@ -32,11 +92,29 @@ function normalizeHex(input, fallback = '#268BFF') {
   return fallback;
 }
 
-function hexToHsv(hex) {
+function hexToRgb(hex) {
   const clean = normalizeHex(hex).slice(1);
-  const r = parseInt(clean.slice(0, 2), 16) / 255;
-  const g = parseInt(clean.slice(2, 4), 16) / 255;
-  const b = parseInt(clean.slice(4, 6), 16) / 255;
+  return {
+    r: parseInt(clean.slice(0, 2), 16),
+    g: parseInt(clean.slice(2, 4), 16),
+    b: parseInt(clean.slice(4, 6), 16),
+  };
+}
+
+function rgbToHex(r, g, b) {
+  const clamp = (n) =>
+    Math.max(0, Math.min(255, Math.round(n)))
+      .toString(16)
+      .padStart(2, '0')
+      .toUpperCase();
+  return `#${clamp(r)}${clamp(g)}${clamp(b)}`;
+}
+
+function hexToHsv(hex) {
+  const { r: ri, g: gi, b: bi } = hexToRgb(hex);
+  const r = ri / 255;
+  const g = gi / 255;
+  const b = bi / 255;
 
   const max = Math.max(r, g, b);
   const min = Math.min(r, g, b);
@@ -44,13 +122,9 @@ function hexToHsv(hex) {
 
   let h = 0;
   if (delta !== 0) {
-    if (max === r) {
-      h = ((g - b) / delta) % 6;
-    } else if (max === g) {
-      h = (b - r) / delta + 2;
-    } else {
-      h = (r - g) / delta + 4;
-    }
+    if (max === r) h = ((g - b) / delta) % 6;
+    else if (max === g) h = (b - r) / delta + 2;
+    else h = (r - g) / delta + 4;
     h = Math.round(h * 60);
     if (h < 0) h += 360;
   }
@@ -94,13 +168,13 @@ function hsvToHex(h, s, v) {
     b1 = x;
   }
 
-  const toHex = (n) =>
-    Math.round((n + m) * 255)
-      .toString(16)
-      .padStart(2, '0')
-      .toUpperCase();
+  return rgbToHex((r1 + m) * 255, (g1 + m) * 255, (b1 + m) * 255);
+}
 
-  return `#${toHex(r1)}${toHex(g1)}${toHex(b1)}`;
+function isLightColor(hex) {
+  const { r, g, b } = hexToRgb(hex);
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance > 0.62;
 }
 
 export function ColorPickerControl({
@@ -112,14 +186,19 @@ export function ColorPickerControl({
 }) {
   const normalized = normalizeHex(value, variant === 'background' ? '#FFFFFF' : '#268BFF');
   const [open, setOpen] = useState(false);
+  const [tab, setTab] = useState('spectrum');
   const [hsv, setHsv] = useState(() => hexToHsv(normalized));
   const [hexDraft, setHexDraft] = useState(normalized);
+  const [copied, setCopied] = useState(false);
   const [popoverPos, setPopoverPos] = useState({ top: 0, left: 0 });
 
   const triggerRef = useRef(null);
   const popoverRef = useRef(null);
   const svAreaRef = useRef(null);
   const hueAreaRef = useRef(null);
+
+  const supportsEyeDropper =
+    typeof window !== 'undefined' && typeof window.EyeDropper === 'function';
 
   useEffect(() => {
     setHexDraft(normalized);
@@ -132,8 +211,8 @@ export function ColorPickerControl({
   const updatePopoverPosition = useCallback(() => {
     if (!triggerRef.current) return;
     const rect = triggerRef.current.getBoundingClientRect();
-    const popW = 286;
-    const popH = 345;
+    const popW = 308;
+    const popH = 420;
     const margin = 12;
 
     let left = rect.left;
@@ -180,6 +259,13 @@ export function ColorPickerControl({
     };
   }, [open, updatePopoverPosition]);
 
+  const commitHex = (nextHex) => {
+    const clean = normalizeHex(nextHex, normalized);
+    setHsv(hexToHsv(clean));
+    setHexDraft(clean);
+    onChange(clean);
+  };
+
   const applyHsv = (nextHsv) => {
     setHsv(nextHsv);
     const nextHex = hsvToHex(nextHsv.h, nextHsv.s, nextHsv.v);
@@ -214,15 +300,53 @@ export function ColorPickerControl({
     setHexDraft(raw);
     const cleaned = raw.trim().replace(/^#/, '');
     if (/^[0-9a-fA-F]{6}$/.test(cleaned)) {
-      const fullHex = `#${cleaned.toUpperCase()}`;
-      setHsv(hexToHsv(fullHex));
-      onChange(fullHex);
+      commitHex(`#${cleaned}`);
     }
   };
 
+  const handleCopyHex = async () => {
+    try {
+      await navigator.clipboard.writeText(normalized);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    } catch {
+      // Ignore clipboard failures
+    }
+  };
+
+  const handleNativeEyeDropper = async () => {
+    if (!supportsEyeDropper) return;
+    try {
+      const eyeDropper = new window.EyeDropper();
+      const result = await eyeDropper.open();
+      if (result?.sRGBHex) {
+        commitHex(result.sRGBHex);
+      }
+    } catch {
+      // User cancelled eyedropper
+    }
+  };
+
+  const rgb = useMemo(() => hexToRgb(normalized), [normalized]);
+
+  const tonalShades = useMemo(() => {
+    return [
+      hsvToHex(hsv.h, Math.min(100, hsv.s + 10), Math.max(22, hsv.v - 38)),
+      hsvToHex(hsv.h, Math.min(100, hsv.s + 5), Math.max(35, hsv.v - 18)),
+      normalized,
+      hsvToHex(hsv.h, Math.max(12, Math.round(hsv.s * 0.55)), Math.min(98, hsv.v + 16)),
+      hsvToHex(hsv.h, Math.max(6, Math.round(hsv.s * 0.2)), 99),
+    ];
+  }, [hsv, normalized]);
+
   const swatches =
     variant === 'background' ? BACKGROUND_STUDIO_SWATCHES : ACCENT_STUDIO_SWATCHES;
+  const paletteGroups =
+    variant === 'background'
+      ? DESIGNER_PALETTE_GROUPS.background
+      : DESIGNER_PALETTE_GROUPS.accent;
   const huePureColor = hsvToHex(hsv.h, 100, 100);
+  const lightSelected = isLightColor(normalized);
 
   return (
     <>
@@ -254,16 +378,19 @@ export function ColorPickerControl({
             role="dialog"
             aria-label={title}
             style={{ top: popoverPos.top, left: popoverPos.left }}
-            className="fixed z-[90] w-[286px] rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/90 dark:border-white/15 shadow-[0_24px_60px_-14px_rgba(8,13,43,0.35)] dark:shadow-[0_24px_60px_-14px_rgba(0,0,0,0.8)] overflow-hidden select-none"
+            className="fixed z-[90] w-[308px] rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/95 dark:border-white/15 shadow-[0_26px_64px_-14px_rgba(8,13,43,0.4)] dark:shadow-[0_26px_64px_-14px_rgba(0,0,0,0.85)] overflow-hidden select-none"
           >
             {/* Header */}
-            <div className="px-3.5 py-2.5 bg-gradient-to-r from-[#080D2B] via-[#0F1B57] to-[#132269] text-white flex items-center justify-between gap-2">
+            <div className="px-3.5 py-2.5 bg-gradient-to-r from-[#060B28] via-[#0E1952] to-[#132269] text-white flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <span
-                  className="w-4 h-4 rounded-full ring-2 ring-white/40 shrink-0"
+                  className="w-4 h-4 rounded-full ring-2 ring-white/50 shrink-0"
                   style={{ backgroundColor: normalized }}
                 />
                 <span className="font-display text-xs font-bold truncate">{title}</span>
+                <span className="px-1.5 py-0.5 rounded bg-white/12 text-[9.5px] font-mono text-cyan-200 shrink-0">
+                  HD
+                </span>
               </div>
               <button
                 type="button"
@@ -275,124 +402,292 @@ export function ColorPickerControl({
               </button>
             </div>
 
+            {/* Studio Mode Tabs */}
+            <div className="px-3.5 pt-2.5 pb-1 bg-slate-50/70 dark:bg-[#081038] border-b border-slate-100 dark:border-white/10">
+              <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-200/65 dark:bg-white/5">
+                {[
+                  { id: 'spectrum', label: 'Spectrum', icon: Sparkles },
+                  { id: 'palette', label: 'Palettes', icon: SwatchBook },
+                  { id: 'sliders', label: 'RGB / HSL', icon: Sliders },
+                ].map(({ id: tabId, label: tabLabel, icon: TabIcon }) => (
+                  <button
+                    key={tabId}
+                    type="button"
+                    onClick={() => setTab(tabId)}
+                    className={`inline-flex items-center justify-center gap-1 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
+                      tab === tabId
+                        ? 'bg-white dark:bg-[#13205E] text-[#268BFF] dark:text-[#38D0FF] shadow-2xs'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-[#080D2B] dark:hover:text-white'
+                    }`}
+                  >
+                    <TabIcon className="w-3 h-3" />
+                    {tabLabel}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div className="p-3.5 space-y-3">
-              {/* 2D Saturation / Brightness Canvas */}
-              <div
-                ref={svAreaRef}
-                onPointerDown={(e) => {
-                  e.currentTarget.setPointerCapture(e.pointerId);
-                  handleSvPointer(e.clientX, e.clientY);
-                }}
-                onPointerMove={(e) => {
-                  if (e.buttons === 1) {
-                    handleSvPointer(e.clientX, e.clientY);
-                  }
-                }}
-                style={{ backgroundColor: huePureColor }}
-                className="relative h-36 w-full rounded-xl overflow-hidden cursor-crosshair ring-1 ring-slate-200/80 dark:ring-white/15 touch-none"
-              >
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-r from-white to-transparent"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-black to-transparent"
-                />
-                <span
-                  aria-hidden="true"
-                  style={{
-                    left: `${hsv.s}%`,
-                    top: `${100 - hsv.v}%`,
-                    backgroundColor: normalized,
-                  }}
-                  className="absolute -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full border-2 border-white shadow-[0_2px_6px_rgba(0,0,0,0.45)] pointer-events-none"
-                />
-              </div>
-
-              {/* Rainbow Hue Slider */}
-              <div className="space-y-1">
-                <div
-                  ref={hueAreaRef}
-                  onPointerDown={(e) => {
-                    e.currentTarget.setPointerCapture(e.pointerId);
-                    handleHuePointer(e.clientX);
-                  }}
-                  onPointerMove={(e) => {
-                    if (e.buttons === 1) {
-                      handleHuePointer(e.clientX);
-                    }
-                  }}
-                  style={{
-                    background:
-                      'linear-gradient(90deg, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%)',
-                  }}
-                  className="relative h-3.5 w-full rounded-full cursor-pointer ring-1 ring-slate-200 dark:ring-white/20 touch-none"
-                >
-                  <span
-                    aria-hidden="true"
-                    style={{
-                      left: `${(hsv.h / 360) * 100}%`,
-                      backgroundColor: huePureColor,
+              {tab === 'spectrum' && (
+                <>
+                  {/* Crisp sRGB HD 2D Saturation / Brightness Canvas */}
+                  <div
+                    ref={svAreaRef}
+                    onPointerDown={(e) => {
+                      e.currentTarget.setPointerCapture(e.pointerId);
+                      handleSvPointer(e.clientX, e.clientY);
                     }}
-                    className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full border-2 border-white shadow-[0_2px_6px_rgba(0,0,0,0.4)] pointer-events-none"
-                  />
-                </div>
-              </div>
-
-              {/* Quick Palette Grid */}
-              <div className="grid grid-cols-8 gap-1.5">
-                {swatches.map((swatch) => {
-                  const active = normalized === swatch;
-                  return (
-                    <button
-                      key={swatch}
-                      type="button"
-                      title={swatch}
-                      onClick={() => {
-                        setHsv(hexToHsv(swatch));
-                        setHexDraft(swatch);
-                        onChange(swatch);
+                    onPointerMove={(e) => {
+                      if (e.buttons === 1) {
+                        handleSvPointer(e.clientX, e.clientY);
+                      }
+                    }}
+                    style={{
+                      backgroundColor: huePureColor,
+                      backgroundImage:
+                        'linear-gradient(to top, #000000 0%, rgba(0, 0, 0, 0) 100%), linear-gradient(to right, #ffffff 0%, rgba(255, 255, 255, 0) 100%)',
+                    }}
+                    className="relative h-36 w-full rounded-xl overflow-hidden cursor-crosshair ring-1 ring-slate-300/80 dark:ring-white/20 touch-none"
+                  >
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        left: `${hsv.s}%`,
+                        top: `${100 - hsv.v}%`,
+                        backgroundColor: normalized,
                       }}
-                      style={{ backgroundColor: swatch }}
-                      className={`w-6 h-6 rounded-lg border transition-transform cursor-pointer flex items-center justify-center ${
-                        active
-                          ? 'border-[#268BFF] ring-2 ring-[#268BFF]/40 scale-110'
-                          : 'border-slate-300/80 dark:border-white/20 hover:scale-105'
-                      }`}
-                    >
-                      {active && (
-                        <Check
-                          className={`w-3 h-3 ${
-                            swatch === '#FFFFFF' ||
-                            swatch === '#F8FAFC' ||
-                            swatch === '#FFFBEB' ||
-                            swatch === '#F0F7FF' ||
-                            swatch === '#F6F4FF' ||
-                            swatch === '#ECFDF5' ||
-                            swatch === '#F1F5F9' ||
-                            swatch === '#FEF3C7' ||
-                            swatch === '#FFF1F2' ||
-                            swatch === '#FDF2F8' ||
-                            swatch === '#EFF6FF' ||
-                            swatch === '#E0F2FE' ||
-                            swatch === '#F0FDFA' ||
-                            swatch === '#F3E8FF' ||
-                            swatch === '#E2E8F0'
-                              ? 'text-[#080D2B]'
-                              : 'text-white'
+                      className="absolute -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full border-2 border-white ring-1 ring-black/40 shadow-md pointer-events-none"
+                    />
+                  </div>
+
+                  {/* Crisp Rainbow Hue Slider */}
+                  <div
+                    ref={hueAreaRef}
+                    onPointerDown={(e) => {
+                      e.currentTarget.setPointerCapture(e.pointerId);
+                      handleHuePointer(e.clientX);
+                    }}
+                    onPointerMove={(e) => {
+                      if (e.buttons === 1) {
+                        handleHuePointer(e.clientX);
+                      }
+                    }}
+                    style={{
+                      background:
+                        'linear-gradient(90deg, #FF0000 0%, #FFFF00 17%, #00FF00 33%, #00FFFF 50%, #0000FF 67%, #FF00FF 83%, #FF0000 100%)',
+                    }}
+                    className="relative h-3.5 w-full rounded-full cursor-pointer ring-1 ring-slate-300/80 dark:ring-white/25 touch-none"
+                  >
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        left: `${(hsv.h / 360) * 100}%`,
+                        backgroundColor: huePureColor,
+                      }}
+                      className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full border-2 border-white ring-1 ring-black/35 shadow-md pointer-events-none"
+                    />
+                  </div>
+
+                  {/* Live Shades & Tints Row */}
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      <span>Shades &amp; Tints</span>
+                      <span className="font-mono text-slate-500 dark:text-slate-300">
+                        {hsv.h}° · {hsv.s}% · {hsv.v}%
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-5 gap-1.5">
+                      {tonalShades.map((shadeHex, idx) => (
+                        <button
+                          key={`${shadeHex}-${idx}`}
+                          type="button"
+                          title={`Select ${shadeHex}`}
+                          onClick={() => commitHex(shadeHex)}
+                          style={{ backgroundColor: shadeHex }}
+                          className={`h-5 rounded-md border transition-transform cursor-pointer ${
+                            normalized === shadeHex
+                              ? 'border-[#268BFF] ring-2 ring-[#268BFF]/35 scale-105'
+                              : 'border-slate-300/70 dark:border-white/20 hover:scale-105'
                           }`}
                         />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
+                      ))}
+                    </div>
+                  </div>
 
-              {/* Hex Input + Done */}
-              <div className="flex items-center gap-2 pt-1 border-t border-slate-100 dark:border-white/10">
+                  {/* Quick Swatches */}
+                  <div className="grid grid-cols-8 gap-1.5">
+                    {swatches.map((swatch) => {
+                      const active = normalized === swatch;
+                      return (
+                        <button
+                          key={swatch}
+                          type="button"
+                          title={swatch}
+                          onClick={() => commitHex(swatch)}
+                          style={{ backgroundColor: swatch }}
+                          className={`w-6 h-6 rounded-lg border transition-transform cursor-pointer flex items-center justify-center ${
+                            active
+                              ? 'border-[#268BFF] ring-2 ring-[#268BFF]/40 scale-110'
+                              : 'border-slate-300/80 dark:border-white/20 hover:scale-105'
+                          }`}
+                        >
+                          {active && (
+                            <Check
+                              className={`w-3 h-3 ${
+                                isLightColor(swatch) ? 'text-[#080D2B]' : 'text-white'
+                              }`}
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
+
+              {tab === 'palette' && (
+                <div className="space-y-3 max-h-[248px] overflow-y-auto clean-scrollbar pr-0.5">
+                  {paletteGroups.map((group) => (
+                    <div key={group.group} className="space-y-1.5">
+                      <p className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">
+                        {group.group}
+                      </p>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {group.colors.map((item) => {
+                          const active = normalized === item.hex;
+                          return (
+                            <button
+                              key={item.hex}
+                              type="button"
+                              onClick={() => commitHex(item.hex)}
+                              className={`flex items-center gap-2 p-2 rounded-xl border text-left transition-all cursor-pointer ${
+                                active
+                                  ? 'border-[#268BFF] bg-[#268BFF]/10 ring-1 ring-[#268BFF]/30'
+                                  : 'border-slate-200/80 dark:border-white/10 bg-slate-50/60 dark:bg-[#081038] hover:border-[#268BFF]/45'
+                              }`}
+                            >
+                              <span
+                                className="w-5 h-5 rounded-md border border-slate-300/70 dark:border-white/20 shrink-0 flex items-center justify-center"
+                                style={{ backgroundColor: item.hex }}
+                              >
+                                {active && (
+                                  <Check
+                                    className={`w-3 h-3 ${
+                                      isLightColor(item.hex) ? 'text-[#080D2B]' : 'text-white'
+                                    }`}
+                                  />
+                                )}
+                              </span>
+                              <span className="min-w-0">
+                                <span className="block text-[11px] font-semibold text-[#080D2B] dark:text-white truncate">
+                                  {item.name}
+                                </span>
+                                <span className="block text-[9.5px] font-mono text-slate-400">
+                                  {item.hex}
+                                </span>
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {tab === 'sliders' && (
+                <div className="space-y-3">
+                  {/* RGB Precision Sliders */}
+                  <div className="space-y-2">
+                    <p className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">
+                      RGB Channels
+                    </p>
+                    {[
+                      { key: 'r', label: 'Red', value: rgb.r, gradient: `linear-gradient(90deg, rgb(0,${rgb.g},${rgb.b}), rgb(255,${rgb.g},${rgb.b}))` },
+                      { key: 'g', label: 'Green', value: rgb.g, gradient: `linear-gradient(90deg, rgb(${rgb.r},0,${rgb.b}), rgb(${rgb.r},255,${rgb.b}))` },
+                      { key: 'b', label: 'Blue', value: rgb.b, gradient: `linear-gradient(90deg, rgb(${rgb.r},${rgb.g},0), rgb(${rgb.r},${rgb.g},255))` },
+                    ].map((channel) => (
+                      <div key={channel.key} className="space-y-1">
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="font-semibold text-slate-600 dark:text-slate-300">
+                            {channel.label}
+                          </span>
+                          <span className="font-mono font-bold text-[#080D2B] dark:text-white tabular-nums">
+                            {channel.value}
+                          </span>
+                        </div>
+                        <input
+                          type="range"
+                          min={0}
+                          max={255}
+                          value={channel.value}
+                          onChange={(e) => {
+                            const nextVal = Number(e.target.value);
+                            const nextRgb = { ...rgb, [channel.key]: nextVal };
+                            commitHex(rgbToHex(nextRgb.r, nextRgb.g, nextRgb.b));
+                          }}
+                          style={{ background: channel.gradient }}
+                          className="w-full h-2.5 rounded-full appearance-none cursor-pointer accent-white ring-1 ring-slate-300/70 dark:ring-white/20"
+                        />
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* HSV Saturation & Brightness Sliders */}
+                  <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-white/10">
+                    <p className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">
+                      Saturation &amp; Brightness
+                    </p>
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="font-semibold text-slate-600 dark:text-slate-300">
+                          Saturation
+                        </span>
+                        <span className="font-mono font-bold text-[#080D2B] dark:text-white tabular-nums">
+                          {hsv.s}%
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min={0}
+                        max={100}
+                        value={hsv.s}
+                        onChange={(e) => applyHsv({ ...hsv, s: Number(e.target.value) })}
+                        style={{
+                          background: `linear-gradient(90deg, ${hsvToHex(hsv.h, 0, hsv.v)}, ${hsvToHex(hsv.h, 100, hsv.v)})`,
+                        }}
+                        className="w-full h-2.5 rounded-full appearance-none cursor-pointer accent-white ring-1 ring-slate-300/70 dark:ring-white/20"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="font-semibold text-slate-600 dark:text-slate-300">
+                          Brightness
+                        </span>
+                        <span className="font-mono font-bold text-[#080D2B] dark:text-white tabular-nums">
+                          {hsv.v}%
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min={0}
+                        max={100}
+                        value={hsv.v}
+                        onChange={(e) => applyHsv({ ...hsv, v: Number(e.target.value) })}
+                        style={{
+                          background: `linear-gradient(90deg, #000000, ${hsvToHex(hsv.h, hsv.s, 100)})`,
+                        }}
+                        className="w-full h-2.5 rounded-full appearance-none cursor-pointer accent-white ring-1 ring-slate-300/70 dark:ring-white/20"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Bottom Hex + Eyedropper + Copy + Done */}
+              <div className="flex items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-white/10">
                 <span
-                  className="w-7 h-7 rounded-lg border border-slate-200 dark:border-white/15 shrink-0"
+                  className="w-7 h-7 rounded-lg border border-slate-300/80 dark:border-white/20 shrink-0 shadow-2xs"
                   style={{ backgroundColor: normalized }}
                 />
                 <input
@@ -404,6 +699,30 @@ export function ColorPickerControl({
                   placeholder="#268BFF"
                   className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-xs font-mono font-semibold text-[#080D2B] dark:text-white focus:outline-none focus:border-[#268BFF]"
                 />
+                <button
+                  type="button"
+                  onClick={handleCopyHex}
+                  title="Copy HEX code"
+                  aria-label="Copy HEX code"
+                  className="p-1.5 rounded-lg bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-200 hover:text-[#268BFF] transition-colors cursor-pointer shrink-0"
+                >
+                  {copied ? (
+                    <Check className="w-3.5 h-3.5 text-emerald-500" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                </button>
+                {supportsEyeDropper && (
+                  <button
+                    type="button"
+                    onClick={handleNativeEyeDropper}
+                    title="Pick color from screen"
+                    aria-label="Pick color from screen"
+                    className="p-1.5 rounded-lg bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-200 hover:text-[#268BFF] transition-colors cursor-pointer shrink-0"
+                  >
+                    <Pipette className="w-3.5 h-3.5" />
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
