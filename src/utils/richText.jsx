@@ -2,7 +2,7 @@ import React from 'react';
 import { CUSTOM_FONT_OPTIONS, resolveCustomFontMeta } from '../data/fonts';
 
 export const WORD_SIZE_MIN = 0.65;
-export const WORD_SIZE_MAX = 2.4;
+export const WORD_SIZE_MAX = 2.6;
 export const WORD_SIZE_STEP = 0.15;
 
 export const WORD_PT_PRESETS = [
@@ -15,14 +15,31 @@ export const WORD_PT_PRESETS = [
   { pt: 16, em: 1.4 },
   { pt: 18, em: 1.56 },
   { pt: 20, em: 1.74 },
+  { pt: 22, em: 1.91 },
   { pt: 24, em: 2.08 },
+  { pt: 28, em: 2.4 },
 ];
 
 export const WORD_COLOR_SWATCHES = [
-  '#080D2B', '#334155', '#64748B', '#FFFFFF',
-  '#268BFF', '#0284C7', '#743BFF', '#EC4899',
-  '#059669', '#0D9488', '#D97706', '#EA580C',
-  '#E11D48', '#B91C1C', '#4F46E5', '#0F172A',
+  '#080D2B', '#1E293B', '#475569', '#64748B', '#FFFFFF',
+  '#268BFF', '#0284C7', '#4F46E5', '#743BFF', '#EC4899',
+  '#059669', '#0D9488', '#D97706', '#EA580C', '#E11D48',
+];
+
+export const WORD_HIGHLIGHT_SWATCHES = [
+  { name: 'Yellow', hex: '#FEF08A' },
+  { name: 'Bright Green', hex: '#BBF7D0' },
+  { name: 'Cyan', hex: '#BAE6FD' },
+  { name: 'Pink', hex: '#FBCFE8' },
+  { name: 'Lavender', hex: '#E9D5FF' },
+  { name: 'Orange', hex: '#FED7AA' },
+];
+
+export const WORD_CASE_MODES = [
+  { id: 'sentence', label: 'Sentence case.' },
+  { id: 'lower', label: 'lowercase' },
+  { id: 'upper', label: 'UPPERCASE' },
+  { id: 'title', label: 'Capitalize Each Word' },
 ];
 
 export function clampWordEm(value) {
@@ -36,7 +53,7 @@ export function emToDisplayPt(em) {
   const nearest = WORD_PT_PRESETS.reduce((best, item) =>
     Math.abs(item.em - clamped) < Math.abs(best.em - clamped) ? item : best,
   );
-  if (Math.abs(nearest.em - clamped) < 0.04) return nearest.pt;
+  if (Math.abs(nearest.em - clamped) < 0.045) return nearest.pt;
   return Math.round(clamped * 11);
 }
 
@@ -94,14 +111,16 @@ export function stripRichText(value) {
 function buildCleanSpanHtml(el, inner) {
   const sizeAttr = el.getAttribute('data-rn-size') || el.style?.fontSize || '';
   const colorAttr = el.getAttribute('data-rn-color') || '';
+  const bgAttr = el.getAttribute('data-rn-bg') || '';
   const fontAttr = sanitizeFontId(el.getAttribute('data-rn-font') || '');
 
   const em = sizeAttr && /em$/i.test(sizeAttr.trim()) ? clampWordEm(sizeAttr) : 1;
   const hasSize = Math.abs(em - 1) >= 0.02;
   const cleanColor = sanitizeHexColor(colorAttr);
+  const cleanBg = sanitizeHexColor(bgAttr);
   const fontMeta = fontAttr ? resolveCustomFontMeta(fontAttr) : null;
 
-  if (!hasSize && !cleanColor && !fontMeta) {
+  if (!hasSize && !cleanColor && !cleanBg && !fontMeta) {
     return inner;
   }
 
@@ -114,6 +133,10 @@ function buildCleanSpanHtml(el, inner) {
   if (cleanColor) {
     attrs.push(`data-rn-color="${cleanColor}"`);
     styles.push(`color: ${cleanColor}`);
+  }
+  if (cleanBg) {
+    attrs.push(`data-rn-bg="${cleanBg}"`);
+    styles.push(`background-color: ${cleanBg}; border-radius: 2px; padding: 0 2px`);
   }
   if (fontMeta) {
     attrs.push(`data-rn-font="${fontAttr}"`);
@@ -182,7 +205,7 @@ function serializeCleanNodes(node, multiline) {
 }
 
 /**
- * Sanitizes contentEditable HTML so only safe word sizes, colors, fonts, B/I/U/S, and <br /> remain.
+ * Sanitizes contentEditable HTML so only safe word sizes, colors, highlights, fonts, B/I/U/S, and <br /> remain.
  * Returns a plain unescaped string whenever no formatting tags are present.
  */
 export function sanitizeInlineRichHtml(rawHtml, { multiline = false } = {}) {
@@ -301,6 +324,290 @@ export function splitFormattedLines(rawHtml) {
   return lines.map((line) => sanitizeInlineRichHtml(line, { multiline: false }));
 }
 
+export const DEFAULT_WORD_FORMAT = {
+  sizeEm: 1,
+  color: '',
+  bgColor: '',
+  fontId: '',
+  bold: false,
+  italic: false,
+  underline: false,
+  strike: false,
+};
+
+export function readFormatFromRange(range, rootEl) {
+  if (!range || !rootEl) return { ...DEFAULT_WORD_FORMAT };
+
+  const anchorNode =
+    range.startContainer.nodeType === 3
+      ? range.startContainer.parentElement
+      : range.startContainer;
+  if (!anchorNode || !rootEl.contains(anchorNode)) return { ...DEFAULT_WORD_FORMAT };
+
+  let cur = anchorNode;
+  const result = { ...DEFAULT_WORD_FORMAT };
+
+  while (cur && cur !== rootEl) {
+    const tag = cur.tagName?.toLowerCase();
+    if (tag === 'strong' || tag === 'b') result.bold = true;
+    if (tag === 'em' || tag === 'i') result.italic = true;
+    if (tag === 'u') result.underline = true;
+    if (tag === 's' || tag === 'strike' || tag === 'del') result.strike = true;
+    if (tag === 'span') {
+      const sizeAttr = cur.getAttribute('data-rn-size');
+      const colorAttr = cur.getAttribute('data-rn-color');
+      const bgAttr = cur.getAttribute('data-rn-bg');
+      const fontAttr = cur.getAttribute('data-rn-font');
+      if (sizeAttr && result.sizeEm === 1) result.sizeEm = clampWordEm(sizeAttr);
+      if (colorAttr && !result.color) result.color = sanitizeHexColor(colorAttr);
+      if (bgAttr && !result.bgColor) result.bgColor = sanitizeHexColor(bgAttr);
+      if (fontAttr && !result.fontId) result.fontId = sanitizeFontId(fontAttr);
+    }
+    cur = cur.parentElement;
+  }
+
+  return result;
+}
+
+function unwrapAllFormatting(fragment) {
+  const tags = Array.from(fragment.querySelectorAll('span, strong, b, em, i, u, s, strike, del'));
+  tags.forEach((node) => {
+    const parent = node.parentNode;
+    if (!parent) return;
+    while (node.firstChild) {
+      parent.insertBefore(node.firstChild, node);
+    }
+    parent.removeChild(node);
+  });
+}
+
+function transformFragmentTextCase(fragment, caseMode) {
+  const walker = document.createTreeWalker(fragment, NodeFilter.SHOW_TEXT);
+  const textNodes = [];
+  let n = walker.nextNode();
+  while (n) {
+    textNodes.push(n);
+    n = walker.nextNode();
+  }
+  let seenSentenceStart = true;
+  textNodes.forEach((textNode) => {
+    const raw = textNode.nodeValue || '';
+    if (caseMode === 'upper') {
+      textNode.nodeValue = raw.toUpperCase();
+    } else if (caseMode === 'lower') {
+      textNode.nodeValue = raw.toLowerCase();
+    } else if (caseMode === 'title') {
+      textNode.nodeValue = raw.toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase());
+    } else if (caseMode === 'sentence') {
+      const lower = raw.toLowerCase();
+      textNode.nodeValue = lower.replace(/([.!?]\s+|^)([a-z])/g, (match, prefix, ch) => {
+        if (prefix === '' && !seenSentenceStart) return match;
+        seenSentenceStart = false;
+        return `${prefix}${ch.toUpperCase()}`;
+      });
+    }
+  });
+}
+
+/**
+ * Applies a format patch (or 'clear' or { caseMode }) to a DOM Range inside rootEl,
+ * returning the newly inserted node range so selection stays preserved.
+ */
+export function applyFormatToRange(range, rootEl, action) {
+  if (!range || !rootEl || range.collapsed) return null;
+
+  if (action && typeof action === 'object' && action.caseMode) {
+    const fragment = range.extractContents();
+    transformFragmentTextCase(fragment, action.caseMode);
+    const marker = document.createElement('span');
+    marker.appendChild(fragment);
+    const firstChild = marker.firstChild;
+    const lastChild = marker.lastChild;
+    range.insertNode(marker);
+    const parent = marker.parentNode;
+    while (marker.firstChild) {
+      parent.insertBefore(marker.firstChild, marker);
+    }
+    parent.removeChild(marker);
+    if (firstChild && lastChild) {
+      const newRange = document.createRange();
+      newRange.setStartBefore(firstChild);
+      newRange.setEndAfter(lastChild);
+      return newRange;
+    }
+    return null;
+  }
+
+  const currentFmt = readFormatFromRange(range, rootEl);
+  const nextFmt =
+    action === 'clear'
+      ? { ...DEFAULT_WORD_FORMAT }
+      : { ...currentFmt, ...action };
+
+  const cleanSize = clampWordEm(nextFmt.sizeEm);
+  const hasSize = Math.abs(cleanSize - 1) >= 0.02;
+  const cleanColor = sanitizeHexColor(nextFmt.color);
+  const cleanBg = sanitizeHexColor(nextFmt.bgColor);
+  const cleanFont = sanitizeFontId(nextFmt.fontId);
+  const fontMeta = cleanFont ? resolveCustomFontMeta(cleanFont) : null;
+
+  const fragment = range.extractContents();
+  unwrapAllFormatting(fragment);
+
+  let rootNode = fragment;
+
+  if (hasSize || cleanColor || cleanBg || fontMeta) {
+    const span = document.createElement('span');
+    if (hasSize) {
+      span.setAttribute('data-rn-size', `${cleanSize}em`);
+      span.style.fontSize = `${cleanSize}em`;
+    }
+    if (cleanColor) {
+      span.setAttribute('data-rn-color', cleanColor);
+      span.style.color = cleanColor;
+    }
+    if (cleanBg) {
+      span.setAttribute('data-rn-bg', cleanBg);
+      span.style.backgroundColor = cleanBg;
+      span.style.borderRadius = '2px';
+      span.style.padding = '0 2px';
+    }
+    if (fontMeta) {
+      span.setAttribute('data-rn-font', cleanFont);
+      span.style.fontFamily = fontMeta.cssFamily;
+      if (fontMeta.fontWeight) span.style.fontWeight = String(fontMeta.fontWeight);
+      if (fontMeta.fontStyle) span.style.fontStyle = fontMeta.fontStyle;
+    }
+    span.appendChild(rootNode);
+    rootNode = span;
+  }
+
+  if (nextFmt.strike) {
+    const s = document.createElement('s');
+    s.appendChild(rootNode);
+    rootNode = s;
+  }
+  if (nextFmt.underline) {
+    const u = document.createElement('u');
+    u.appendChild(rootNode);
+    rootNode = u;
+  }
+  if (nextFmt.italic) {
+    const em = document.createElement('em');
+    em.appendChild(rootNode);
+    rootNode = em;
+  }
+  if (nextFmt.bold) {
+    const strong = document.createElement('strong');
+    strong.appendChild(rootNode);
+    rootNode = strong;
+  }
+
+  let firstInserted = null;
+  let lastInserted = null;
+
+  if (rootNode === fragment) {
+    firstInserted = fragment.firstChild;
+    lastInserted = fragment.lastChild;
+    range.insertNode(fragment);
+  } else {
+    firstInserted = rootNode;
+    lastInserted = rootNode;
+    range.insertNode(rootNode);
+  }
+
+  if (firstInserted && lastInserted) {
+    const newRange = document.createRange();
+    if (firstInserted === lastInserted && firstInserted.nodeType === 1) {
+      newRange.selectNodeContents(firstInserted);
+    } else {
+      newRange.setStartBefore(firstInserted);
+      newRange.setEndAfter(lastInserted);
+    }
+    return newRange;
+  }
+  return null;
+}
+
+export function getCharacterOffsetsInRoot(rootEl, range) {
+  if (!rootEl || !range) return null;
+  try {
+    const preStart = document.createRange();
+    preStart.selectNodeContents(rootEl);
+    preStart.setEnd(range.startContainer, range.startOffset);
+    const startOffset = preStart.toString().length;
+
+    const preEnd = document.createRange();
+    preEnd.selectNodeContents(rootEl);
+    preEnd.setEnd(range.endContainer, range.endOffset);
+    const endOffset = preEnd.toString().length;
+
+    return {
+      start: Math.min(startOffset, endOffset),
+      end: Math.max(startOffset, endOffset),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function createRangeFromCharacterOffsets(rootEl, startOffset, endOffset) {
+  if (!rootEl || startOffset >= endOffset) return null;
+  const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT);
+  let pos = 0;
+  let startNode = null;
+  let startPos = 0;
+  let endNode = null;
+  let endPos = 0;
+
+  let node = walker.nextNode();
+  while (node) {
+    const len = node.nodeValue?.length || 0;
+    const nextPos = pos + len;
+    if (!startNode && startOffset >= pos && startOffset <= nextPos) {
+      startNode = node;
+      startPos = startOffset - pos;
+    }
+    if (!endNode && endOffset >= pos && endOffset <= nextPos) {
+      endNode = node;
+      endPos = endOffset - pos;
+      break;
+    }
+    pos = nextPos;
+    node = walker.nextNode();
+  }
+
+  if (!startNode || !endNode) return null;
+  const range = document.createRange();
+  range.setStart(startNode, startPos);
+  range.setEnd(endNode, endPos);
+  return range;
+}
+
+export function applyFormatToHtmlByOffsets(
+  storedHtml,
+  startOffset,
+  endOffset,
+  action,
+  { multiline = false } = {},
+) {
+  if (typeof document === 'undefined') {
+    return { html: storedHtml, format: { ...DEFAULT_WORD_FORMAT } };
+  }
+  const container = document.createElement('div');
+  container.innerHTML = normalizeRichFieldToHtml(storedHtml, { multiline });
+  const range = createRangeFromCharacterOffsets(container, startOffset, endOffset);
+  if (!range) {
+    return { html: storedHtml, format: { ...DEFAULT_WORD_FORMAT } };
+  }
+  const nextRange = applyFormatToRange(range, container, action);
+  const nextFormat = nextRange
+    ? readFormatFromRange(nextRange, container)
+    : { ...DEFAULT_WORD_FORMAT };
+  const nextHtml = sanitizeInlineRichHtml(container.innerHTML, { multiline });
+  return { html: nextHtml, format: nextFormat };
+}
+
 function buildReactNodes(domNode, keyPrefix) {
   const result = [];
   domNode.childNodes.forEach((child, idx) => {
@@ -321,6 +628,7 @@ function buildReactNodes(domNode, keyPrefix) {
     if (tag === 'span') {
       const sizeAttr = child.getAttribute('data-rn-size') || child.style?.fontSize || '';
       const colorAttr = sanitizeHexColor(child.getAttribute('data-rn-color') || '');
+      const bgAttr = sanitizeHexColor(child.getAttribute('data-rn-bg') || '');
       const fontAttr = sanitizeFontId(child.getAttribute('data-rn-font') || '');
       const fontMeta = fontAttr ? resolveCustomFontMeta(fontAttr) : null;
       const em = sizeAttr && /em$/i.test(sizeAttr.trim()) ? clampWordEm(sizeAttr) : 1;
@@ -331,6 +639,11 @@ function buildReactNodes(domNode, keyPrefix) {
         style.lineHeight = 1.25;
       }
       if (colorAttr) style.color = colorAttr;
+      if (bgAttr) {
+        style.backgroundColor = bgAttr;
+        style.borderRadius = '2px';
+        style.padding = '0 2px';
+      }
       if (fontMeta) {
         style.fontFamily = fontMeta.cssFamily;
         if (fontMeta.fontWeight) style.fontWeight = fontMeta.fontWeight;
@@ -350,12 +663,20 @@ function buildReactNodes(domNode, keyPrefix) {
     }
 
     if (tag === 'strong' || tag === 'b') {
-      result.push(<strong key={key} className="font-bold">{children}</strong>);
+      result.push(
+        <strong key={key} className="font-bold">
+          {children}
+        </strong>,
+      );
       return;
     }
 
     if (tag === 'em' || tag === 'i') {
-      result.push(<em key={key} className="italic">{children}</em>);
+      result.push(
+        <em key={key} className="italic">
+          {children}
+        </em>,
+      );
       return;
     }
 

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -37,7 +37,17 @@ import { DegreeSearchInput } from '../components/DegreeSearchInput';
 import { ColorPickerControl } from '../components/ColorPickerControl';
 import { FontSizeControl } from '../components/FontSizeControl';
 import { RichWordInput } from '../components/RichWordInput';
-import { joinFormattedLines, splitFormattedLines, stripRichText } from '../utils/richText';
+import { WordMiniToolbar, WordRibbonToolbar } from '../components/WordFormatBar';
+import {
+  DEFAULT_WORD_FORMAT,
+  applyFormatToHtmlByOffsets,
+  createRangeFromCharacterOffsets,
+  getCharacterOffsetsInRoot,
+  joinFormattedLines,
+  readFormatFromRange,
+  splitFormattedLines,
+  stripRichText,
+} from '../utils/richText';
 import {
   CitySearchInput,
   CountrySearchInput,
@@ -115,6 +125,263 @@ export function BuilderPage() {
   const exportMenuRef = useRef(null);
   const previewSheetRef = useRef(null);
   const photoInputRef = useRef(null);
+  const activeEditorSelectionRef = useRef(null);
+  const [wordSelection, setWordSelection] = useState(null);
+
+  const computeMiniBarCoords = useCallback((rect) => {
+    if (!rect) return { top: 90, left: 20 };
+    const barW = Math.min(356, window.innerWidth - 16);
+    const barH = 90;
+    const margin = 8;
+    let left = rect.left + rect.width / 2 - barW / 2;
+    left = Math.max(margin, Math.min(window.innerWidth - barW - margin, left));
+    let top = rect.top - barH - 10;
+    if (top < margin) {
+      top = Math.min(window.innerHeight - barH - margin, rect.bottom + 10);
+    }
+    return { top, left };
+  }, []);
+
+  const readResumePath = useCallback((sourceResume, pathStr) => {
+    const parts = String(pathStr || '').split('.');
+    if (parts[0] === 'fullName') return sourceResume.fullName || '';
+    if (parts[0] === 'role') return sourceResume.role || '';
+    if (parts[0] === 'summary') return sourceResume.summary || '';
+    if (parts[0] === 'education') return sourceResume.education?.[parts[1]] || '';
+    if (parts[0] === 'experience') {
+      const idx = Number(parts[1]);
+      const item = sourceResume.experience?.[idx];
+      if (!item) return '';
+      if (parts[2] === 'bullets') return item.bullets?.[Number(parts[3])] || '';
+      return item[parts[2]] || '';
+    }
+    if (parts[0] === 'projects') {
+      const idx = Number(parts[1]);
+      return sourceResume.projects?.[idx]?.[parts[2]] || '';
+    }
+    if (parts[0] === 'customSections') {
+      const idx = Number(parts[1]);
+      const sec = sourceResume.customSections?.[idx];
+      if (!sec) return '';
+      if (parts[2] === 'items') return sec.items?.[Number(parts[3])] || '';
+      return sec[parts[2]] || '';
+    }
+    return '';
+  }, []);
+
+  const writeResumePath = useCallback((prevResume, pathStr, nextVal) => {
+    const parts = String(pathStr || '').split('.');
+    if (parts[0] === 'fullName') return { ...prevResume, fullName: nextVal };
+    if (parts[0] === 'role') return { ...prevResume, role: nextVal };
+    if (parts[0] === 'summary') return { ...prevResume, summary: nextVal };
+    if (parts[0] === 'education') {
+      return {
+        ...prevResume,
+        education: { ...(prevResume.education || {}), [parts[1]]: nextVal },
+      };
+    }
+    if (parts[0] === 'experience') {
+      const idx = Number(parts[1]);
+      const nextExp = [...(prevResume.experience || [])];
+      if (!nextExp[idx]) return prevResume;
+      if (parts[2] === 'bullets') {
+        const nextBullets = [...(nextExp[idx].bullets || [])];
+        nextBullets[Number(parts[3])] = nextVal;
+        nextExp[idx] = { ...nextExp[idx], bullets: nextBullets };
+      } else {
+        nextExp[idx] = { ...nextExp[idx], [parts[2]]: nextVal };
+      }
+      return { ...prevResume, experience: nextExp };
+    }
+    if (parts[0] === 'projects') {
+      const idx = Number(parts[1]);
+      const nextProj = [...(prevResume.projects || [])];
+      if (!nextProj[idx]) return prevResume;
+      nextProj[idx] = { ...nextProj[idx], [parts[2]]: nextVal };
+      return { ...prevResume, projects: nextProj };
+    }
+    if (parts[0] === 'customSections') {
+      const idx = Number(parts[1]);
+      const nextSecs = [...(prevResume.customSections || [])];
+      if (!nextSecs[idx]) return prevResume;
+      if (parts[2] === 'items') {
+        const nextItems = [...(nextSecs[idx].items || [])];
+        nextItems[Number(parts[3])] = nextVal;
+        nextSecs[idx] = { ...nextSecs[idx], items: nextItems };
+      } else {
+        nextSecs[idx] = { ...nextSecs[idx], [parts[2]]: nextVal };
+      }
+      return { ...prevResume, customSections: nextSecs };
+    }
+    return prevResume;
+  }, []);
+
+  const handleEditorWordSelection = useCallback(
+    (session, ownerEl) => {
+      if (!session) {
+        if (activeEditorSelectionRef.current?.ownerEl === ownerEl) {
+          activeEditorSelectionRef.current = null;
+          setWordSelection((prev) => (prev?.source === 'editor' ? null : prev));
+        }
+        return;
+      }
+      activeEditorSelectionRef.current = session;
+      const coords = computeMiniBarCoords(session.rect);
+      setWordSelection({
+        source: 'editor',
+        top: coords.top,
+        left: coords.left,
+        selectedText: session.selectedText,
+        format: session.format || DEFAULT_WORD_FORMAT,
+      });
+    },
+    [computeMiniBarCoords],
+  );
+
+  const handlePreviewSelection = useCallback(() => {
+    const sheetEl = previewSheetRef.current;
+    if (!sheetEl) return;
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0) {
+      setWordSelection((prev) => (prev?.source === 'preview' ? null : prev));
+      return;
+    }
+    const range = sel.getRangeAt(0);
+    const text = range.toString().trim();
+    if (range.collapsed || !text || !sheetEl.contains(range.commonAncestorContainer)) {
+      setWordSelection((prev) => (prev?.source === 'preview' ? null : prev));
+      return;
+    }
+
+    const startEl =
+      range.startContainer.nodeType === 3
+        ? range.startContainer.parentElement
+        : range.startContainer;
+    const endEl =
+      range.endContainer.nodeType === 3
+        ? range.endContainer.parentElement
+        : range.endContainer;
+    const pathEl = startEl?.closest?.('[data-rn-path]');
+    if (!pathEl || !endEl || !pathEl.contains(endEl)) {
+      setWordSelection((prev) => (prev?.source === 'preview' ? null : prev));
+      return;
+    }
+
+    const offsets = getCharacterOffsetsInRoot(pathEl, range);
+    if (!offsets || offsets.start >= offsets.end) return;
+
+    const rect = range.getBoundingClientRect();
+    const coords = computeMiniBarCoords(rect);
+    const format = readFormatFromRange(range, pathEl);
+    activeEditorSelectionRef.current = null;
+
+    setWordSelection({
+      source: 'preview',
+      path: pathEl.getAttribute('data-rn-path'),
+      startOffset: offsets.start,
+      endOffset: offsets.end,
+      top: coords.top,
+      left: coords.left,
+      selectedText: text,
+      format,
+    });
+  }, [computeMiniBarCoords]);
+
+  const handleApplyWordFormat = useCallback(
+    (action) => {
+      if (!wordSelection) return;
+
+      if (wordSelection.source === 'editor' && activeEditorSelectionRef.current?.applyFormat) {
+        const res = activeEditorSelectionRef.current.applyFormat(action);
+        if (res) {
+          const coords = computeMiniBarCoords(res.rect);
+          setWordSelection((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  top: res.rect ? coords.top : prev.top,
+                  left: res.rect ? coords.left : prev.left,
+                  selectedText: res.selectedText || prev.selectedText,
+                  format: res.format || prev.format,
+                }
+              : null,
+          );
+        }
+        return;
+      }
+
+      if (wordSelection.source === 'preview' && wordSelection.path) {
+        const { path, startOffset, endOffset } = wordSelection;
+        const currentHtml = readResumePath(resume, path);
+        const { html, format: nextFmt } = applyFormatToHtmlByOffsets(
+          currentHtml,
+          startOffset,
+          endOffset,
+          action,
+          { multiline: path === 'summary' },
+        );
+        setResume((prev) => writeResumePath(prev, path, html));
+
+        requestAnimationFrame(() => {
+          const sheetEl = previewSheetRef.current;
+          if (!sheetEl) return;
+          const targetEl = sheetEl.querySelector(`[data-rn-path="${path}"]`);
+          if (!targetEl) return;
+          const nextRange = createRangeFromCharacterOffsets(
+            targetEl,
+            startOffset,
+            endOffset,
+          );
+          if (nextRange) {
+            const sel = window.getSelection();
+            if (sel) {
+              sel.removeAllRanges();
+              sel.addRange(nextRange);
+            }
+            const rect = nextRange.getBoundingClientRect();
+            const coords = computeMiniBarCoords(rect);
+            setWordSelection((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    top: coords.top,
+                    left: coords.left,
+                    format: nextFmt,
+                  }
+                : null,
+            );
+          } else {
+            setWordSelection((prev) => (prev ? { ...prev, format: nextFmt } : null));
+          }
+        });
+      }
+    },
+    [computeMiniBarCoords, readResumePath, resume, wordSelection, writeResumePath],
+  );
+
+  const handleDocumentAlignChange = useCallback((align) => {
+    setResume((prev) => ({
+      ...prev,
+      customStyle: {
+        ...DEFAULT_CUSTOM_STYLE,
+        ...(prev.customStyle || {}),
+        textAlign: align,
+      },
+    }));
+  }, []);
+
+  useEffect(() => {
+    if (!wordSelection) return undefined;
+    const handleOutside = (e) => {
+      if (e.target.closest?.('[role="toolbar"], .rich-word-editor, [data-rn-path]')) {
+        return;
+      }
+      activeEditorSelectionRef.current = null;
+      setWordSelection(null);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [wordSelection]);
 
   useEffect(() => {
     if (!exportMenuOpen) return;
@@ -623,6 +890,23 @@ export function BuilderPage() {
         </div>
       </header>
 
+      <WordRibbonToolbar
+        hasSelection={Boolean(wordSelection)}
+        selectedPreview={wordSelection?.selectedText || ''}
+        format={wordSelection?.format || DEFAULT_WORD_FORMAT}
+        onApplyFormat={handleApplyWordFormat}
+        documentAlign={resume.customStyle?.textAlign || 'left'}
+        onChangeDocumentAlign={handleDocumentAlignChange}
+      />
+
+      <WordMiniToolbar
+        open={Boolean(wordSelection)}
+        top={wordSelection?.top || 0}
+        left={wordSelection?.left || 0}
+        format={wordSelection?.format || DEFAULT_WORD_FORMAT}
+        onApplyFormat={handleApplyWordFormat}
+      />
+
       {/* Main Split Workspace */}
       <div className="print-container-reset flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
         <div className="no-print">
@@ -895,7 +1179,7 @@ export function BuilderPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Full Name</label>
-                  <RichWordInput
+                  <RichWordInput onWordSelection={handleEditorWordSelection}
                     value={resume.fullName}
                     onChange={(nextVal) => handleFieldChange('fullName', nextVal)}
                     placeholder="Full Name"
@@ -905,7 +1189,7 @@ export function BuilderPage() {
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Target Role</label>
-                  <RichWordInput
+                  <RichWordInput onWordSelection={handleEditorWordSelection}
                     value={resume.role}
                     onChange={(nextVal) => handleFieldChange('role', nextVal)}
                     placeholder="Target Role"
@@ -1042,7 +1326,7 @@ export function BuilderPage() {
                     Smart Rewrite
                   </button>
                 </div>
-                <RichWordInput
+                <RichWordInput onWordSelection={handleEditorWordSelection}
                   multiline
                   rows={3}
                   value={resume.summary}
@@ -1094,14 +1378,14 @@ export function BuilderPage() {
                       </button>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      <RichWordInput
+                      <RichWordInput onWordSelection={handleEditorWordSelection}
                         placeholder="Job Title"
                         ariaLabel={`Role ${idx + 1} Job Title`}
                         value={exp.title}
                         onChange={(nextVal) => handleExperienceChange(idx, 'title', nextVal)}
                         className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#0E184E] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:border-[#268BFF]"
                       />
-                      <RichWordInput
+                      <RichWordInput onWordSelection={handleEditorWordSelection}
                         placeholder="Company"
                         ariaLabel={`Role ${idx + 1} Company`}
                         value={exp.company}
@@ -1109,14 +1393,14 @@ export function BuilderPage() {
                         className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#0E184E] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:border-[#268BFF]"
                       />
                     </div>
-                    <RichWordInput
+                    <RichWordInput onWordSelection={handleEditorWordSelection}
                       placeholder="Period (e.g. 2024 – Present)"
                       ariaLabel={`Role ${idx + 1} Period`}
                       value={exp.period}
                       onChange={(nextVal) => handleExperienceChange(idx, 'period', nextVal)}
                       className="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-[#0E184E] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:border-[#268BFF]"
                     />
-                    <RichWordInput
+                    <RichWordInput onWordSelection={handleEditorWordSelection}
                       multiline
                       rows={2}
                       placeholder="One bullet per line"
@@ -1159,7 +1443,7 @@ export function BuilderPage() {
                   <div key={idx} className="p-3 rounded-xl bg-slate-50 dark:bg-[#081038] border border-slate-200/80 dark:border-white/10 space-y-2">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex-1 min-w-0">
-                        <RichWordInput
+                        <RichWordInput onWordSelection={handleEditorWordSelection}
                           placeholder="Project Name"
                           ariaLabel={`Project ${idx + 1} Name`}
                           value={proj.name}
@@ -1176,7 +1460,7 @@ export function BuilderPage() {
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
-                    <RichWordInput
+                    <RichWordInput onWordSelection={handleEditorWordSelection}
                       placeholder="Short description"
                       ariaLabel={`Project ${idx + 1} Description`}
                       value={proj.detail}
@@ -1209,7 +1493,7 @@ export function BuilderPage() {
                   placeholder="Search course / degree..."
                   className="py-2 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:outline-none focus:border-[#268BFF]"
                 />
-                <RichWordInput
+                <RichWordInput onWordSelection={handleEditorWordSelection}
                   placeholder="School / University"
                   ariaLabel="School or University"
                   value={resume.education?.school || ''}
@@ -1538,7 +1822,7 @@ export function BuilderPage() {
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div className="flex-1 min-w-0">
-                              <RichWordInput
+                              <RichWordInput onWordSelection={handleEditorWordSelection}
                                 placeholder="Section title"
                                 ariaLabel={`Custom section ${idx + 1} title`}
                                 value={sec.title}
@@ -1555,7 +1839,7 @@ export function BuilderPage() {
                               <Trash2 className="w-4 h-4" />
                             </button>
                           </div>
-                          <RichWordInput
+                          <RichWordInput onWordSelection={handleEditorWordSelection}
                             multiline
                             rows={2}
                             placeholder="One item per line"
@@ -1574,7 +1858,7 @@ export function BuilderPage() {
           </div>
 
           {/* Right Live Resume Document */}
-          <div className="print-container-reset lg:col-span-7 lg:sticky lg:top-24">
+          <div className="print-container-reset lg:col-span-7 lg:sticky lg:top-32">
             <div className="print-container-reset rounded-3xl bg-white dark:bg-[#0B1442] border border-slate-200/90 dark:border-white/15 shadow-[0_26px_65px_-20px_rgba(8,13,43,0.22)] dark:shadow-[0_26px_65px_-20px_rgba(0,0,0,0.7)] overflow-hidden">
               {/* Studio Preview Top Bar */}
               <div className="no-print px-5 py-3.5 bg-gradient-to-r from-[#060B28] via-[#0D174A] to-[#081038] text-white border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
@@ -1611,9 +1895,15 @@ export function BuilderPage() {
               <div className="print-container-reset bg-[radial-gradient(ellipse_at_top,_rgba(38,139,255,0.08),_transparent_60%),linear-gradient(180deg,_#EEF2FB_0%,_#E8EEF9_100%)] dark:bg-[#050922] p-4 sm:p-7">
                 <div
                   ref={previewSheetRef}
-                  className="print-only-sheet rounded-2xl overflow-hidden bg-white shadow-[0_22px_55px_-16px_rgba(8,13,43,0.24)] ring-1 ring-slate-200/90"
+                  onMouseUp={() => requestAnimationFrame(handlePreviewSelection)}
+                  onKeyUp={() => requestAnimationFrame(handlePreviewSelection)}
+                  className="print-only-sheet rounded-2xl overflow-hidden bg-white shadow-[0_22px_55px_-16px_rgba(8,13,43,0.24)] ring-1 ring-slate-200/90 select-text"
                 >
-                  <ResumeDocument templateId={templateId} data={resume} />
+                  <ResumeDocument
+                    templateId={templateId}
+                    data={resume}
+                    interactivePaths
+                  />
                 </div>
               </div>
             </div>
