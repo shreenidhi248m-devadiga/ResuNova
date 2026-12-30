@@ -98,6 +98,12 @@
   animation: logo-line-star-glide 2.4s cubic-bezier(0.35, 0, 0.2, 1) 1 both;
 }
 
+.rich-word-editor:empty::before {
+  content: attr(data-placeholder);
+  color: #94a3b8;
+  pointer-events: none;
+}
+
 .animate-fade-up {
   animation: fade-up 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
 }

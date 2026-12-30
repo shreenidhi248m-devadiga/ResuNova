@@ -36,6 +36,8 @@ import { SectionHeroBanner } from '../components/dashboard/SectionHeroBanner';
 import { DegreeSearchInput } from '../components/DegreeSearchInput';
 import { ColorPickerControl } from '../components/ColorPickerControl';
 import { FontSizeControl } from '../components/FontSizeControl';
+import { RichWordInput } from '../components/RichWordInput';
+import { joinFormattedLines, splitFormattedLines, stripRichText } from '../utils/richText';
 import {
   CitySearchInput,
   CountrySearchInput,
@@ -248,7 +250,7 @@ export function BuilderPage() {
   };
 
   const handleBulletChange = (expIdx, text) => {
-    const bullets = text.split('\n').filter((line) => line.trim() !== '');
+    const bullets = splitFormattedLines(text).filter((line) => stripRichText(line).trim() !== '');
     handleExperienceChange(expIdx, 'bullets', bullets);
   };
 
@@ -400,9 +402,7 @@ export function BuilderPage() {
         ...list[idx],
         [field]:
           field === 'items'
-            ? String(value || '')
-                .split('\n')
-                .filter((line) => line.trim() !== '')
+            ? splitFormattedLines(value).filter((line) => stripRichText(line).trim() !== '')
             : value,
       };
       return { ...prev, customSections: list };
@@ -419,7 +419,7 @@ export function BuilderPage() {
   };
 
   const handleEnhanceSummary = () => {
-    const roleLabel = resume.role?.trim() || 'professional';
+    const roleLabel = stripRichText(resume.role).trim() || 'professional';
     setResume((prev) => ({
       ...prev,
       summary: `Results-oriented ${roleLabel} dedicated to building reliable solutions, collaborating across teams, and delivering clear, measurable outcomes.`,
@@ -895,20 +895,22 @@ export function BuilderPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Full Name</label>
-                  <input
-                    type="text"
+                  <RichWordInput
                     value={resume.fullName}
-                    onChange={(e) => handleFieldChange('fullName', e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:outline-none focus:border-[#268BFF]"
+                    onChange={(nextVal) => handleFieldChange('fullName', nextVal)}
+                    placeholder="Full Name"
+                    ariaLabel="Full Name"
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:border-[#268BFF]"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Target Role</label>
-                  <input
-                    type="text"
+                  <RichWordInput
                     value={resume.role}
-                    onChange={(e) => handleFieldChange('role', e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:outline-none focus:border-[#268BFF]"
+                    onChange={(nextVal) => handleFieldChange('role', nextVal)}
+                    placeholder="Target Role"
+                    ariaLabel="Target Role"
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:border-[#268BFF]"
                   />
                 </div>
                 <div>
@@ -1040,11 +1042,14 @@ export function BuilderPage() {
                     Smart Rewrite
                   </button>
                 </div>
-                <textarea
+                <RichWordInput
+                  multiline
                   rows={3}
                   value={resume.summary}
-                  onChange={(e) => handleFieldChange('summary', e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:outline-none focus:border-[#268BFF]"
+                  onChange={(nextVal) => handleFieldChange('summary', nextVal)}
+                  placeholder="Write your professional summary..."
+                  ariaLabel="Professional Summary"
+                  className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:border-[#268BFF]"
                 />
               </div>
             </section>
@@ -1089,34 +1094,36 @@ export function BuilderPage() {
                       </button>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      <input
-                        type="text"
+                      <RichWordInput
                         placeholder="Job Title"
+                        ariaLabel={`Role ${idx + 1} Job Title`}
                         value={exp.title}
-                        onChange={(e) => handleExperienceChange(idx, 'title', e.target.value)}
-                        className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#0E184E] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white"
+                        onChange={(nextVal) => handleExperienceChange(idx, 'title', nextVal)}
+                        className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#0E184E] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:border-[#268BFF]"
                       />
-                      <input
-                        type="text"
+                      <RichWordInput
                         placeholder="Company"
+                        ariaLabel={`Role ${idx + 1} Company`}
                         value={exp.company}
-                        onChange={(e) => handleExperienceChange(idx, 'company', e.target.value)}
-                        className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#0E184E] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white"
+                        onChange={(nextVal) => handleExperienceChange(idx, 'company', nextVal)}
+                        className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#0E184E] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:border-[#268BFF]"
                       />
                     </div>
-                    <input
-                      type="text"
+                    <RichWordInput
                       placeholder="Period (e.g. 2024 – Present)"
+                      ariaLabel={`Role ${idx + 1} Period`}
                       value={exp.period}
-                      onChange={(e) => handleExperienceChange(idx, 'period', e.target.value)}
-                      className="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-[#0E184E] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white"
+                      onChange={(nextVal) => handleExperienceChange(idx, 'period', nextVal)}
+                      className="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-[#0E184E] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:border-[#268BFF]"
                     />
-                    <textarea
+                    <RichWordInput
+                      multiline
                       rows={2}
                       placeholder="One bullet per line"
-                      value={exp.bullets?.join('\n') || ''}
-                      onChange={(e) => handleBulletChange(idx, e.target.value)}
-                      className="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-[#0E184E] border border-slate-200 dark:border-white/15 text-xs text-[#060B28] dark:text-white leading-relaxed"
+                      ariaLabel={`Role ${idx + 1} Bullets`}
+                      value={joinFormattedLines(exp.bullets)}
+                      onChange={(nextVal) => handleBulletChange(idx, nextVal)}
+                      className="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-[#0E184E] border border-slate-200 dark:border-white/15 text-xs text-[#060B28] dark:text-white leading-relaxed focus:border-[#268BFF]"
                     />
                   </div>
                 ))}
@@ -1150,29 +1157,31 @@ export function BuilderPage() {
               <div className="space-y-3">
                 {projects.map((proj, idx) => (
                   <div key={idx} className="p-3 rounded-xl bg-slate-50 dark:bg-[#081038] border border-slate-200/80 dark:border-white/10 space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <input
-                        type="text"
-                        placeholder="Project Name"
-                        value={proj.name}
-                        onChange={(e) => handleProjectChange(idx, 'name', e.target.value)}
-                        className="flex-1 px-3 py-1.5 rounded-lg bg-white dark:bg-[#0E184E] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white"
-                      />
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex-1 min-w-0">
+                        <RichWordInput
+                          placeholder="Project Name"
+                          ariaLabel={`Project ${idx + 1} Name`}
+                          value={proj.name}
+                          onChange={(nextVal) => handleProjectChange(idx, 'name', nextVal)}
+                          className="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-[#0E184E] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:border-[#268BFF]"
+                        />
+                      </div>
                       <button
                         type="button"
                         onClick={() => handleRemoveProject(idx)}
                         aria-label={`Remove project ${idx + 1}`}
-                        className="text-slate-400 hover:text-rose-500"
+                        className="mt-1.5 text-slate-400 hover:text-rose-500"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
-                    <input
-                      type="text"
+                    <RichWordInput
                       placeholder="Short description"
+                      ariaLabel={`Project ${idx + 1} Description`}
                       value={proj.detail}
-                      onChange={(e) => handleProjectChange(idx, 'detail', e.target.value)}
-                      className="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-[#0E184E] border border-slate-200 dark:border-white/15 text-xs text-[#060B28] dark:text-white"
+                      onChange={(nextVal) => handleProjectChange(idx, 'detail', nextVal)}
+                      className="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-[#0E184E] border border-slate-200 dark:border-white/15 text-xs text-[#060B28] dark:text-white focus:border-[#268BFF]"
                     />
                   </div>
                 ))}
@@ -1200,12 +1209,12 @@ export function BuilderPage() {
                   placeholder="Search course / degree..."
                   className="py-2 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:outline-none focus:border-[#268BFF]"
                 />
-                <input
-                  type="text"
+                <RichWordInput
                   placeholder="School / University"
+                  ariaLabel="School or University"
                   value={resume.education?.school || ''}
-                  onChange={(e) => handleEducationChange('school', e.target.value)}
-                  className="px-3 py-2 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white"
+                  onChange={(nextVal) => handleEducationChange('school', nextVal)}
+                  className="px-3 py-2 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white focus:border-[#268BFF]"
                 />
               </div>
 
@@ -1527,28 +1536,33 @@ export function BuilderPage() {
                           key={sec.id || idx}
                           className="p-3 rounded-xl bg-slate-50 dark:bg-[#081038] border border-slate-200/80 dark:border-white/10 space-y-2"
                         >
-                          <div className="flex items-center justify-between gap-2">
-                            <input
-                              type="text"
-                              value={sec.title}
-                              onChange={(e) => handleCustomSectionChange(idx, 'title', e.target.value)}
-                              className="flex-1 px-2.5 py-1 rounded-lg bg-white dark:bg-[#0E184E] border border-slate-200 dark:border-white/15 text-xs font-bold text-[#060B28] dark:text-white"
-                            />
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex-1 min-w-0">
+                              <RichWordInput
+                                placeholder="Section title"
+                                ariaLabel={`Custom section ${idx + 1} title`}
+                                value={sec.title}
+                                onChange={(nextVal) => handleCustomSectionChange(idx, 'title', nextVal)}
+                                className="w-full px-2.5 py-1 rounded-lg bg-white dark:bg-[#0E184E] border border-slate-200 dark:border-white/15 text-xs font-bold text-[#060B28] dark:text-white focus:border-[#268BFF]"
+                              />
+                            </div>
                             <button
                               type="button"
                               onClick={() => handleRemoveCustomSection(idx)}
-                              aria-label={`Remove ${sec.title}`}
-                              className="text-slate-400 hover:text-rose-500 cursor-pointer"
+                              aria-label={`Remove ${stripRichText(sec.title)}`}
+                              className="mt-1 text-slate-400 hover:text-rose-500 cursor-pointer"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
                           </div>
-                          <textarea
+                          <RichWordInput
+                            multiline
                             rows={2}
                             placeholder="One item per line"
-                            value={Array.isArray(sec.items) ? sec.items.join('\n') : ''}
-                            onChange={(e) => handleCustomSectionChange(idx, 'items', e.target.value)}
-                            className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#0E184E] border border-slate-200 dark:border-white/15 text-xs text-[#060B28] dark:text-white leading-relaxed"
+                            ariaLabel={`Custom section ${idx + 1} items`}
+                            value={joinFormattedLines(sec.items)}
+                            onChange={(nextVal) => handleCustomSectionChange(idx, 'items', nextVal)}
+                            className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#0E184E] border border-slate-200 dark:border-white/15 text-xs text-[#060B28] dark:text-white leading-relaxed focus:border-[#268BFF]"
                           />
                         </div>
                       ))}

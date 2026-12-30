@@ -4,6 +4,7 @@ import {
   shouldResetCityForSelection,
   shouldResetStateForCountry,
 } from '../data/locations';
+import { stripRichText } from './richText';
 
 export { COUNTRY_OPTIONS, shouldResetCityForSelection, shouldResetStateForCountry };
 
@@ -315,29 +316,32 @@ export function calculateResumeProgress(data) {
   const certifications = Array.isArray(safe.certifications) ? safe.certifications : [];
   const education = safe.education || {};
 
+  const cleanName = stripRichText(safe.fullName).trim();
+  const cleanSummary = stripRichText(safe.summary).trim();
+
   const checks = [
     {
       key: 'contact',
       label: 'Contact information',
-      pass: Boolean(safe.fullName?.trim() && safe.email?.trim() && (safe.phone?.trim() || safe.location?.trim())),
+      pass: Boolean(cleanName && safe.email?.trim() && (safe.phone?.trim() || safe.location?.trim())),
       pts: 20,
     },
     {
       key: 'summary',
       label: 'Professional summary',
-      pass: (safe.summary?.trim().length || 0) >= 35,
+      pass: cleanSummary.length >= 35,
       pts: 15,
     },
     {
       key: 'experience',
       label: 'Experience',
-      pass: experience.some((e) => Boolean(e?.title?.trim() && e?.company?.trim())),
+      pass: experience.some((e) => Boolean(stripRichText(e?.title).trim() && stripRichText(e?.company).trim())),
       pts: 20,
     },
     {
       key: 'education',
       label: 'Education',
-      pass: Boolean(education.degree?.trim() && education.school?.trim()),
+      pass: Boolean(stripRichText(education.degree).trim() && stripRichText(education.school).trim()),
       pts: 15,
     },
     {
@@ -349,7 +353,7 @@ export function calculateResumeProgress(data) {
     {
       key: 'projects',
       label: 'Projects',
-      pass: projects.some((p) => Boolean(p?.name?.trim())),
+      pass: projects.some((p) => Boolean(stripRichText(p?.name).trim())),
       pts: 10,
     },
     {
@@ -467,14 +471,20 @@ export function analyzeResumeData(data) {
   const projects = Array.isArray(safe.projects) ? safe.projects : [];
   const allBullets = experience.flatMap((exp) => (Array.isArray(exp.bullets) ? exp.bullets : []));
 
+  const cleanFullName = stripRichText(safe.fullName);
+  const cleanRole = stripRichText(safe.role);
+  const cleanSummary = stripRichText(safe.summary);
+  const cleanBullets = allBullets.map((b) => stripRichText(b));
+  const cleanProjects = projects.map((p) => `${stripRichText(p.name)} ${stripRichText(p.detail)}`);
+
   const wordCount = [
-    safe.fullName,
-    safe.role,
-    safe.summary,
-    safe.education?.degree,
-    safe.education?.school,
-    ...allBullets,
-    ...projects.map((p) => `${p.name || ''} ${p.detail || ''}`),
+    cleanFullName,
+    cleanRole,
+    cleanSummary,
+    stripRichText(safe.education?.degree),
+    stripRichText(safe.education?.school),
+    ...cleanBullets,
+    ...cleanProjects,
     ...skills,
   ]
     .filter(Boolean)
@@ -483,8 +493,8 @@ export function analyzeResumeData(data) {
     .split(/\s+/)
     .filter(Boolean).length;
 
-  const hasMetrics = allBullets.some((b) => /\d+%|\d+\+|\$\d+|\d+x|\b\d{2,}\b/i.test(b));
-  const hasActionVerbs = allBullets.some((b) =>
+  const hasMetrics = cleanBullets.some((b) => /\d+%|\d+\+|\$\d+|\d+x|\b\d{2,}\b/i.test(b));
+  const hasActionVerbs = cleanBullets.some((b) =>
     /^(built|led|designed|developed|implemented|created|improved|launched|managed|analyzed|coordinated|optimized|standardized|maintained|hosted|reviewed|wrote)/i.test(
       b.trim(),
     ),
@@ -502,10 +512,10 @@ export function analyzeResumeData(data) {
     {
       id: 'summary',
       title: 'Summary Clarity & Length',
-      status: (safe.summary?.trim().length || 0) >= 60 ? 'pass' : 'warning',
+      status: cleanSummary.trim().length >= 60 ? 'pass' : 'warning',
       detail:
-        (safe.summary?.trim().length || 0) >= 60
-          ? `Strong summary length (${safe.summary.trim().length} characters).`
+        cleanSummary.trim().length >= 60
+          ? `Strong summary length (${cleanSummary.trim().length} characters).`
           : 'Expand your professional summary to 2–3 concise sentences tailored to your target role.',
     },
     {
