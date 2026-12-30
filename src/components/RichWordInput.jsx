@@ -1,109 +1,95 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Minus, Plus, RotateCcw } from 'lucide-react';
+import { createPortal } from 'react-dom';
 import {
+  Bold,
+  Check,
+  ChevronDown,
+  Eraser,
+  Italic,
+  Minus,
+  Plus,
+  Strikethrough,
+  Underline,
+} from 'lucide-react';
+import { CUSTOM_FONT_GROUPS, CUSTOM_FONT_OPTIONS, resolveCustomFontMeta } from '../data/fonts';
+import {
+  WORD_COLOR_SWATCHES,
+  WORD_PT_PRESETS,
   WORD_SIZE_MAX,
   WORD_SIZE_MIN,
   WORD_SIZE_STEP,
   clampWordEm,
+  emToDisplayPt,
   normalizeRichFieldToHtml,
+  sanitizeFontId,
+  sanitizeHexColor,
   sanitizeInlineRichHtml,
 } from '../utils/richText';
 
-const WORD_BOUNDARY_RE = /[\s.,;:!?()[\]{}"']/;
-
-function findWordRangeAtCaret(range) {
-  if (!range || !range.collapsed) return range;
-  let node = range.startContainer;
-  let offset = range.startOffset;
-
-  if (node.nodeType === 1) {
-    const prevChild = node.childNodes[Math.max(0, offset - 1)] || node.childNodes[offset];
-    if (prevChild && prevChild.nodeType === 3) {
-      node = prevChild;
-      offset = prevChild.nodeValue?.length || 0;
-    } else if (prevChild && prevChild.firstChild?.nodeType === 3) {
-      node = prevChild.firstChild;
-      offset = node.nodeValue?.length || 0;
-    }
-  }
-
-  if (node.nodeType !== 3) return range;
-
-  const text = node.nodeValue || '';
-  if (!text) return range;
-
-  let start = offset;
-  let end = offset;
-
-  if (start > 0 && WORD_BOUNDARY_RE.test(text[start] || '') && !WORD_BOUNDARY_RE.test(text[start - 1])) {
-    start -= 1;
-    end = start + 1;
-  }
-
-  while (start > 0 && !WORD_BOUNDARY_RE.test(text[start - 1])) {
-    start -= 1;
-  }
-  while (end < text.length && !WORD_BOUNDARY_RE.test(text[end])) {
-    end += 1;
-  }
-
-  if (end <= start) return range;
-
-  const wordRange = document.createRange();
-  wordRange.setStart(node, start);
-  wordRange.setEnd(node, end);
-  return wordRange;
-}
-
-function getEmForElement(el) {
-  if (!el || typeof el.closest !== 'function') return 1;
-  const sized = el.closest('[data-rn-size]');
-  if (!sized) return 1;
-  return clampWordEm(sized.getAttribute('data-rn-size'));
-}
-
-function unwrapNestedSizeSpans(rootFragment) {
-  const spans = Array.from(rootFragment.querySelectorAll('[data-rn-size]'));
-  spans.forEach((span) => {
-    const parent = span.parentNode;
+function unwrapAllFormatting(fragment) {
+  const tags = Array.from(fragment.querySelectorAll('span, strong, b, em, i, u, s, strike, del'));
+  tags.forEach((node) => {
+    const parent = node.parentNode;
     if (!parent) return;
-    while (span.firstChild) {
-      parent.insertBefore(span.firstChild, span);
+    while (node.firstChild) {
+      parent.insertBefore(node.firstChild, node);
     }
-    parent.removeChild(span);
+    parent.removeChild(node);
   });
 }
 
-function getCaretTargetInfo(rootEl) {
-  const sel = window.getSelection();
-  if (!sel || sel.rangeCount === 0 || !rootEl) {
-    return { label: '', sizeEm: 1, hasTarget: false };
-  }
-  const rawRange = sel.getRangeAt(0);
-  if (!rootEl.contains(rawRange.commonAncestorContainer)) {
-    return { label: '', sizeEm: 1, hasTarget: false };
-  }
-
-  const effectiveRange = rawRange.collapsed ? findWordRangeAtCaret(rawRange) : rawRange;
-  const selectedText = effectiveRange.toString().trim();
-  const anchorEl =
-    effectiveRange.startContainer.nodeType === 3
-      ? effectiveRange.startContainer.parentElement
-      : effectiveRange.startContainer;
-
-  const sizeEm = getEmForElement(anchorEl);
-  const shortLabel =
-    selectedText.length > 16 ? `${selectedText.slice(0, 14)}…` : selectedText;
-
-  return {
-    label: shortLabel,
-    sizeEm,
-    hasTarget: Boolean(selectedText),
+function readSelectionFormat(range, rootEl) {
+  const defaults = {
+    sizeEm: 1,
+    color: '',
+    fontId: '',
+    bold: false,
+    italic: false,
+    underline: false,
+    strike: false,
   };
+  if (!range || !rootEl) return defaults;
+
+  const anchorNode =
+    range.startContainer.nodeType === 3
+      ? range.startContainer.parentElement
+      : range.startContainer;
+  if (!anchorNode || !rootEl.contains(anchorNode)) return defaults;
+
+  let cur = anchorNode;
+  const result = { ...defaults };
+
+  while (cur && cur !== rootEl) {
+    const tag = cur.tagName?.toLowerCase();
+    if (tag === 'strong' || tag === 'b') result.bold = true;
+    if (tag === 'em' || tag === 'i') result.italic = true;
+    if (tag === 'u') result.underline = true;
+    if (tag === 's' || tag === 'strike' || tag === 'del') result.strike = true;
+    if (tag === 'span') {
+      const sizeAttr = cur.getAttribute('data-rn-size');
+      const colorAttr = cur.getAttribute('data-rn-color');
+      const fontAttr = cur.getAttribute('data-rn-font');
+      if (sizeAttr && result.sizeEm === 1) result.sizeEm = clampWordEm(sizeAttr);
+      if (colorAttr && !result.color) result.color = sanitizeHexColor(colorAttr);
+      if (fontAttr && !result.fontId) result.fontId = sanitizeFontId(fontAttr);
+    }
+    cur = cur.parentElement;
+  }
+
+  return result;
+}
+
+function getSelectionDisplayRect(range) {
+  const rect = range.getBoundingClientRect();
+  if (rect && (rect.width > 0 || rect.height > 0)) return rect;
+  const rects = range.getClientRects();
+  if (rects && rects.length > 0) return rects[0];
+  return null;
 }
 
 /**
- * Editable resume field supporting per-word font sizing (A- / A+ / Reset) without showing raw HTML tags.
+ * Rich editable resume field that displays a floating Word-style Mini Toolbar
+ * (Font Style, Font Size, B/I/U/S, Text Color, Clear) whenever text/data is selected.
  */
 export function RichWordInput({
   value = '',
@@ -115,11 +101,27 @@ export function RichWordInput({
   ariaLabel,
 }) {
   const editorRef = useRef(null);
+  const toolbarRef = useRef(null);
   const focusedRef = useRef(false);
+  const savedRangeRef = useRef(null);
   const lastEmittedRef = useRef(value);
   const lastHtmlRef = useRef('');
-  const [focused, setFocused] = useState(false);
-  const [targetInfo, setTargetInfo] = useState({ label: '', sizeEm: 1, hasTarget: false });
+
+  const [subMenu, setSubMenu] = useState(null); // null | 'font' | 'size' | 'color'
+  const [selectionState, setSelectionState] = useState({
+    open: false,
+    top: 0,
+    left: 0,
+    format: {
+      sizeEm: 1,
+      color: '',
+      fontId: '',
+      bold: false,
+      italic: false,
+      underline: false,
+      strike: false,
+    },
+  });
 
   const normalizedIncomingHtml = normalizeRichFieldToHtml(value, { multiline });
 
@@ -132,7 +134,6 @@ export function RichWordInput({
       lastEmittedRef.current = value;
       return;
     }
-    // Only replace DOM while focused if value changed externally (e.g., Smart Rewrite or template switch)
     if (focusedRef.current && value !== lastEmittedRef.current) {
       el.innerHTML = normalizedIncomingHtml;
       lastHtmlRef.current = normalizedIncomingHtml;
@@ -149,114 +150,206 @@ export function RichWordInput({
     onChange(cleaned);
   }, [multiline, onChange]);
 
-  const refreshSelectionInfo = useCallback(() => {
-    setTargetInfo(getCaretTargetInfo(editorRef.current));
+  const hideToolbar = useCallback(() => {
+    setSubMenu(null);
+    setSelectionState((prev) => (prev.open ? { ...prev, open: false } : prev));
   }, []);
 
-  const applyWordSize = (modeOrDelta) => {
+  const syncSelectionToolbar = useCallback(() => {
+    const el = editorRef.current;
+    if (!el) return;
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0) {
+      hideToolbar();
+      return;
+    }
+    const range = sel.getRangeAt(0);
+    if (
+      range.collapsed ||
+      !el.contains(range.commonAncestorContainer) ||
+      !range.toString().trim()
+    ) {
+      savedRangeRef.current = null;
+      hideToolbar();
+      return;
+    }
+
+    savedRangeRef.current = range.cloneRange();
+    const rect = getSelectionDisplayRect(range);
+    if (!rect) return;
+
+    const barW = Math.min(352, window.innerWidth - 16);
+    const barH = 86;
+    const margin = 8;
+
+    let left = rect.left + rect.width / 2 - barW / 2;
+    left = Math.max(margin, Math.min(window.innerWidth - barW - margin, left));
+
+    let top = rect.top - barH - 10;
+    if (top < margin) {
+      top = Math.min(window.innerHeight - barH - margin, rect.bottom + 10);
+    }
+
+    setSelectionState({
+      open: true,
+      top,
+      left,
+      format: readSelectionFormat(range, el),
+    });
+  }, [hideToolbar]);
+
+  useEffect(() => {
+    if (!selectionState.open) return undefined;
+
+    const handleDocPointerDown = (e) => {
+      if (toolbarRef.current?.contains(e.target)) return;
+      if (editorRef.current?.contains(e.target)) return;
+      hideToolbar();
+    };
+
+    const handleSelectionChange = () => {
+      const active = document.activeElement;
+      if (toolbarRef.current?.contains(active)) return;
+      if (active === editorRef.current) {
+        requestAnimationFrame(syncSelectionToolbar);
+      }
+    };
+
+    const handleScrollOrResize = () => syncSelectionToolbar();
+
+    document.addEventListener('mousedown', handleDocPointerDown);
+    document.addEventListener('selectionchange', handleSelectionChange);
+    window.addEventListener('resize', handleScrollOrResize);
+    window.addEventListener('scroll', handleScrollOrResize, true);
+    return () => {
+      document.removeEventListener('mousedown', handleDocPointerDown);
+      document.removeEventListener('selectionchange', handleSelectionChange);
+      window.removeEventListener('resize', handleScrollOrResize);
+      window.removeEventListener('scroll', handleScrollOrResize, true);
+    };
+  }, [selectionState.open, hideToolbar, syncSelectionToolbar]);
+
+  const applyFormatPatch = (patchOrClear) => {
     const el = editorRef.current;
     if (!el) return;
 
-    if (document.activeElement !== el) {
-      el.focus();
-    }
-
     const sel = window.getSelection();
-    if (!sel || sel.rangeCount === 0) return;
-
-    const rawRange = sel.getRangeAt(0);
-    if (!el.contains(rawRange.commonAncestorContainer)) return;
-
-    let workRange = rawRange.collapsed ? findWordRangeAtCaret(rawRange) : rawRange.cloneRange();
-    if (!workRange || workRange.collapsed || !workRange.toString().trim()) {
-      return;
-    }
-
-    const startParent =
-      workRange.startContainer.nodeType === 3
-        ? workRange.startContainer.parentElement
-        : workRange.startContainer;
-    const currentEm = getEmForElement(startParent);
-
-    const nextEm =
-      modeOrDelta === 'reset'
-        ? 1
-        : clampWordEm(currentEm + modeOrDelta);
-
-    // If wrapping the exact full contents of an existing size span, update in place cleanly
-    const existingSizedSpan =
-      startParent && typeof startParent.closest === 'function'
-        ? startParent.closest('[data-rn-size]')
-        : null;
+    let range = null;
 
     if (
-      existingSizedSpan &&
-      el.contains(existingSizedSpan) &&
-      existingSizedSpan.textContent?.trim() === workRange.toString().trim()
+      sel &&
+      sel.rangeCount > 0 &&
+      !sel.getRangeAt(0).collapsed &&
+      el.contains(sel.getRangeAt(0).commonAncestorContainer)
     ) {
-      if (Math.abs(nextEm - 1) < 0.02) {
-        const parent = existingSizedSpan.parentNode;
-        const firstInserted = existingSizedSpan.firstChild;
-        const lastInserted = existingSizedSpan.lastChild;
-        while (existingSizedSpan.firstChild) {
-          parent.insertBefore(existingSizedSpan.firstChild, existingSizedSpan);
-        }
-        parent.removeChild(existingSizedSpan);
-        if (firstInserted && lastInserted) {
-          const restored = document.createRange();
-          restored.setStartBefore(firstInserted);
-          restored.setEndAfter(lastInserted);
-          sel.removeAllRanges();
-          sel.addRange(restored);
-        }
-      } else {
-        existingSizedSpan.setAttribute('data-rn-size', `${nextEm}em`);
-        existingSizedSpan.style.fontSize = `${nextEm}em`;
-        const restored = document.createRange();
-        restored.selectNodeContents(existingSizedSpan);
+      range = sel.getRangeAt(0);
+    } else if (savedRangeRef.current && el.contains(savedRangeRef.current.commonAncestorContainer)) {
+      range = savedRangeRef.current.cloneRange();
+      if (sel) {
         sel.removeAllRanges();
-        sel.addRange(restored);
+        sel.addRange(range);
       }
-      emitCleaned();
-      refreshSelectionInfo();
-      return;
     }
 
-    const fragment = workRange.extractContents();
-    unwrapNestedSizeSpans(fragment);
+    if (!range || range.collapsed || !range.toString().trim()) return;
 
-    if (Math.abs(nextEm - 1) < 0.02) {
-      const marker = document.createElement('span');
-      marker.appendChild(fragment);
-      const firstChild = marker.firstChild;
-      const lastChild = marker.lastChild;
-      workRange.insertNode(marker);
-      const parent = marker.parentNode;
-      while (marker.firstChild) {
-        parent.insertBefore(marker.firstChild, marker);
-      }
-      parent.removeChild(marker);
-      if (firstChild && lastChild) {
-        const nextRange = document.createRange();
-        nextRange.setStartBefore(firstChild);
-        nextRange.setEndAfter(lastChild);
-        sel.removeAllRanges();
-        sel.addRange(nextRange);
-      }
-    } else {
+    const currentFmt = readSelectionFormat(range, el);
+    const nextFmt =
+      patchOrClear === 'clear'
+        ? {
+            sizeEm: 1,
+            color: '',
+            fontId: '',
+            bold: false,
+            italic: false,
+            underline: false,
+            strike: false,
+          }
+        : {
+            ...currentFmt,
+            ...patchOrClear,
+          };
+
+    const cleanSize = clampWordEm(nextFmt.sizeEm);
+    const hasSize = Math.abs(cleanSize - 1) >= 0.02;
+    const cleanColor = sanitizeHexColor(nextFmt.color);
+    const cleanFont = sanitizeFontId(nextFmt.fontId);
+    const fontMeta = cleanFont ? resolveCustomFontMeta(cleanFont) : null;
+
+    const fragment = range.extractContents();
+    unwrapAllFormatting(fragment);
+
+    let rootNode = fragment;
+
+    if (hasSize || cleanColor || fontMeta) {
       const span = document.createElement('span');
-      span.setAttribute('data-rn-size', `${nextEm}em`);
-      span.style.fontSize = `${nextEm}em`;
-      span.appendChild(fragment);
-      workRange.insertNode(span);
-      const nextRange = document.createRange();
-      nextRange.selectNodeContents(span);
+      if (hasSize) {
+        span.setAttribute('data-rn-size', `${cleanSize}em`);
+        span.style.fontSize = `${cleanSize}em`;
+      }
+      if (cleanColor) {
+        span.setAttribute('data-rn-color', cleanColor);
+        span.style.color = cleanColor;
+      }
+      if (fontMeta) {
+        span.setAttribute('data-rn-font', cleanFont);
+        span.style.fontFamily = fontMeta.cssFamily;
+        if (fontMeta.fontWeight) span.style.fontWeight = String(fontMeta.fontWeight);
+        if (fontMeta.fontStyle) span.style.fontStyle = fontMeta.fontStyle;
+      }
+      span.appendChild(rootNode);
+      rootNode = span;
+    }
+
+    if (nextFmt.strike) {
+      const s = document.createElement('s');
+      s.appendChild(rootNode);
+      rootNode = s;
+    }
+    if (nextFmt.underline) {
+      const u = document.createElement('u');
+      u.appendChild(rootNode);
+      rootNode = u;
+    }
+    if (nextFmt.italic) {
+      const em = document.createElement('em');
+      em.appendChild(rootNode);
+      rootNode = em;
+    }
+    if (nextFmt.bold) {
+      const strong = document.createElement('strong');
+      strong.appendChild(rootNode);
+      rootNode = strong;
+    }
+
+    let firstInserted = null;
+    let lastInserted = null;
+
+    if (rootNode === fragment) {
+      firstInserted = fragment.firstChild;
+      lastInserted = fragment.lastChild;
+      range.insertNode(fragment);
+    } else {
+      firstInserted = rootNode;
+      lastInserted = rootNode;
+      range.insertNode(rootNode);
+    }
+
+    if (firstInserted && lastInserted && sel) {
+      const newRange = document.createRange();
+      if (firstInserted === lastInserted && firstInserted.nodeType === 1) {
+        newRange.selectNodeContents(firstInserted);
+      } else {
+        newRange.setStartBefore(firstInserted);
+        newRange.setEndAfter(lastInserted);
+      }
       sel.removeAllRanges();
-      sel.addRange(nextRange);
+      sel.addRange(newRange);
+      savedRangeRef.current = newRange.cloneRange();
     }
 
     emitCleaned();
-    refreshSelectionInfo();
+    requestAnimationFrame(syncSelectionToolbar);
   };
 
   const handleKeyDown = (e) => {
@@ -278,6 +371,9 @@ export function RichWordInput({
       sel.removeAllRanges();
       sel.addRange(nextRange);
       emitCleaned();
+      hideToolbar();
+    } else if (e.key === 'Escape') {
+      hideToolbar();
     }
   };
 
@@ -308,80 +404,18 @@ export function RichWordInput({
       sel.addRange(nextRange);
     }
     emitCleaned();
+    hideToolbar();
   };
 
-  const percent = Math.round(targetInfo.sizeEm * 100);
-  const canSmaller = targetInfo.hasTarget && targetInfo.sizeEm > WORD_SIZE_MIN + 0.01;
-  const canBigger = targetInfo.hasTarget && targetInfo.sizeEm < WORD_SIZE_MAX - 0.01;
-  const isResized = Math.abs(targetInfo.sizeEm - 1) >= 0.02;
+  const fmt = selectionState.format;
+  const activePt = emToDisplayPt(fmt.sizeEm);
+  const activeFontOpt = CUSTOM_FONT_OPTIONS.find((f) => f.id === fmt.fontId);
+  const fontDisplayLabel = activeFontOpt
+    ? activeFontOpt.label.split(' (')[0]
+    : 'Font Style';
 
   return (
-    <div className="relative group/richword">
-      {focused && (
-        <div
-          onMouseDown={(e) => e.preventDefault()}
-          className="mb-1.5 flex items-center justify-between gap-2 px-2.5 py-1 rounded-xl bg-[#080D2B] dark:bg-[#13205E] text-white text-[11px] shadow-md border border-white/15"
-        >
-          <span className="truncate text-slate-300 font-medium">
-            {targetInfo.hasTarget ? (
-              <>
-                Word:{' '}
-                <strong className="text-white font-semibold">
-                  {targetInfo.label}
-                </strong>
-              </>
-            ) : (
-              'Click or select any word to resize'
-            )}
-          </span>
-
-          <div className="flex items-center gap-1 shrink-0">
-            <button
-              type="button"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => applyWordSize(-WORD_SIZE_STEP)}
-              disabled={!canSmaller}
-              title="Make selected word smaller"
-              aria-label="Make selected word smaller"
-              className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-white/10 hover:bg-white/20 disabled:opacity-35 disabled:cursor-not-allowed font-bold cursor-pointer transition-colors"
-            >
-              <Minus className="w-2.5 h-2.5" />
-              <span>A-</span>
-            </button>
-
-            <span className="px-1.5 font-mono font-bold text-cyan-200 tabular-nums min-w-[38px] text-center">
-              {percent}%
-            </span>
-
-            <button
-              type="button"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => applyWordSize(WORD_SIZE_STEP)}
-              disabled={!canBigger}
-              title="Make selected word bigger"
-              aria-label="Make selected word bigger"
-              className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-gradient-to-r from-[#743BFF] to-[#268BFF] hover:brightness-110 disabled:opacity-35 disabled:cursor-not-allowed font-bold cursor-pointer transition-all"
-            >
-              <span>A+</span>
-              <Plus className="w-2.5 h-2.5" />
-            </button>
-
-            {isResized && (
-              <button
-                type="button"
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => applyWordSize('reset')}
-                title="Reset word to 100%"
-                aria-label="Reset word to 100%"
-                className="p-0.5 rounded-md text-slate-300 hover:text-white hover:bg-white/15 cursor-pointer"
-              >
-                <RotateCcw className="w-3 h-3" />
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-
+    <>
       <div
         ref={editorRef}
         contentEditable
@@ -392,27 +426,329 @@ export function RichWordInput({
         data-placeholder={placeholder}
         onFocus={() => {
           focusedRef.current = true;
-          setFocused(true);
-          requestAnimationFrame(refreshSelectionInfo);
         }}
         onBlur={() => {
           focusedRef.current = false;
-          setFocused(false);
           emitCleaned();
+          setTimeout(() => {
+            if (!toolbarRef.current?.contains(document.activeElement)) {
+              hideToolbar();
+            }
+          }, 120);
         }}
         onInput={() => {
           emitCleaned();
-          refreshSelectionInfo();
+          requestAnimationFrame(syncSelectionToolbar);
         }}
-        onMouseUp={refreshSelectionInfo}
-        onKeyUp={refreshSelectionInfo}
+        onMouseUp={() => requestAnimationFrame(syncSelectionToolbar)}
+        onKeyUp={() => requestAnimationFrame(syncSelectionToolbar)}
         onKeyDown={handleKeyDown}
         onPaste={handlePaste}
         style={multiline ? { minHeight: `${Math.max(2, rows) * 1.5}rem` } : undefined}
-        className={`${className} rich-word-editor focus:outline-none ${
-          multiline ? 'whitespace-pre-wrap break-words' : 'whitespace-pre-wrap break-words'
-        }`}
+        className={`${className} rich-word-editor focus:outline-none whitespace-pre-wrap break-words`}
       />
-    </div>
+
+      {selectionState.open &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            ref={toolbarRef}
+            role="toolbar"
+            aria-label="Word formatting toolbar"
+            onMouseDown={(e) => {
+              if (e.target.tagName !== 'INPUT') {
+                e.preventDefault();
+              }
+            }}
+            style={{ top: selectionState.top, left: selectionState.left }}
+            className="fixed z-[95] w-[352px] max-w-[calc(100vw-16px)] rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200 dark:border-white/15 shadow-[0_20px_50px_-12px_rgba(8,13,43,0.42)] dark:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.85)] p-2 space-y-1.5 select-none animate-fade-up-fast"
+          >
+            {/* Row 1: Font Style Dropdown + Font Size Dropdown + A+ / A- */}
+            <div className="flex items-center gap-1.5 relative">
+              <button
+                type="button"
+                onClick={() => setSubMenu((prev) => (prev === 'font' ? null : 'font'))}
+                className="flex-1 min-w-0 flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-[11.5px] font-semibold text-[#080D2B] dark:text-white hover:border-[#268BFF] cursor-pointer"
+                title="Change selected text font"
+              >
+                <span
+                  className="truncate"
+                  style={
+                    activeFontOpt
+                      ? { fontFamily: activeFontOpt.cssFamily }
+                      : undefined
+                  }
+                >
+                  {fontDisplayLabel}
+                </span>
+                <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSubMenu((prev) => (prev === 'size' ? null : 'size'))}
+                className="inline-flex items-center gap-1 px-2 py-1.5 rounded-xl bg-slate-50 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-[11.5px] font-mono font-bold text-[#080D2B] dark:text-white hover:border-[#268BFF] cursor-pointer shrink-0"
+                title="Choose font size"
+              >
+                <span>{activePt}</span>
+                <ChevronDown className="w-3 h-3 text-slate-400" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  applyFormatPatch({ sizeEm: clampWordEm(fmt.sizeEm + WORD_SIZE_STEP) })
+                }
+                disabled={fmt.sizeEm >= WORD_SIZE_MAX - 0.01}
+                title="Increase font size"
+                aria-label="Increase font size"
+                className="px-2 py-1.5 rounded-xl bg-slate-100 dark:bg-white/10 text-[#080D2B] dark:text-white hover:bg-[#268BFF] hover:text-white disabled:opacity-35 text-[11px] font-bold inline-flex items-center gap-0.5 cursor-pointer transition-colors shrink-0"
+              >
+                <span>A</span>
+                <Plus className="w-2.5 h-2.5" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  applyFormatPatch({ sizeEm: clampWordEm(fmt.sizeEm - WORD_SIZE_STEP) })
+                }
+                disabled={fmt.sizeEm <= WORD_SIZE_MIN + 0.01}
+                title="Decrease font size"
+                aria-label="Decrease font size"
+                className="px-2 py-1.5 rounded-xl bg-slate-100 dark:bg-white/10 text-[#080D2B] dark:text-white hover:bg-[#268BFF] hover:text-white disabled:opacity-35 text-[11px] font-bold inline-flex items-center gap-0.5 cursor-pointer transition-colors shrink-0"
+              >
+                <span>A</span>
+                <Minus className="w-2.5 h-2.5" />
+              </button>
+            </div>
+
+            {/* Row 2: B / I / U / S + Word Color A + Clear */}
+            <div className="flex items-center justify-between gap-1 pt-1 border-t border-slate-100 dark:border-white/10">
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => applyFormatPatch({ bold: !fmt.bold })}
+                  title="Bold"
+                  aria-label="Bold"
+                  className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
+                    fmt.bold
+                      ? 'bg-[#268BFF] text-white shadow-2xs'
+                      : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10'
+                  }`}
+                >
+                  <Bold className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => applyFormatPatch({ italic: !fmt.italic })}
+                  title="Italic"
+                  aria-label="Italic"
+                  className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
+                    fmt.italic
+                      ? 'bg-[#268BFF] text-white shadow-2xs'
+                      : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10'
+                  }`}
+                >
+                  <Italic className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => applyFormatPatch({ underline: !fmt.underline })}
+                  title="Underline"
+                  aria-label="Underline"
+                  className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
+                    fmt.underline
+                      ? 'bg-[#268BFF] text-white shadow-2xs'
+                      : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10'
+                  }`}
+                >
+                  <Underline className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => applyFormatPatch({ strike: !fmt.strike })}
+                  title="Strikethrough"
+                  aria-label="Strikethrough"
+                  className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
+                    fmt.strike
+                      ? 'bg-[#268BFF] text-white shadow-2xs'
+                      : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10'
+                  }`}
+                >
+                  <Strikethrough className="w-3.5 h-3.5" />
+                </button>
+
+                <span className="w-px h-4 bg-slate-200 dark:bg-white/15 mx-0.5" />
+
+                {/* Word-style Font Color Button */}
+                <button
+                  type="button"
+                  onClick={() => setSubMenu((prev) => (prev === 'color' ? null : 'color'))}
+                  title="Font Color"
+                  aria-label="Font Color"
+                  className={`h-7 px-2 rounded-lg inline-flex items-center gap-1 transition-colors cursor-pointer ${
+                    subMenu === 'color'
+                      ? 'bg-[#268BFF]/15 text-[#268BFF] dark:text-[#38D0FF]'
+                      : 'text-slate-800 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10'
+                  }`}
+                >
+                  <span className="flex flex-col items-center leading-none">
+                    <span className="text-[12px] font-extrabold">A</span>
+                    <span
+                      className="w-3.5 h-[3px] rounded-full mt-[1px]"
+                      style={{ backgroundColor: fmt.color || '#E11D48' }}
+                    />
+                  </span>
+                  <ChevronDown className="w-3 h-3 text-slate-400" />
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => applyFormatPatch('clear')}
+                title="Clear formatting"
+                aria-label="Clear formatting"
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-500 dark:text-slate-300 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition-colors cursor-pointer"
+              >
+                <Eraser className="w-3.5 h-3.5" />
+                <span>Clear</span>
+              </button>
+            </div>
+
+            {/* Submenu: Font Family Picker */}
+            {subMenu === 'font' && (
+              <div className="mt-1 p-1.5 rounded-xl bg-slate-50 dark:bg-[#081038] border border-slate-200 dark:border-white/15 max-h-52 overflow-y-auto clean-scrollbar space-y-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    applyFormatPatch({ fontId: '' });
+                    setSubMenu(null);
+                  }}
+                  className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer ${
+                    !fmt.fontId
+                      ? 'bg-[#268BFF]/12 text-[#268BFF] dark:text-[#38D0FF]'
+                      : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-white/10'
+                  }`}
+                >
+                  <span>Template Default Font</span>
+                  {!fmt.fontId && <Check className="w-3 h-3" />}
+                </button>
+                {CUSTOM_FONT_GROUPS.map((group) => (
+                  <div key={group.category} className="space-y-0.5">
+                    <p className="px-2 text-[9.5px] font-bold uppercase tracking-wider text-slate-400">
+                      {group.category}
+                    </p>
+                    {group.options.map((opt) => {
+                      const active = fmt.fontId === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => {
+                            applyFormatPatch({ fontId: opt.id });
+                            setSubMenu(null);
+                          }}
+                          style={{
+                            fontFamily: opt.cssFamily,
+                            fontWeight: opt.fontWeight || 'normal',
+                            fontStyle: opt.fontStyle || 'normal',
+                          }}
+                          className={`w-full flex items-center justify-between px-2.5 py-1 rounded-lg text-xs text-left cursor-pointer ${
+                            active
+                              ? 'bg-[#268BFF] text-white'
+                              : 'text-[#080D2B] dark:text-slate-100 hover:bg-white dark:hover:bg-white/10'
+                          }`}
+                        >
+                          <span className="truncate">{opt.label}</span>
+                          {active && <Check className="w-3 h-3 shrink-0" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Submenu: Word Point Font Sizes */}
+            {subMenu === 'size' && (
+              <div className="mt-1 p-1.5 rounded-xl bg-slate-50 dark:bg-[#081038] border border-slate-200 dark:border-white/15 grid grid-cols-5 gap-1">
+                {WORD_PT_PRESETS.map((preset) => {
+                  const active = Math.abs(fmt.sizeEm - preset.em) < 0.04;
+                  return (
+                    <button
+                      key={preset.pt}
+                      type="button"
+                      onClick={() => {
+                        applyFormatPatch({ sizeEm: preset.em });
+                        setSubMenu(null);
+                      }}
+                      className={`py-1.5 rounded-lg text-xs font-mono font-bold cursor-pointer transition-colors ${
+                        active
+                          ? 'bg-[#268BFF] text-white shadow-2xs'
+                          : 'bg-white dark:bg-[#0B1442] text-[#080D2B] dark:text-white border border-slate-200/80 dark:border-white/15 hover:border-[#268BFF]'
+                      }`}
+                    >
+                      {preset.pt}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Submenu: Font Color Swatches + Custom Color */}
+            {subMenu === 'color' && (
+              <div className="mt-1 p-2 rounded-xl bg-slate-50 dark:bg-[#081038] border border-slate-200 dark:border-white/15 space-y-2">
+                <div className="grid grid-cols-8 gap-1.5">
+                  {WORD_COLOR_SWATCHES.map((hex) => {
+                    const active = fmt.color === hex;
+                    return (
+                      <button
+                        key={hex}
+                        type="button"
+                        title={hex}
+                        onClick={() => {
+                          applyFormatPatch({ color: hex });
+                          setSubMenu(null);
+                        }}
+                        style={{ backgroundColor: hex }}
+                        className={`w-full h-5.5 rounded-md border cursor-pointer transition-transform ${
+                          active
+                            ? 'border-white ring-2 ring-[#268BFF] scale-115'
+                            : 'border-slate-300/80 dark:border-white/25 hover:scale-110'
+                        }`}
+                      />
+                    );
+                  })}
+                </div>
+                <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/80 dark:border-white/10">
+                  <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
+                    <input
+                      type="color"
+                      value={fmt.color || '#268BFF'}
+                      onChange={(e) => applyFormatPatch({ color: e.target.value })}
+                      className="w-5 h-5 rounded border-0 bg-transparent cursor-pointer p-0"
+                    />
+                    <span>Custom Color</span>
+                  </label>
+                  {fmt.color && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        applyFormatPatch({ color: '' });
+                        setSubMenu(null);
+                      }}
+                      className="text-[11px] font-semibold text-slate-500 hover:text-rose-500 cursor-pointer"
+                    >
+                      Automatic
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>,
+          document.body,
+        )}
+    </>
   );
 }

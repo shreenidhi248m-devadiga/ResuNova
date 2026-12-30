@@ -227,75 +227,75 @@ export function ResumeDocument({
 
           {!thumbnail &&
             customSections.map((sec) => (
-                <section key={sec.keyId}>
-                  <h4
-                    className={`font-bold uppercase tracking-wider text-[0.75em] border-b ${dividerClass} pb-0.5 mb-1`}
-                    style={{ color: accent }}
-                  >
-                    {sec.title}
-                  </h4>
-                  {Array.isArray(sec.items) && sec.items.length > 0 && (
-                    <ul className={`space-y-0.5 ${bodyTextClass} list-disc pl-3.5`}>
-                      {sec.items.map((item, idx) => (
-                        <li key={idx}>{item}</li>
-                      ))}
-                    </ul>
-                  )}
-                </section>
+              <section key={sec.keyId}>
+                <h4
+                  className={`font-bold uppercase tracking-wider text-[0.75em] border-b ${dividerClass} pb-0.5 mb-1`}
+                  style={{ color: accent }}
+                >
+                  {sec.title}
+                </h4>
+                {Array.isArray(sec.items) && sec.items.length > 0 && (
+                  <ul className={`space-y-0.5 ${bodyTextClass} list-disc pl-3.5`}>
+                    {sec.items.map((item, idx) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
+                )}
+              </section>
             ))}
-              </div>
+        </div>
 
         {(visibleSections.education && education.degree) || (visibleSections.skills && skills.length > 0) ? (
-                <div className={`grid ${thumbnail ? 'grid-cols-1 gap-2' : 'grid-cols-1 sm:grid-cols-2 gap-3'} pt-2 border-t ${dividerClass}`}>
-                  {visibleSections.education && education.degree && (
-                    <section>
-                      <h4 className="font-bold uppercase tracking-wider text-[0.75em] mb-0.5" style={{ color: accent }}>
-                        Education
-                      </h4>
-                      <p className={`font-semibold ${titleColorClass} truncate`}>{education.degree}</p>
-                      <p className={`${bodyTextClass} truncate`}>{education.school}</p>
-                    </section>
-                  )}
+          <div className={`grid ${thumbnail ? 'grid-cols-1 gap-2' : 'grid-cols-1 sm:grid-cols-2 gap-3'} pt-2 border-t ${dividerClass}`}>
+            {visibleSections.education && education.degree && (
+              <section>
+                <h4 className="font-bold uppercase tracking-wider text-[0.75em] mb-0.5" style={{ color: accent }}>
+                  Education
+                </h4>
+                <p className={`font-semibold ${titleColorClass} truncate`}>{education.degree}</p>
+                <p className={`${bodyTextClass} truncate`}>{education.school}</p>
+              </section>
+            )}
 
-                  {visibleSections.skills && skills.length > 0 && (
-                    <section>
-                      <h4 className="font-bold uppercase tracking-wider text-[0.75em] mb-1" style={{ color: accent }}>
-                        Skills
-                      </h4>
-                      <div className="flex flex-wrap gap-1">
-                        {skills.map((skill) => (
-                          <span
-                            key={skill}
-                            className={`px-1.5 py-0.5 rounded border font-medium text-[0.84em] ${chipClass}`}
-                          >
-                            {skill}
-                          </span>
-                        ))}
-                      </div>
-                    </section>
-                  )}
+            {visibleSections.skills && skills.length > 0 && (
+              <section>
+                <h4 className="font-bold uppercase tracking-wider text-[0.75em] mb-1" style={{ color: accent }}>
+                  Skills
+                </h4>
+                <div className="flex flex-wrap gap-1">
+                  {skills.map((skill) => (
+                    <span
+                      key={skill}
+                      className={`px-1.5 py-0.5 rounded border font-medium text-[0.84em] ${chipClass}`}
+                    >
+                      {skill}
+                    </span>
+                  ))}
                 </div>
-              ) : null}
+              </section>
+            )}
+          </div>
+        ) : null}
 
-          {!thumbnail && visibleSections.certifications && certNames.length > 0 && (
-            <section className={`pt-1.5 border-t ${dividerSubtleClass}`}>
-              <h4 className="font-bold uppercase tracking-wider text-[0.75em] mb-0.5" style={{ color: accent }}>
-                Certifications
-              </h4>
-              <p className={bodyTextClass}>{certNames.join(' • ')}</p>
-            </section>
-          )}
+        {!thumbnail && visibleSections.certifications && certNames.length > 0 && (
+          <section className={`pt-1.5 border-t ${dividerSubtleClass}`}>
+            <h4 className="font-bold uppercase tracking-wider text-[0.75em] mb-0.5" style={{ color: accent }}>
+              Certifications
+            </h4>
+            <p className={bodyTextClass}>{certNames.join(' â€¢ ')}</p>
+          </section>
+        )}
 
-          {!thumbnail && safeData.links && (
-            <div className={`pt-1.5 border-t ${dividerSubtleClass} flex items-center gap-1.5 text-[0.84em] ${mutedTextClass}`}>
-              <Globe className="w-3 h-3" style={{ color: accent }} />
-              <span>{safeData.links}</span>
-            </div>
-          )}
-        </div>
-        );
+        {!thumbnail && safeData.links && (
+          <div className={`pt-1.5 border-t ${dividerSubtleClass} flex items-center gap-1.5 text-[0.84em] ${mutedTextClass}`}>
+            <Globe className="w-3 h-3" style={{ color: accent }} />
+            <span>{safeData.links}</span>
+          </div>
+        )}
+      </div>
+    );
 
-        if (headerStyle === 'split') {
+    if (headerStyle === 'split') {
       return (
         <div
           style={customContainerStyle}
@@ -309,7 +309,6 @@ export function ResumeDocument({
             <div>
               <ResumePhoto
                 src={safeData.photo}
-                alt={safeData.fullName}
                 alt={plainFullName}
                 thumbnail={thumbnail}
                 compact={compact}
@@ -415,7 +414,6 @@ export function ResumeDocument({
 
                 {!thumbnail &&
                   customSections.map((sec) => (
-                    <section key={sec.id || sec.title}>
                       <section key={sec.keyId}>
                         <h4 className={`font-bold uppercase tracking-wider text-[0.75em] border-b ${dividerClass} pb-0.5 mb-1`} style={{ color: accent }}>
                           {sec.title}
@@ -436,7 +434,7 @@ export function ResumeDocument({
                       <h4 className="font-bold uppercase tracking-wider text-[0.75em] mb-0.5" style={{ color: accent }}>
                         Certifications
                       </h4>
-                      <p className={bodyTextClass}>{certNames.join(' • ')}</p>
+                      <p className={bodyTextClass}>{certNames.join(' â€¢ ')}</p>
                     </section>
                   )}
               </div>
@@ -460,7 +458,6 @@ export function ResumeDocument({
                   <div className="flex items-center gap-3 min-w-0">
                     <ResumePhoto
                       src={safeData.photo}
-                      alt={safeData.fullName}
                       alt={plainFullName}
                       thumbnail={thumbnail}
                       compact={compact}
@@ -482,7 +479,7 @@ export function ResumeDocument({
                     <div className={`text-right text-[0.84em] ${bodyTextClass} space-y-0.5 shrink-0`}>
                       {safeData.email && <p>{safeData.email}</p>}
                       {(safeData.phone || safeData.location) && (
-                        <p>{[safeData.phone, safeData.location].filter(Boolean).join(' • ')}</p>
+                        <p>{[safeData.phone, safeData.location].filter(Boolean).join(' â€¢ ')}</p>
                       )}
                     </div>
                   )}
@@ -497,7 +494,6 @@ export function ResumeDocument({
                   <div className="flex items-center gap-3 min-w-0">
                     <ResumePhoto
                       src={safeData.photo}
-                      alt={safeData.fullName}
                       alt={plainFullName}
                       thumbnail={thumbnail}
                       compact={compact}
@@ -518,7 +514,7 @@ export function ResumeDocument({
                     <div className="text-right text-[0.84em] text-slate-300 space-y-0.5 shrink-0">
                       {safeData.email && <p>{safeData.email}</p>}
                       {(safeData.phone || safeData.location) && (
-                        <p>{[safeData.phone, safeData.location].filter(Boolean).join(' • ')}</p>
+                        <p>{[safeData.phone, safeData.location].filter(Boolean).join(' â€¢ ')}</p>
                       )}
                     </div>
                   )}
@@ -551,7 +547,6 @@ export function ResumeDocument({
                 <div className="w-6 h-1 rounded-full bg-gradient-to-r from-[#7C3BFF] to-[#38C8FF] mb-2" />
                 <ResumePhoto
                   src={safeData.photo}
-                  alt={safeData.fullName}
                   alt={plainFullName}
                   thumbnail={thumbnail}
                   compact={compact}
@@ -661,7 +656,7 @@ export function ResumeDocument({
                   <h4 className="font-bold uppercase tracking-wider text-[0.76em] text-[#080D2B] mb-0.5">
                     Certifications
                   </h4>
-                  <p className="text-slate-600">{certNames.join(' • ')}</p>
+                  <p className="text-slate-600">{certNames.join(' â€¢ ')}</p>
                 </section>
               )}
             </div>
@@ -696,7 +691,6 @@ export function ResumeDocument({
               >
                 <ResumePhoto
                   src={safeData.photo}
-                  alt={safeData.fullName}
                   alt={plainFullName}
                   thumbnail={thumbnail}
                   compact={compact}
@@ -716,7 +710,7 @@ export function ResumeDocument({
 
                 {thumbnail ? (
                   <p className="text-slate-500 text-[0.86em] mt-1 truncate">
-                    {[safeData.email, safeData.location].filter(Boolean).join(' • ')}
+                    {[safeData.email, safeData.location].filter(Boolean).join(' â€¢ ')}
                   </p>
                 ) : (
                   <div className="mt-2.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[0.86em] text-slate-600">
@@ -781,7 +775,7 @@ export function ResumeDocument({
                           <div className="flex justify-between items-baseline gap-2">
                             <span className="font-semibold text-[#080D2B] truncate">
                               {exp.title}{' '}
-                              <span className="text-slate-400 font-normal">·</span>{' '}
+                              <span className="text-slate-400 font-normal">Â·</span>{' '}
                               <span className="font-semibold text-[#743BFF]">{exp.company}</span>
                             </span>
                             <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[0.82em] font-medium shrink-0">
@@ -859,7 +853,7 @@ export function ResumeDocument({
                     Core Skills
                   </h4>
                   {thumbnail ? (
-                    <p className="text-slate-700 truncate">{skills.join(' • ')}</p>
+                    <p className="text-slate-700 truncate">{skills.join(' â€¢ ')}</p>
                   ) : (
                     <div className="flex flex-wrap gap-1.5">
                       {skills.map((skill) => (
@@ -880,7 +874,7 @@ export function ResumeDocument({
                   <h4 className="font-bold uppercase tracking-widest text-[0.76em] text-[#743BFF] mb-1">
                     Certifications
                   </h4>
-                  <p className="text-slate-700">{certNames.join(' • ')}</p>
+                  <p className="text-slate-700">{certNames.join(' â€¢ ')}</p>
                 </section>
               )}
             </div>
@@ -905,7 +899,6 @@ export function ResumeDocument({
                 <div className="flex items-center gap-2.5 min-w-0">
                   <ResumePhoto
                     src={safeData.photo}
-                    alt={safeData.fullName}
                     alt={plainFullName}
                     thumbnail={thumbnail}
                     compact={compact}
@@ -943,7 +936,7 @@ export function ResumeDocument({
                     <div className="flex justify-between items-baseline gap-2">
                       <div className="truncate">
                         <span className="font-semibold text-[#080D2B]">{education.degree}</span>
-                        {!thumbnail && <span className="text-slate-600"> — {education.school}</span>}
+                        {!thumbnail && <span className="text-slate-600"> â€” {education.school}</span>}
                       </div>
                       <span className="text-slate-500 text-[0.84em] shrink-0">{education.year}</span>
                     </div>
@@ -980,7 +973,7 @@ export function ResumeDocument({
                       <div key={idx}>
                         <div className="flex justify-between items-baseline">
                           <span className="font-semibold text-[#080D2B]">
-                            {exp.title} • {exp.company}
+                            {exp.title} â€¢ {exp.company}
                           </span>
                           <span className="text-slate-500 text-[0.86em]">{exp.period}</span>
                         </div>
@@ -1018,7 +1011,7 @@ export function ResumeDocument({
                   <h4 className="font-bold uppercase tracking-wider text-[0.75em] text-[#268BFF] mb-0.5">
                     Certifications
                   </h4>
-                  <p className="text-slate-700">{certNames.join(' • ')}</p>
+                  <p className="text-slate-700">{certNames.join(' â€¢ ')}</p>
                 </section>
               )}
             </div>
@@ -1044,7 +1037,6 @@ export function ResumeDocument({
                   <div className="flex items-center gap-3 min-w-0">
                     <ResumePhoto
                       src={safeData.photo}
-                      alt={safeData.fullName}
                       alt={plainFullName}
                       thumbnail={thumbnail}
                       compact={compact}
@@ -1060,7 +1052,7 @@ export function ResumeDocument({
                   {!thumbnail ? (
                     <div className="text-right text-[0.84em] text-slate-300 space-y-0.5 shrink-0">
                       {safeData.email && <p>{safeData.email}</p>}
-                      <p>{[safeData.phone, safeData.location].filter(Boolean).join(' • ')}</p>
+                      <p>{[safeData.phone, safeData.location].filter(Boolean).join(' â€¢ ')}</p>
                     </div>
                   ) : (
                     safeData.location && <span className="text-[0.82em] text-slate-300 shrink-0">{safeData.location}</span>
@@ -1123,7 +1115,7 @@ export function ResumeDocument({
               {education.degree && (
                 <div className="flex justify-between items-baseline gap-2">
                   <span className="font-semibold text-[#0F172A] truncate">
-                    {education.degree} — <span className="font-normal text-slate-600">{education.school}</span>
+                    {education.degree} â€” <span className="font-normal text-slate-600">{education.school}</span>
                   </span>
                   <span className="text-slate-500 text-[0.84em] shrink-0">{education.year}</span>
                 </div>
@@ -1138,7 +1130,7 @@ export function ResumeDocument({
                 </div>
               )}
               {!thumbnail && certNames.length > 0 && (
-                <p className="text-slate-600 text-[0.9em]"><strong className="text-[#0F172A]">Certifications:</strong> {certNames.join(' • ')}</p>
+                <p className="text-slate-600 text-[0.9em]"><strong className="text-[#0F172A]">Certifications:</strong> {certNames.join(' â€¢ ')}</p>
               )}
             </div>
           </div>
@@ -1163,7 +1155,6 @@ export function ResumeDocument({
                   <div className="flex items-center gap-3 min-w-0">
                     <ResumePhoto
                       src={safeData.photo}
-                      alt={safeData.fullName}
                       alt={plainFullName}
                       thumbnail={thumbnail}
                       compact={compact}
@@ -1220,7 +1211,7 @@ export function ResumeDocument({
                       {experience.map((exp, idx) => (
                         <div key={idx} className="border-l-2 border-sky-400/50 pl-3">
                           <div className="flex justify-between items-baseline gap-2">
-                            <span className="font-bold text-[#0F172A] truncate">{exp.title} · {exp.company}</span>
+                            <span className="font-bold text-[#0F172A] truncate">{exp.title} Â· {exp.company}</span>
                             <span className="text-slate-500 text-[0.84em] shrink-0">{exp.period}</span>
                           </div>
                           <ul className="mt-0.5 space-y-0.5 text-slate-600 list-disc pl-3.5">
@@ -1255,7 +1246,7 @@ export function ResumeDocument({
             <div className={`${thumbnail ? 'px-3.5 pb-3 pt-1.5' : 'px-6 sm:px-8 pb-5 pt-3'} border-t border-slate-200/80 flex justify-between items-center gap-2 text-[0.9em]`}>
               {education.degree && (
                 <span className="font-semibold text-[#0F172A] truncate">
-                  {education.degree} <span className="font-normal text-slate-500">· {education.school}</span>
+                  {education.degree} <span className="font-normal text-slate-500">Â· {education.school}</span>
                 </span>
               )}
               <span className="text-slate-500 shrink-0">{education.year}</span>
@@ -1282,7 +1273,6 @@ export function ResumeDocument({
                   <div className="flex items-center gap-3 min-w-0">
                     <ResumePhoto
                       src={safeData.photo}
-                      alt={safeData.fullName}
                       alt={plainFullName}
                       thumbnail={thumbnail}
                       compact={compact}
@@ -1323,7 +1313,7 @@ export function ResumeDocument({
                       {experience.map((exp, idx) => (
                         <div key={idx}>
                           <div className="flex justify-between items-baseline gap-2">
-                            <span className="font-bold text-[#0F172A] truncate">{exp.title} — {exp.company}</span>
+                            <span className="font-bold text-[#0F172A] truncate">{exp.title} â€” {exp.company}</span>
                             <span className="text-emerald-700 font-medium text-[0.84em] shrink-0">{exp.period}</span>
                           </div>
                           <ul className="mt-1 space-y-0.5 text-slate-600 list-disc pl-4">
@@ -1446,7 +1436,6 @@ export function ResumeDocument({
               <div className="space-y-3">
                 <ResumePhoto
                   src={safeData.photo}
-                  alt={safeData.fullName}
                   alt={plainFullName}
                   thumbnail={thumbnail}
                   compact={compact}
@@ -1505,7 +1494,6 @@ export function ResumeDocument({
                 <div className="flex items-center gap-3 min-w-0">
                   <ResumePhoto
                     src={safeData.photo}
-                    alt={safeData.fullName}
                     alt={plainFullName}
                     thumbnail={thumbnail}
                     compact={compact}
@@ -1563,7 +1551,7 @@ export function ResumeDocument({
                   {experience.map((exp, idx) => (
                     <div key={idx}>
                       <div className="flex justify-between items-baseline gap-2">
-                        <span className="font-semibold text-[#1E1B4B]">{exp.title} · {exp.company}</span>
+                        <span className="font-semibold text-[#1E1B4B]">{exp.title} Â· {exp.company}</span>
                         <span className="text-slate-500 text-[0.84em]">{exp.period}</span>
                       </div>
                       <ul className="mt-0.5 space-y-0.5 text-slate-600 list-disc pl-4">
@@ -1607,7 +1595,6 @@ export function ResumeDocument({
                 <div className="flex items-center gap-3 min-w-0">
                   <ResumePhoto
                     src={safeData.photo}
-                    alt={safeData.fullName}
                     alt={plainFullName}
                     thumbnail={thumbnail}
                     compact={compact}
@@ -1645,7 +1632,7 @@ export function ResumeDocument({
                     {experience.map((exp, idx) => (
                       <div key={idx}>
                         <div className="flex justify-between items-baseline gap-2">
-                          <span className="font-bold text-[#0F172A] truncate">{exp.company} — {exp.title}</span>
+                          <span className="font-bold text-[#0F172A] truncate">{exp.company} â€” {exp.title}</span>
                           <span className="text-slate-500 text-[0.84em] shrink-0">{exp.period}</span>
                         </div>
                         <ul className="mt-0.5 space-y-0.5 text-slate-600 list-disc pl-4">
@@ -1671,7 +1658,7 @@ export function ResumeDocument({
               )}
               {skills.length > 0 && (
                 <p className="text-slate-700 text-[0.9em] truncate">
-                  <strong className="text-[#1D4ED8]">Core Competencies:</strong> {skills.join(' • ')}
+                  <strong className="text-[#1D4ED8]">Core Competencies:</strong> {skills.join(' â€¢ ')}
                 </p>
               )}
             </div>
@@ -1697,7 +1684,6 @@ export function ResumeDocument({
                   <div className="flex items-center gap-3 min-w-0">
                     <ResumePhoto
                       src={safeData.photo}
-                      alt={safeData.fullName}
                       alt={plainFullName}
                       thumbnail={thumbnail}
                       compact={compact}
@@ -1711,7 +1697,7 @@ export function ResumeDocument({
                     </div>
                   </div>
                   <span className="text-[0.83em] text-white/90 shrink-0 truncate">
-                    {thumbnail ? safeData.location : [safeData.email, safeData.location].filter(Boolean).join(' • ')}
+                    {thumbnail ? safeData.location : [safeData.email, safeData.location].filter(Boolean).join(' â€¢ ')}
                   </span>
                 </div>
               </header>
@@ -1733,7 +1719,7 @@ export function ResumeDocument({
                       {experience.map((exp, idx) => (
                         <div key={idx}>
                           <div className="flex justify-between items-baseline gap-2">
-                            <span className="font-bold text-[#080D2B] truncate">{exp.title} · {exp.company}</span>
+                            <span className="font-bold text-[#080D2B] truncate">{exp.title} Â· {exp.company}</span>
                             <span className="text-slate-500 text-[0.84em] shrink-0">{exp.period}</span>
                           </div>
                           <ul className="mt-0.5 space-y-0.5 text-slate-600 list-disc pl-4">
@@ -1805,7 +1791,6 @@ export function ResumeDocument({
                 <div className="w-7 h-1 rounded-full bg-[#38BDF8] mb-2" />
                 <ResumePhoto
                   src={safeData.photo}
-                  alt={safeData.fullName}
                   alt={plainFullName}
                   thumbnail={thumbnail}
                   compact={compact}
@@ -1918,7 +1903,6 @@ export function ResumeDocument({
                 <div className="flex items-center gap-3 min-w-0">
                   <ResumePhoto
                     src={safeData.photo}
-                    alt={safeData.fullName}
                     alt={plainFullName}
                     thumbnail={thumbnail}
                     compact={compact}
@@ -2051,13 +2035,12 @@ export function ResumeDocument({
                   <h4 className="font-bold uppercase tracking-wider text-[0.75em] text-[#268BFF] mb-0.5">
                     Certifications
                   </h4>
-                  <p className="text-slate-600">{certNames.join(' • ')}</p>
+                  <p className="text-slate-600">{certNames.join(' â€¢ ')}</p>
                 </section>
               )}
 
               {!thumbnail &&
                 customSections.map((sec) => (
-                  <section key={sec.id || sec.title} className="pt-1.5 border-t border-slate-100">
                     <section key={sec.keyId} className="pt-1.5 border-t border-slate-100">
                       <h4 className="font-bold uppercase tracking-wider text-[0.75em] text-[#268BFF] mb-0.5">
                         {sec.title}
@@ -2070,7 +2053,7 @@ export function ResumeDocument({
                         </ul>
                       )}
                     </section>
-          ))}
+                ))}
 
                     {!thumbnail && safeData.links && (
                       <div className="pt-1.5 border-t border-slate-100 flex items-center gap-1.5 text-[0.84em] text-slate-500">

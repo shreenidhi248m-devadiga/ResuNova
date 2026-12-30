@@ -1,13 +1,64 @@
 import React from 'react';
+import { CUSTOM_FONT_OPTIONS, resolveCustomFontMeta } from '../data/fonts';
 
 export const WORD_SIZE_MIN = 0.65;
-export const WORD_SIZE_MAX = 2.2;
+export const WORD_SIZE_MAX = 2.4;
 export const WORD_SIZE_STEP = 0.15;
+
+export const WORD_PT_PRESETS = [
+  { pt: 8, em: 0.7 },
+  { pt: 9, em: 0.78 },
+  { pt: 10, em: 0.87 },
+  { pt: 11, em: 1.0 },
+  { pt: 12, em: 1.08 },
+  { pt: 14, em: 1.22 },
+  { pt: 16, em: 1.4 },
+  { pt: 18, em: 1.56 },
+  { pt: 20, em: 1.74 },
+  { pt: 24, em: 2.08 },
+];
+
+export const WORD_COLOR_SWATCHES = [
+  '#080D2B', '#334155', '#64748B', '#FFFFFF',
+  '#268BFF', '#0284C7', '#743BFF', '#EC4899',
+  '#059669', '#0D9488', '#D97706', '#EA580C',
+  '#E11D48', '#B91C1C', '#4F46E5', '#0F172A',
+];
 
 export function clampWordEm(value) {
   const num = typeof value === 'string' ? parseFloat(value.replace(/em$/i, '')) : Number(value);
   if (!Number.isFinite(num) || num <= 0) return 1;
   return Number(Math.max(WORD_SIZE_MIN, Math.min(WORD_SIZE_MAX, num)).toFixed(2));
+}
+
+export function emToDisplayPt(em) {
+  const clamped = clampWordEm(em);
+  const nearest = WORD_PT_PRESETS.reduce((best, item) =>
+    Math.abs(item.em - clamped) < Math.abs(best.em - clamped) ? item : best,
+  );
+  if (Math.abs(nearest.em - clamped) < 0.04) return nearest.pt;
+  return Math.round(clamped * 11);
+}
+
+export function sanitizeHexColor(input) {
+  const raw = String(input || '').trim().replace(/^#/, '');
+  if (/^[0-9a-fA-F]{3}$/.test(raw)) {
+    return `#${raw
+      .split('')
+      .map((c) => c + c)
+      .join('')
+      .toUpperCase()}`;
+  }
+  if (/^[0-9a-fA-F]{6}$/.test(raw)) {
+    return `#${raw.toUpperCase()}`;
+  }
+  return '';
+}
+
+export function sanitizeFontId(input) {
+  const clean = String(input || '').trim();
+  if (!clean) return '';
+  return CUSTOM_FONT_OPTIONS.some((f) => f.id === clean) ? clean : '';
 }
 
 function escapeHtml(str) {
@@ -38,6 +89,40 @@ export function stripRichText(value) {
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"');
+}
+
+function buildCleanSpanHtml(el, inner) {
+  const sizeAttr = el.getAttribute('data-rn-size') || el.style?.fontSize || '';
+  const colorAttr = el.getAttribute('data-rn-color') || '';
+  const fontAttr = sanitizeFontId(el.getAttribute('data-rn-font') || '');
+
+  const em = sizeAttr && /em$/i.test(sizeAttr.trim()) ? clampWordEm(sizeAttr) : 1;
+  const hasSize = Math.abs(em - 1) >= 0.02;
+  const cleanColor = sanitizeHexColor(colorAttr);
+  const fontMeta = fontAttr ? resolveCustomFontMeta(fontAttr) : null;
+
+  if (!hasSize && !cleanColor && !fontMeta) {
+    return inner;
+  }
+
+  const attrs = [];
+  const styles = [];
+  if (hasSize) {
+    attrs.push(`data-rn-size="${em}em"`);
+    styles.push(`font-size: ${em}em`);
+  }
+  if (cleanColor) {
+    attrs.push(`data-rn-color="${cleanColor}"`);
+    styles.push(`color: ${cleanColor}`);
+  }
+  if (fontMeta) {
+    attrs.push(`data-rn-font="${fontAttr}"`);
+    styles.push(`font-family: ${fontMeta.cssFamily.replace(/"/g, "'")}`);
+    if (fontMeta.fontWeight) styles.push(`font-weight: ${fontMeta.fontWeight}`);
+    if (fontMeta.fontStyle) styles.push(`font-style: ${fontMeta.fontStyle}`);
+  }
+
+  return `<span ${attrs.join(' ')} style="${styles.join('; ')}">${inner}</span>`;
 }
 
 function serializeCleanNodes(node, multiline) {
@@ -76,16 +161,18 @@ function serializeCleanNodes(node, multiline) {
       return;
     }
 
+    if (tag === 'u') {
+      out += `<u>${inner}</u>`;
+      return;
+    }
+
+    if (tag === 's' || tag === 'strike' || tag === 'del') {
+      out += `<s>${inner}</s>`;
+      return;
+    }
+
     if (tag === 'span') {
-      const sizeAttr = child.getAttribute('data-rn-size') || child.style?.fontSize || '';
-      if (sizeAttr && /em$/i.test(sizeAttr.trim())) {
-        const clamped = clampWordEm(sizeAttr);
-        if (Math.abs(clamped - 1) >= 0.02) {
-          out += `<span data-rn-size="${clamped}em" style="font-size: ${clamped}em">${inner}</span>`;
-          return;
-        }
-      }
-      out += inner;
+      out += buildCleanSpanHtml(child, inner);
       return;
     }
 
@@ -95,7 +182,7 @@ function serializeCleanNodes(node, multiline) {
 }
 
 /**
- * Sanitizes contentEditable HTML so only clean inline word sizes, bold, italic, and <br /> remain.
+ * Sanitizes contentEditable HTML so only safe word sizes, colors, fonts, B/I/U/S, and <br /> remain.
  * Returns a plain unescaped string whenever no formatting tags are present.
  */
 export function sanitizeInlineRichHtml(rawHtml, { multiline = false } = {}) {
@@ -106,7 +193,7 @@ export function sanitizeInlineRichHtml(rawHtml, { multiline = false } = {}) {
     .replace(/(<br \/>)+$/g, '')
     .trimEnd();
 
-  if (!/<(span|strong|em|br)\b/i.test(cleaned)) {
+  if (!/<(span|strong|em|u|s|br)\b/i.test(cleaned)) {
     return stripRichText(cleaned);
   }
   return cleaned;
@@ -118,7 +205,7 @@ export function sanitizeInlineRichHtml(rawHtml, { multiline = false } = {}) {
 export function normalizeRichFieldToHtml(value, { multiline = false } = {}) {
   const str = String(value ?? '');
   if (!str) return '';
-  if (/<(span|strong|em|b|i|br)\b/i.test(str)) {
+  if (/<(span|strong|em|b|i|u|s|br)\b/i.test(str)) {
     return str.replace(/\r?\n/g, multiline ? '<br />' : ' ');
   }
   const escaped = escapeHtml(str);
@@ -137,7 +224,7 @@ export function joinFormattedLines(lines) {
 
 /**
  * Splits a multiline rich HTML string back into an array of independent formatted line strings,
- * balancing any <span>/<strong>/<em> tags that cross line breaks.
+ * balancing any inline tags that cross line breaks.
  */
 export function splitFormattedLines(rawHtml) {
   if (typeof document === 'undefined') {
@@ -185,20 +272,19 @@ export function splitFormattedLines(rawHtml) {
 
       let wrapper = null;
       if (tag === 'span') {
-        const sizeAttr = child.getAttribute('data-rn-size') || child.style?.fontSize || '';
-        if (sizeAttr && /em$/i.test(sizeAttr.trim())) {
-          const clamped = clampWordEm(sizeAttr);
-          if (Math.abs(clamped - 1) >= 0.02) {
-            wrapper = {
-              open: `<span data-rn-size="${clamped}em" style="font-size: ${clamped}em">`,
-              close: '</span>',
-            };
-          }
+        const probe = buildCleanSpanHtml(child, '__INNER__');
+        if (probe !== '__INNER__') {
+          const [open, close] = probe.split('__INNER__');
+          wrapper = { open, close };
         }
       } else if (tag === 'strong' || tag === 'b') {
         wrapper = { open: '<strong>', close: '</strong>' };
       } else if (tag === 'em' || tag === 'i') {
         wrapper = { open: '<em>', close: '</em>' };
+      } else if (tag === 'u') {
+        wrapper = { open: '<u>', close: '</u>' };
+      } else if (tag === 's' || tag === 'strike' || tag === 'del') {
+        wrapper = { open: '<s>', close: '</s>' };
       }
 
       if (wrapper) {
@@ -234,10 +320,26 @@ function buildReactNodes(domNode, keyPrefix) {
     const children = buildReactNodes(child, key);
     if (tag === 'span') {
       const sizeAttr = child.getAttribute('data-rn-size') || child.style?.fontSize || '';
-      if (sizeAttr && /em$/i.test(sizeAttr.trim())) {
-        const clamped = clampWordEm(sizeAttr);
+      const colorAttr = sanitizeHexColor(child.getAttribute('data-rn-color') || '');
+      const fontAttr = sanitizeFontId(child.getAttribute('data-rn-font') || '');
+      const fontMeta = fontAttr ? resolveCustomFontMeta(fontAttr) : null;
+      const em = sizeAttr && /em$/i.test(sizeAttr.trim()) ? clampWordEm(sizeAttr) : 1;
+
+      const style = {};
+      if (Math.abs(em - 1) >= 0.02) {
+        style.fontSize = `${em}em`;
+        style.lineHeight = 1.25;
+      }
+      if (colorAttr) style.color = colorAttr;
+      if (fontMeta) {
+        style.fontFamily = fontMeta.cssFamily;
+        if (fontMeta.fontWeight) style.fontWeight = fontMeta.fontWeight;
+        if (fontMeta.fontStyle) style.fontStyle = fontMeta.fontStyle;
+      }
+
+      if (Object.keys(style).length > 0) {
         result.push(
-          <span key={key} style={{ fontSize: `${clamped}em`, lineHeight: 1.25 }}>
+          <span key={key} style={style}>
             {children}
           </span>,
         );
@@ -248,12 +350,22 @@ function buildReactNodes(domNode, keyPrefix) {
     }
 
     if (tag === 'strong' || tag === 'b') {
-      result.push(<strong key={key}>{children}</strong>);
+      result.push(<strong key={key} className="font-bold">{children}</strong>);
       return;
     }
 
     if (tag === 'em' || tag === 'i') {
-      result.push(<em key={key}>{children}</em>);
+      result.push(<em key={key} className="italic">{children}</em>);
+      return;
+    }
+
+    if (tag === 'u') {
+      result.push(<u key={key}>{children}</u>);
+      return;
+    }
+
+    if (tag === 's' || tag === 'strike' || tag === 'del') {
+      result.push(<s key={key}>{children}</s>);
       return;
     }
 
