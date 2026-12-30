@@ -1,6 +1,6 @@
 import React from 'react';
 import { Mail, Phone, MapPin, Globe } from 'lucide-react';
-import { resolveCustomFontMeta } from '../utils/resumeHelpers';
+import { clampFontScale, resolveCustomFontMeta } from '../utils/resumeHelpers';
 
 /**
  * Renders an authentic, neatly proportioned resume document in one of four styles:
@@ -75,6 +75,10 @@ export function ResumeDocument({
   const education = safeData.education || {};
   const customSections = Array.isArray(safeData.customSections) ? safeData.customSections : [];
   const customStyle = safeData.customStyle || {};
+  const fontScale = thumbnail ? 1 : clampFontScale(customStyle.fontScale);
+  const scaledRootStyle = !thumbnail
+    ? { fontSize: `${Number(((compact ? 9.1 : 11.5) * fontScale).toFixed(2))}px` }
+    : undefined;
   const visibleSections = {
     summary: true,
     experience: true,
@@ -102,6 +106,7 @@ export function ResumeDocument({
     const customContainerStyle = {
       backgroundColor: pageBg,
       fontFamily: fontMeta.cssFamily,
+      ...(scaledRootStyle || {}),
       ...(fontMeta.fontWeight || customStyle.isBold
         ? { fontWeight: fontMeta.fontWeight || 700 }
         : {}),
@@ -260,7 +265,7 @@ export function ResumeDocument({
       return (
         <div
           style={customContainerStyle}
-          className={`${titleColorClass} w-full h-full overflow-hidden flex ${thumbnail ? 'text-[8.5px] leading-[1.35]' : compact ? 'text-[9px] leading-[1.38]' : 'text-[11.5px] leading-[1.5]'
+          className={`${titleColorClass} w-full ${thumbnail ? 'h-full overflow-hidden' : 'min-h-full overflow-visible'} flex ${thumbnail ? 'text-[8.5px] leading-[1.35]' : compact ? 'leading-[1.38]' : 'leading-[1.5]'
             }`}
         >
           <aside
@@ -276,38 +281,38 @@ export function ResumeDocument({
                 shape="rounded"
                 className="mb-2.5 ring-2 ring-white/40"
               />
-              <h3 className={`font-bold text-white leading-tight ${thumbnail ? 'text-[11px]' : compact ? 'text-[12.5px]' : 'text-[18px]'}`}>
-                {safeData.fullName || 'Your Name'}
-              </h3>
-              {safeData.role && (
-                <p className="font-medium mt-0.5 text-[0.92em]" style={{ color: accent }}>
-                  {safeData.role}
-                </p>
-              )}
+                <h3 className={`font-bold text-white leading-tight ${thumbnail ? 'text-[11px]' : 'text-[1.55em]'}`}>
+                  {safeData.fullName || 'Your Name'}
+                </h3>
+                {safeData.role && (
+                  <p className="font-medium mt-0.5 text-[0.92em]" style={{ color: accent }}>
+                    {safeData.role}
+                  </p>
+                )}
 
-              <div className="mt-3 space-y-1 text-slate-300 text-[0.86em]">
-                {safeData.email && <p className="truncate">{safeData.email}</p>}
-                {safeData.phone && <p>{safeData.phone}</p>}
-                {safeData.location && <p className="truncate">{safeData.location}</p>}
-              </div>
-
-              {visibleSections.skills && skills.length > 0 && (
-                <div className="mt-4">
-                  <h4 className="font-bold uppercase tracking-wider text-[0.75em] mb-1.5" style={{ color: accent }}>
-                    Skills
-                  </h4>
-                  <div className="flex flex-wrap gap-1">
-                    {skills.map((skill) => (
-                      <span
-                        key={skill}
-                        className="px-1.5 py-0.5 rounded bg-white/10 text-white text-[0.82em]"
-                      >
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
+                <div className="mt-3 space-y-1 text-slate-300 text-[0.86em]">
+                  {safeData.email && <p className="truncate">{safeData.email}</p>}
+                  {safeData.phone && <p>{safeData.phone}</p>}
+                  {safeData.location && <p className="truncate">{safeData.location}</p>}
                 </div>
-              )}
+
+                {visibleSections.skills && skills.length > 0 && (
+                  <div className="mt-4">
+                    <h4 className="font-bold uppercase tracking-wider text-[0.75em] mb-1.5" style={{ color: accent }}>
+                      Skills
+                    </h4>
+                    <div className="flex flex-wrap gap-1">
+                      {skills.map((skill) => (
+                        <span
+                          key={skill}
+                          className="px-1.5 py-0.5 rounded bg-white/10 text-white text-[0.82em]"
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
             </div>
 
             {visibleSections.education && education.degree && (
@@ -407,7 +412,7 @@ export function ResumeDocument({
     return (
       <div
         style={customContainerStyle}
-        className={`${titleColorClass} w-full h-full overflow-hidden flex flex-col ${thumbnail ? 'text-[8.5px] leading-[1.35]' : compact ? 'text-[9.2px] leading-[1.38]' : 'text-[11.5px] leading-[1.5]'
+        className={`${titleColorClass} w-full ${thumbnail ? 'h-full overflow-hidden' : 'min-h-full overflow-visible'} flex flex-col ${thumbnail ? 'text-[8.5px] leading-[1.35]' : compact ? 'leading-[1.38]' : 'leading-[1.5]'
           }`}
       >
         {headerStyle === 'clean' ? (
@@ -426,14 +431,14 @@ export function ResumeDocument({
                   className={isDarkBg ? 'ring-1 ring-white/25' : 'ring-1 ring-slate-200'}
                 />
                 <div className="min-w-0">
-                  <h3 className={`font-bold tracking-tight ${titleColorClass} truncate ${thumbnail ? 'text-[12.5px]' : compact ? 'text-[14.5px]' : 'text-[21px]'}`}>
-                    {safeData.fullName || 'Your Name'}
-                  </h3>
-                  {safeData.role && (
-                    <p className="font-semibold mt-0.5 truncate" style={{ color: accent }}>
-                      {safeData.role}
-                    </p>
-                  )}
+                    <h3 className={`font-bold tracking-tight ${titleColorClass} truncate ${thumbnail ? 'text-[12.5px]' : 'text-[1.82em]'}`}>
+                      {safeData.fullName || 'Your Name'}
+                    </h3>
+                    {safeData.role && (
+                      <p className="font-semibold mt-0.5 truncate" style={{ color: accent }}>
+                        {safeData.role}
+                      </p>
+                    )}
                 </div>
               </div>
               {!thumbnail && (
@@ -461,14 +466,14 @@ export function ResumeDocument({
                   className="ring-2 ring-white/50"
                 />
                 <div className="min-w-0">
-                  <h3 className={`font-bold tracking-tight text-white truncate ${thumbnail ? 'text-[12.5px]' : compact ? 'text-[14.5px]' : 'text-[21px]'}`}>
-                    {safeData.fullName || 'Your Name'}
-                  </h3>
-                  {safeData.role && (
-                    <p className="font-medium mt-0.5 truncate" style={{ color: accent }}>
-                      {safeData.role}
-                    </p>
-                  )}
+                    <h3 className={`font-bold tracking-tight text-white truncate ${thumbnail ? 'text-[12.5px]' : 'text-[1.82em]'}`}>
+                      {safeData.fullName || 'Your Name'}
+                    </h3>
+                    {safeData.role && (
+                      <p className="font-medium mt-0.5 truncate" style={{ color: accent }}>
+                        {safeData.role}
+                      </p>
+                    )}
                 </div>
               </div>
               {!thumbnail && (
@@ -492,11 +497,12 @@ export function ResumeDocument({
   if (templateId === 'creative-edge') {
     return (
       <div
-        className={`bg-white text-[#080D2B] w-full h-full overflow-hidden flex ${thumbnail
+        style={scaledRootStyle}
+        className={`bg-white text-[#080D2B] w-full ${thumbnail ? 'h-full overflow-hidden' : 'min-h-full overflow-visible'} flex ${thumbnail
           ? 'text-[8.5px] leading-[1.35]'
           : compact
-            ? 'text-[9px] leading-[1.36]'
-            : 'text-[11.5px] leading-[1.5]'
+              ? 'leading-[1.36]'
+              : 'leading-[1.5]'
           }`}
       >
         <aside
@@ -514,13 +520,13 @@ export function ResumeDocument({
               className="mb-2.5 ring-2 ring-[#743BFF]/25 shadow-xs"
             />
             <h3
-              className={`font-display font-bold text-[#080D2B] tracking-tight ${thumbnail ? 'text-[11px]' : compact ? 'text-[12.5px]' : 'text-[18px]'
+              className={`font-display font-bold text-[#080D2B] tracking-tight ${thumbnail ? 'text-[11px]' : 'text-[1.56em]'
                 }`}
             >
               {safeData.fullName}
             </h3>
             <p
-              className={`font-semibold text-[#7C3BFF] mt-0.5 ${thumbnail ? 'text-[8.5px]' : compact ? 'text-[9px]' : 'text-[11.5px]'
+              className={`font-semibold text-[#7C3BFF] mt-0.5 ${thumbnail ? 'text-[8.5px]' : 'text-[1em]'
                 }`}
             >
               {safeData.role}
@@ -628,11 +634,12 @@ export function ResumeDocument({
   if (templateId === 'minimal-classic') {
     return (
       <div
-        className={`bg-white text-[#080D2B] w-full h-full overflow-hidden flex flex-col justify-between ${thumbnail
+        style={scaledRootStyle}
+        className={`bg-white text-[#080D2B] w-full ${thumbnail ? 'h-full overflow-hidden' : 'min-h-full overflow-visible'} flex flex-col justify-between ${thumbnail
           ? 'text-[8.5px] leading-[1.35]'
           : compact
-            ? 'text-[9px] leading-[1.4]'
-            : 'text-[11.5px] leading-[1.58]'
+              ? 'leading-[1.4]'
+              : 'leading-[1.58]'
           }`}
       >
         <div>
@@ -656,7 +663,7 @@ export function ResumeDocument({
               className="mx-auto mb-2 ring-2 ring-[#268BFF]/25 shadow-xs"
             />
             <h3
-              className={`font-display font-extrabold tracking-tight text-[#080D2B] ${thumbnail ? 'text-[12.5px]' : compact ? 'text-[15px]' : 'text-[23px]'
+              className={`font-display font-extrabold tracking-tight text-[#080D2B] ${thumbnail ? 'text-[12.5px]' : 'text-[1.98em]'
                 }`}
             >
               {safeData.fullName}
@@ -845,11 +852,12 @@ export function ResumeDocument({
   if (templateId === 'fresh-graduate') {
     return (
       <div
-        className={`bg-white text-[#080D2B] w-full h-full overflow-hidden flex flex-col justify-between ${thumbnail
+        style={scaledRootStyle}
+        className={`bg-white text-[#080D2B] w-full ${thumbnail ? 'h-full overflow-hidden' : 'min-h-full overflow-visible'} flex flex-col justify-between ${thumbnail
           ? 'p-3.5 text-[8.5px] leading-[1.35]'
           : compact
-            ? 'p-4 sm:p-5 text-[9px] leading-[1.35]'
-            : 'p-5 text-[11.5px] leading-[1.5]'
+              ? 'p-4 sm:p-5 leading-[1.35]'
+              : 'p-5 leading-[1.5]'
           }`}
       >
         <div>
@@ -865,7 +873,7 @@ export function ResumeDocument({
               />
               <div className="min-w-0">
                 <h3
-                  className={`font-display font-bold tracking-tight text-[#080D2B] truncate ${thumbnail ? 'text-[12px]' : compact ? 'text-[14px]' : 'text-[20px]'
+                  className={`font-display font-bold tracking-tight text-[#080D2B] truncate ${thumbnail ? 'text-[12px]' : 'text-[1.74em]'
                     }`}
                 >
                   {safeData.fullName}
@@ -981,11 +989,12 @@ export function ResumeDocument({
   if (templateId === 'executive-slate') {
     return (
       <div
-        className={`bg-white text-[#0F172A] w-full h-full overflow-hidden flex flex-col justify-between ${thumbnail
+        style={scaledRootStyle}
+        className={`bg-white text-[#0F172A] w-full ${thumbnail ? 'h-full overflow-hidden' : 'min-h-full overflow-visible'} flex flex-col justify-between ${thumbnail
           ? 'text-[8.5px] leading-[1.35]'
           : compact
-            ? 'text-[9px] leading-[1.4]'
-            : 'text-[11.5px] leading-[1.55]'
+              ? 'leading-[1.4]'
+              : 'leading-[1.55]'
           }`}
       >
         <div>
@@ -1000,10 +1009,10 @@ export function ResumeDocument({
                   className="ring-2 ring-[#FBBF24]/70"
                 />
                 <div className="min-w-0">
-                  <h3 className={`font-display font-extrabold tracking-tight text-white truncate ${thumbnail ? 'text-[12.5px]' : compact ? 'text-[15px]' : 'text-[22px]'}`}>
-                    {safeData.fullName}
-                  </h3>
-                  <p className="text-[#FBBF24] font-semibold mt-0.5 truncate">{safeData.role}</p>
+                    <h3 className={`font-display font-extrabold tracking-tight text-white truncate ${thumbnail ? 'text-[12.5px]' : 'text-[1.9em]'}`}>
+                      {safeData.fullName}
+                    </h3>
+                    <p className="text-[#FBBF24] font-semibold mt-0.5 truncate">{safeData.role}</p>
                 </div>
               </div>
               {!thumbnail ? (
@@ -1098,11 +1107,12 @@ export function ResumeDocument({
   if (templateId === 'tech-blueprint') {
     return (
       <div
-        className={`bg-white text-[#080D2B] w-full h-full overflow-hidden flex flex-col justify-between ${thumbnail
+        style={scaledRootStyle}
+        className={`bg-white text-[#080D2B] w-full ${thumbnail ? 'h-full overflow-hidden' : 'min-h-full overflow-visible'} flex flex-col justify-between ${thumbnail
           ? 'text-[8.5px] leading-[1.35]'
           : compact
-            ? 'text-[9px] leading-[1.4]'
-            : 'text-[11.5px] leading-[1.54]'
+              ? 'leading-[1.4]'
+              : 'leading-[1.54]'
           }`}
       >
         <div>
@@ -1118,10 +1128,10 @@ export function ResumeDocument({
                   className="ring-2 ring-[#38BDF8]/65"
                 />
                 <div className="min-w-0">
-                  <h3 className={`font-display font-extrabold tracking-tight text-white truncate ${thumbnail ? 'text-[12.5px]' : compact ? 'text-[15px]' : 'text-[22px]'}`}>
-                    {safeData.fullName}
-                  </h3>
-                  <p className="text-[#38BDF8] font-semibold mt-0.5 truncate">{safeData.role}</p>
+                    <h3 className={`font-display font-extrabold tracking-tight text-white truncate ${thumbnail ? 'text-[12.5px]' : 'text-[1.9em]'}`}>
+                      {safeData.fullName}
+                    </h3>
+                    <p className="text-[#38BDF8] font-semibold mt-0.5 truncate">{safeData.role}</p>
                 </div>
               </div>
               {!thumbnail && (
@@ -1215,11 +1225,12 @@ export function ResumeDocument({
   if (templateId === 'emerald-impact') {
     return (
       <div
-        className={`bg-white text-[#0F172A] w-full h-full overflow-hidden flex border-l-[6px] border-[#059669] ${thumbnail
+        style={scaledRootStyle}
+        className={`bg-white text-[#0F172A] w-full ${thumbnail ? 'h-full overflow-hidden' : 'min-h-full overflow-visible'} flex border-l-[6px] border-[#059669] ${thumbnail
           ? 'text-[8.5px] leading-[1.35]'
           : compact
-            ? 'text-[9px] leading-[1.4]'
-            : 'text-[11.5px] leading-[1.54]'
+              ? 'leading-[1.4]'
+              : 'leading-[1.54]'
           }`}
       >
         <div className={`${thumbnail ? 'p-3.5 space-y-2' : 'p-6 sm:p-8 space-y-4'} flex-1 flex flex-col justify-between`}>
@@ -1234,12 +1245,12 @@ export function ResumeDocument({
                   className="ring-2 ring-[#059669]/30"
                 />
                 <div className="min-w-0">
-                  <h3 className={`font-display font-extrabold tracking-tight text-[#064E3B] truncate ${thumbnail ? 'text-[12.5px]' : compact ? 'text-[15px]' : 'text-[22px]'}`}>
-                    {safeData.fullName}
-                  </h3>
-                  <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-emerald-50 text-[#059669] font-semibold text-[0.88em]">
-                    {safeData.role}
-                  </span>
+                    <h3 className={`font-display font-extrabold tracking-tight text-[#064E3B] truncate ${thumbnail ? 'text-[12.5px]' : 'text-[1.9em]'}`}>
+                      {safeData.fullName}
+                    </h3>
+                    <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-emerald-50 text-[#059669] font-semibold text-[0.88em]">
+                      {safeData.role}
+                    </span>
                 </div>
               </div>
               {!thumbnail && (
@@ -1327,20 +1338,21 @@ export function ResumeDocument({
   if (templateId === 'nordic-grid') {
     return (
       <div
-        className={`bg-white text-[#1E293B] w-full h-full overflow-hidden flex ${thumbnail
+        style={scaledRootStyle}
+        className={`bg-white text-[#1E293B] w-full ${thumbnail ? 'h-full overflow-hidden' : 'min-h-full overflow-visible'} flex ${thumbnail
           ? 'text-[8.5px] leading-[1.35]'
           : compact
-            ? 'text-[9px] leading-[1.38]'
-            : 'text-[11.5px] leading-[1.54]'
+              ? 'leading-[1.38]'
+              : 'leading-[1.54]'
           }`}
       >
         <div className={`${thumbnail ? 'p-3 space-y-2' : 'p-5 sm:p-7 space-y-4'} flex-1 flex flex-col justify-between`}>
           <div className={thumbnail ? 'space-y-2' : 'space-y-3.5'}>
             <header className="pb-2 border-b border-slate-200">
-              <h3 className={`font-display font-extrabold tracking-tight text-[#0F172A] ${thumbnail ? 'text-[12px]' : compact ? 'text-[14.5px]' : 'text-[21px]'}`}>
-                {safeData.fullName}
-              </h3>
-              <p className="font-semibold text-[#2563EB] mt-0.5">{safeData.role}</p>
+                <h3 className={`font-display font-extrabold tracking-tight text-[#0F172A] ${thumbnail ? 'text-[12px]' : 'text-[1.82em]'}`}>
+                  {safeData.fullName}
+                </h3>
+                <p className="font-semibold text-[#2563EB] mt-0.5">{safeData.role}</p>
             </header>
 
             {safeData.summary && (
@@ -1435,11 +1447,12 @@ export function ResumeDocument({
   if (templateId === 'academic-scholar') {
     return (
       <div
-        className={`bg-white text-[#1E1B4B] w-full h-full overflow-hidden flex flex-col justify-between border-t-[4px] border-[#4F46E5] ${thumbnail
+        style={scaledRootStyle}
+        className={`bg-white text-[#1E1B4B] w-full ${thumbnail ? 'h-full overflow-hidden' : 'min-h-full overflow-visible'} flex flex-col justify-between border-t-[4px] border-[#4F46E5] ${thumbnail
           ? 'p-3.5 text-[8.5px] leading-[1.35]'
           : compact
-            ? 'p-4 sm:p-5 text-[9px] leading-[1.38]'
-            : 'p-6 sm:p-7 text-[11.5px] leading-[1.54]'
+              ? 'p-4 sm:p-5 leading-[1.38]'
+              : 'p-6 sm:p-7 leading-[1.54]'
           }`}
       >
         <div className={thumbnail ? 'space-y-2' : 'space-y-3.5'}>
@@ -1453,10 +1466,10 @@ export function ResumeDocument({
                 className="ring-2 ring-[#4F46E5]/25"
               />
               <div className="min-w-0">
-                <h3 className={`font-display font-extrabold tracking-tight text-[#1E1B4B] truncate ${thumbnail ? 'text-[12px]' : compact ? 'text-[14.5px]' : 'text-[21px]'}`}>
-                  {safeData.fullName}
-                </h3>
-                <p className="font-semibold text-[#4F46E5] truncate">{safeData.role}</p>
+                  <h3 className={`font-display font-extrabold tracking-tight text-[#1E1B4B] truncate ${thumbnail ? 'text-[12px]' : 'text-[1.82em]'}`}>
+                    {safeData.fullName}
+                  </h3>
+                  <p className="font-semibold text-[#4F46E5] truncate">{safeData.role}</p>
               </div>
             </div>
             {!thumbnail && (
@@ -1535,11 +1548,12 @@ export function ResumeDocument({
   if (templateId === 'consultant-brief') {
     return (
       <div
-        className={`bg-white text-[#0F172A] w-full h-full overflow-hidden flex flex-col justify-between ${thumbnail
+        style={scaledRootStyle}
+        className={`bg-white text-[#0F172A] w-full ${thumbnail ? 'h-full overflow-hidden' : 'min-h-full overflow-visible'} flex flex-col justify-between ${thumbnail
           ? 'p-3.5 text-[8.5px] leading-[1.35]'
           : compact
-            ? 'p-4 sm:p-5 text-[9px] leading-[1.38]'
-            : 'p-6 sm:p-7 text-[11.5px] leading-[1.54]'
+              ? 'p-4 sm:p-5 leading-[1.38]'
+              : 'p-6 sm:p-7 leading-[1.54]'
           }`}
       >
         <div className={thumbnail ? 'space-y-2' : 'space-y-3.5'}>
@@ -1554,10 +1568,10 @@ export function ResumeDocument({
                 className="ring-2 ring-[#1D4ED8]/25"
               />
               <div className="min-w-0">
-                <h3 className={`font-display font-extrabold tracking-tight text-[#0F172A] truncate ${thumbnail ? 'text-[12.5px]' : compact ? 'text-[15px]' : 'text-[22px]'}`}>
-                  {safeData.fullName}
-                </h3>
-                <p className="font-semibold text-[#1D4ED8] truncate">{safeData.role}</p>
+                  <h3 className={`font-display font-extrabold tracking-tight text-[#0F172A] truncate ${thumbnail ? 'text-[12.5px]' : 'text-[1.9em]'}`}>
+                    {safeData.fullName}
+                  </h3>
+                  <p className="font-semibold text-[#1D4ED8] truncate">{safeData.role}</p>
               </div>
             </div>
             <div className="text-right text-[0.83em] text-slate-500 shrink-0">
@@ -1622,11 +1636,12 @@ export function ResumeDocument({
   if (templateId === 'product-studio') {
     return (
       <div
-        className={`bg-white text-[#080D2B] w-full h-full overflow-hidden flex flex-col justify-between ${thumbnail
+        style={scaledRootStyle}
+        className={`bg-white text-[#080D2B] w-full ${thumbnail ? 'h-full overflow-hidden' : 'min-h-full overflow-visible'} flex flex-col justify-between ${thumbnail
           ? 'text-[8.5px] leading-[1.35]'
           : compact
-            ? 'text-[9px] leading-[1.4]'
-            : 'text-[11.5px] leading-[1.54]'
+              ? 'leading-[1.4]'
+              : 'leading-[1.54]'
           }`}
       >
         <div>
@@ -1641,10 +1656,10 @@ export function ResumeDocument({
                   className="ring-2 ring-white/75 shadow-sm"
                 />
                 <div className="min-w-0">
-                  <h3 className={`font-display font-extrabold tracking-tight text-white truncate ${thumbnail ? 'text-[12.5px]' : compact ? 'text-[15px]' : 'text-[22px]'}`}>
-                    {safeData.fullName}
-                  </h3>
-                  <p className="text-white/90 font-medium mt-0.5 truncate">{safeData.role}</p>
+                    <h3 className={`font-display font-extrabold tracking-tight text-white truncate ${thumbnail ? 'text-[12.5px]' : 'text-[1.9em]'}`}>
+                      {safeData.fullName}
+                    </h3>
+                    <p className="text-white/90 font-medium mt-0.5 truncate">{safeData.role}</p>
                 </div>
               </div>
               <span className="text-[0.83em] text-white/90 shrink-0 truncate">
@@ -1729,11 +1744,12 @@ export function ResumeDocument({
   if (templateId === 'midnight-mono') {
     return (
       <div
-        className={`bg-white text-[#0F172A] w-full h-full overflow-hidden flex ${thumbnail
+        style={scaledRootStyle}
+        className={`bg-white text-[#0F172A] w-full ${thumbnail ? 'h-full overflow-hidden' : 'min-h-full overflow-visible'} flex ${thumbnail
           ? 'text-[8.5px] leading-[1.35]'
           : compact
-            ? 'text-[9px] leading-[1.38]'
-            : 'text-[11.5px] leading-[1.52]'
+              ? 'leading-[1.38]'
+              : 'leading-[1.52]'
           }`}
       >
         <aside className={`${thumbnail ? 'w-[36%] p-2.5' : 'w-[34%] p-4 sm:p-5'} bg-[#091138] text-white flex flex-col justify-between shrink-0`}>
@@ -1747,28 +1763,28 @@ export function ResumeDocument({
               shape="rounded"
               className="mb-2.5 ring-2 ring-[#38BDF8]/65"
             />
-            <h3 className={`font-display font-bold text-white tracking-tight ${thumbnail ? 'text-[11px]' : compact ? 'text-[13px]' : 'text-[18px]'}`}>
-              {safeData.fullName}
-            </h3>
-            <p className="font-medium text-[#38BDF8] mt-0.5 text-[0.94em]">{safeData.role}</p>
+              <h3 className={`font-display font-bold text-white tracking-tight ${thumbnail ? 'text-[11px]' : 'text-[1.56em]'}`}>
+                {safeData.fullName}
+              </h3>
+              <p className="font-medium text-[#38BDF8] mt-0.5 text-[0.94em]">{safeData.role}</p>
 
-            <div className="mt-2.5 space-y-0.5 text-slate-300 text-[0.86em]">
-              {safeData.email && <p className="truncate">{safeData.email}</p>}
-              {safeData.location && <p className="truncate">{safeData.location}</p>}
-            </div>
-
-            {skills.length > 0 && (
-              <div className="mt-3.5">
-                <h4 className="font-bold uppercase tracking-wider text-[0.74em] text-[#38BDF8] mb-1.5">Stack</h4>
-                <div className="flex flex-wrap gap-1">
-                  {skills.map((skill) => (
-                    <span key={skill} className="px-1.5 py-0.5 rounded bg-white/10 border border-white/15 text-white font-medium text-[0.84em]">
-                      {skill}
-                    </span>
-                  ))}
-                </div>
+              <div className="mt-2.5 space-y-0.5 text-slate-300 text-[0.86em]">
+                {safeData.email && <p className="truncate">{safeData.email}</p>}
+                {safeData.location && <p className="truncate">{safeData.location}</p>}
               </div>
-            )}
+
+              {skills.length > 0 && (
+                <div className="mt-3.5">
+                  <h4 className="font-bold uppercase tracking-wider text-[0.74em] text-[#38BDF8] mb-1.5">Stack</h4>
+                  <div className="flex flex-wrap gap-1">
+                    {skills.map((skill) => (
+                      <span key={skill} className="px-1.5 py-0.5 rounded bg-white/10 border border-white/15 text-white font-medium text-[0.84em]">
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
           </div>
 
           {education.degree && (
@@ -1835,11 +1851,12 @@ export function ResumeDocument({
   // Default: Modern Professional
   return (
     <div
-      className={`bg-white text-[#080D2B] w-full h-full overflow-hidden flex flex-col ${thumbnail
+      style={scaledRootStyle}
+      className={`bg-white text-[#080D2B] w-full ${thumbnail ? 'h-full overflow-hidden' : 'min-h-full overflow-visible'} flex flex-col ${thumbnail
         ? 'text-[8.5px] leading-[1.35]'
         : compact
-          ? 'text-[9.2px] leading-[1.38]'
-          : 'text-[11.5px] leading-[1.5]'
+            ? 'leading-[1.38]'
+            : 'leading-[1.5]'
         }`}
     >
       {/* Top Navy Header Band */}
@@ -1859,7 +1876,7 @@ export function ResumeDocument({
             />
             <div className="min-w-0">
               <h3
-                className={`font-display font-bold tracking-tight text-white truncate ${thumbnail ? 'text-[12.5px]' : compact ? 'text-[14.5px]' : 'text-[21px]'
+                className={`font-display font-bold tracking-tight text-white truncate ${thumbnail ? 'text-[12.5px]' : 'text-[1.82em]'
                   }`}
               >
                 {safeData.fullName}

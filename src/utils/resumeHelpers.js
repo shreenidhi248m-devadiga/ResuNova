@@ -162,10 +162,28 @@ export function resolveCustomFontFamily(fontId) {
   return resolveCustomFontMeta(fontId).cssFamily;
 }
 
+export const FONT_SCALE_MIN = 0.75;
+export const FONT_SCALE_MAX = 1.4;
+export const FONT_SCALE_STEP = 0.05;
+
+export const FONT_SIZE_PRESETS = [
+  { id: 'small', label: 'Small', scale: 0.88 },
+  { id: 'normal', label: 'Normal', scale: 1 },
+  { id: 'large', label: 'Large', scale: 1.15 },
+  { id: 'xl', label: 'XL', scale: 1.3 },
+];
+
+export function clampFontScale(value) {
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric) || numeric <= 0) return 1;
+  return Number(Math.max(FONT_SCALE_MIN, Math.min(FONT_SCALE_MAX, numeric)).toFixed(2));
+}
+
 export const DEFAULT_CUSTOM_STYLE = {
   accentColor: '#268BFF',
   backgroundColor: '#FFFFFF',
   fontFamily: 'inter',
+  fontScale: 1,
   headerStyle: 'banner',
   spacing: 'normal',
 };

@@ -25,6 +25,7 @@ import {
 } from '../../utils/resumeHelpers';
 import { ResumeDocument } from '../ResumeDocument';
 import { ColorPickerControl } from '../ColorPickerControl';
+import { FontSizeControl } from '../FontSizeControl';
 
 export function ConfirmDialog({
   open,
@@ -531,6 +532,20 @@ export function CreateResumeModal({ open, initialMode = 'template', initialTempl
                     ))}
                   </select>
                 </div>
+              </div>
+
+              {/* Font Size */}
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300 mb-1.5">
+                  Resume Font Size
+                </p>
+                <FontSizeControl
+                  value={customStyle.fontScale ?? 1}
+                  onChange={(nextScale) =>
+                    setCustomStyle((prev) => ({ ...prev, fontScale: nextScale }))
+                  }
+                  variant="studio"
+                />
               </div>
 
               {/* Accent Color */}

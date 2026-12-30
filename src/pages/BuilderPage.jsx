@@ -35,6 +35,7 @@ import { useResumeWorkspace } from '../context/ResumeWorkspaceContext';
 import { SectionHeroBanner } from '../components/dashboard/SectionHeroBanner';
 import { DegreeSearchInput } from '../components/DegreeSearchInput';
 import { ColorPickerControl } from '../components/ColorPickerControl';
+import { FontSizeControl } from '../components/FontSizeControl';
 import {
   CitySearchInput,
   CountrySearchInput,
@@ -341,6 +342,17 @@ export function BuilderPage() {
         ...DEFAULT_CUSTOM_STYLE,
         ...(prev.customStyle || {}),
         [field]: value,
+      },
+    }));
+  };
+
+  const handleFontScaleChange = (nextScale) => {
+    setResume((prev) => ({
+      ...prev,
+      customStyle: {
+        ...DEFAULT_CUSTOM_STYLE,
+        ...(prev.customStyle || {}),
+        fontScale: nextScale,
       },
     }));
   };
@@ -1363,6 +1375,17 @@ export function BuilderPage() {
                     </div>
 
                     <div>
+                      <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-300 mb-1.5">
+                        Resume Font Size
+                      </p>
+                      <FontSizeControl
+                        value={activeStyle.fontScale ?? 1}
+                        onChange={handleFontScaleChange}
+                        variant="studio"
+                      />
+                    </div>
+
+                    <div>
                       <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-300 mb-1.5 flex items-center gap-1.5">
                         <Palette className="w-3.5 h-3.5 text-[#268BFF]" />
                         Accent Color
@@ -1395,6 +1418,17 @@ export function BuilderPage() {
                           variant="accent"
                         />
                       </div>
+                    </div>
+
+                    <div>
+                      <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-300 mb-1.5">
+                        Resume Font Size
+                      </p>
+                      <FontSizeControl
+                        value={activeStyle.fontScale ?? 1}
+                        onChange={handleFontScaleChange}
+                        variant="studio"
+                      />
                     </div>
 
                     <div>
@@ -1546,10 +1580,17 @@ export function BuilderPage() {
                   </span>
                 </div>
 
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-300">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  {activeResumeId ? 'Auto-saved to workspace' : 'Updates live as you type'}
-                </span>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <FontSizeControl
+                    value={resume.customStyle?.fontScale ?? 1}
+                    onChange={handleFontScaleChange}
+                    variant="toolbar"
+                  />
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-300">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                    {activeResumeId ? 'Auto-saved' : 'Updates live'}
+                  </span>
+                </div>
               </div>
 
               {/* Studio Paper Stage */}

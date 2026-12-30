@@ -64,6 +64,7 @@ import { SectionHeroBanner } from './SectionHeroBanner';
 import { TemplateCard } from './TemplateCard';
 import { DegreeSearchInput } from '../DegreeSearchInput';
 import { ColorPickerControl } from '../ColorPickerControl';
+import { FontSizeControl } from '../FontSizeControl';
 import {
   CitySearchInput,
   CountrySearchInput,
@@ -2598,6 +2599,19 @@ export function CreateResumeView({ onCreateResume, onPreviewTemplate }) {
                 ))}
               </select>
             </div>
+          </div>
+
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300 mb-1.5">
+              Resume Font Size
+            </p>
+            <FontSizeControl
+              value={customStyle.fontScale ?? 1}
+              onChange={(nextScale) =>
+                setCustomStyle((prev) => ({ ...prev, fontScale: nextScale }))
+              }
+              variant="studio"
+            />
           </div>
 
           <div>
