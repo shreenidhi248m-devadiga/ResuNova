@@ -72,81 +72,52 @@ export function ResumeDocument({
   };
   const allExperience = (Array.isArray(rawSafeData.experience) ? rawSafeData.experience : []).map(
     (exp, idx) => ({
-      title: formatRichTextNode(exp?.title),
-      company: formatRichTextNode(exp?.company),
-      period: formatRichTextNode(exp?.period),
-      bullets: Array.isArray(exp?.bullets) ? exp.bullets.map((b) => formatRichTextNode(b)) : [],
+      ...exp,
       title: renderFieldValue(`experience.${idx}.title`, exp?.title),
       company: renderFieldValue(`experience.${idx}.company`, exp?.company),
       period: renderFieldValue(`experience.${idx}.period`, exp?.period),
       bullets: Array.isArray(exp?.bullets)
         ? exp.bullets.map((b, bIdx) =>
-          renderFieldValue(`experience.${idx}.bullets.${bIdx}`, b),
-        )
+            renderFieldValue(`experience.${idx}.bullets.${ bIdx }`, b),
+          )
         : [],
     }),
-    ...exp,
-    title: renderFieldValue(`experience.${idx}.title`, exp?.title),
-    company: renderFieldValue(`experience.${idx}.company`, exp?.company),
-    period: renderFieldValue(`experience.${idx}.period`, exp?.period),
-    bullets: Array.isArray(exp?.bullets)
-    ? exp.bullets.map((b, bIdx) =>
-      renderFieldValue(`experience.${idx}.bullets.${bIdx}`, b),
-    )
-    : [],
-    }),
   );
-const experience = thumbnail ? allExperience.slice(0, 1) : allExperience;
-const allProjects = (Array.isArray(rawSafeData.projects) ? rawSafeData.projects : []).map(
-  (proj) => ({
+  const experience = thumbnail ? allExperience.slice(0, 1) : allExperience;
+  const allProjects = (Array.isArray(rawSafeData.projects) ? rawSafeData.projects : []).map(
     (proj, idx) => ({
-  ...proj,
-  name: formatRichTextNode(proj?.name),
-  detail: formatRichTextNode(proj?.detail),
-  name: renderFieldValue(`projects.${idx}.name`, proj?.name),
-  detail: renderFieldValue(`projects.${idx}.detail`, proj?.detail),
-}),
       ...proj,
-  name: renderFieldValue(`projects.${idx}.name`, proj?.name),
-    detail: renderFieldValue(`projects.${idx}.detail`, proj?.detail),
+      name: renderFieldValue(`projects.${ idx }.name`, proj?.name),
+      detail: renderFieldValue(`projects.${ idx }.detail`, proj?.detail),
     }),
   );
-const projects = thumbnail ? allProjects.slice(0, 1) : allProjects;
-const allSkills = Array.isArray(rawSafeData.skills) ? rawSafeData.skills : [];
-const skills = thumbnail ? allSkills.slice(0, 4) : allSkills;
-const certifications = Array.isArray(rawSafeData.certifications) ? rawSafeData.certifications : [];
-const certNames = certifications
-  .map((c) => (typeof c === 'string' ? c : c?.name))
-  .filter(Boolean);
-const rawEducation = rawSafeData.education || {};
-const education = {
-  ...rawEducation,
-  degree: formatRichTextNode(rawEducation.degree),
-  school: formatRichTextNode(rawEducation.school),
-  degree: renderFieldValue('education.degree', rawEducation.degree),
-  school: renderFieldValue('education.school', rawEducation.school),
-};
-const customSections = (
-  Array.isArray(rawSafeData.customSections) ? rawSafeData.customSections : []
-).map((sec, idx) => ({
-  ...sec,
-  keyId: sec?.id || `${stripRichText(sec?.title)}-${idx}`,
-  title: formatRichTextNode(sec?.title),
-  items: Array.isArray(sec?.items) ? sec.items.map((item) => formatRichTextNode(item)) : [],
-  title: renderFieldValue(`customSections.${idx}.title`, sec?.title),
-  items: Array.isArray(sec?.items)
-    ? sec.items.map((item, iIdx) =>
-      renderFieldValue(`customSections.${idx}.items.${iIdx}`, item),
-    )
-          renderFieldValue(`customSections.${idx}.items.${ iIdx }`, item),
+  const projects = thumbnail ? allProjects.slice(0, 1) : allProjects;
+  const allSkills = Array.isArray(rawSafeData.skills) ? rawSafeData.skills : [];
+  const skills = thumbnail ? allSkills.slice(0, 4) : allSkills;
+  const certifications = Array.isArray(rawSafeData.certifications) ? rawSafeData.certifications : [];
+  const certNames = certifications
+    .map((c) => (typeof c === 'string' ? c : c?.name))
+    .filter(Boolean);
+  const rawEducation = rawSafeData.education || {};
+  const education = {
+    ...rawEducation,
+    degree: renderFieldValue('education.degree', rawEducation.degree),
+    school: renderFieldValue('education.school', rawEducation.school),
+  };
+  const customSections = (
+    Array.isArray(rawSafeData.customSections) ? rawSafeData.customSections : []
+  ).map((sec, idx) => ({
+    ...sec,
+    keyId: sec?.id || `${ stripRichText(sec?.title) } - ${ idx }`,
+    title: renderFieldValue(`customSections.${ idx }.title`, sec?.title),
+    items: Array.isArray(sec?.items)
+      ? sec.items.map((item, iIdx) =>
+          renderFieldValue(`customSections.${ idx }.items.${ iIdx }`, item),
         )
       : [],
   }));
   const safeData = {
     ...rawSafeData,
-    fullName: formatRichTextNode(rawSafeData.fullName),
-    role: formatRichTextNode(rawSafeData.role),
-    summary: formatRichTextNode(rawSafeData.summary),
     fullName: renderFieldValue('fullName', rawSafeData.fullName),
     role: renderFieldValue('role', rawSafeData.role),
     summary: renderFieldValue('summary', rawSafeData.summary),
@@ -158,13 +129,10 @@ const customSections = (
       ? { textAlign: customStyle.textAlign }
       : {};
   const scaledRootStyle = !thumbnail
-    ? { fontSize: `${ Number(((compact ? 9.1 : 11.5) * fontScale).toFixed(2))}px` }
-      ? {
     ? {
         fontSize: `${ Number(((compact ? 9.1 : 11.5) * fontScale).toFixed(2)) } px`,
         ...textAlignStyle,
       }
-      : undefined;
     : undefined;
   const visibleSections = {
     summary: true,
