@@ -188,8 +188,8 @@ export function DashboardSidebar({
           collapsed ? 'justify-center px-2' : 'justify-between px-2.5'
         } py-1.5 rounded-xl text-[13px] transition-all duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#268BFF] ${
           isActive
-            ? `${item.activeBg} ring-1 ${item.ringColor} text-[#080D2B] dark:text-white font-bold shadow-xs`
-            : `text-slate-700 dark:text-slate-200 font-medium ${item.hoverBg} hover:text-[#080D2B] dark:hover:text-white`
+            ? `bg-white/85 dark:bg-white/12 ring-1 ${item.ringColor} text-[#080D2B] dark:text-white font-bold shadow-sm`
+            : `text-[#11193F] dark:text-slate-100 font-medium hover:bg-white/55 dark:hover:bg-white/10 hover:text-[#080D2B] dark:hover:text-white`
         }`}
       >
         {isActive && (
@@ -220,7 +220,7 @@ export function DashboardSidebar({
   };
 
   const sidebarContent = (
-    <div className="relative h-full flex flex-col bg-gradient-to-b from-[#FAF8FF] via-[#F4F8FF] to-[#EEF4FF] dark:from-[#0A1342] dark:via-[#080F36] dark:to-[#050922] border-r border-indigo-200/75 dark:border-white/12 select-none overflow-hidden">
+    <div className="relative h-full flex flex-col bg-[radial-gradient(circle_at_15%_12%,rgba(116,59,255,0.22),transparent_42%),radial-gradient(circle_at_88%_82%,rgba(56,200,255,0.24),transparent_46%),linear-gradient(180deg,#E5DEFF_0%,#DFEAFF_52%,#D9F1FF_100%)] dark:bg-[radial-gradient(circle_at_15%_12%,rgba(116,59,255,0.34),transparent_45%),radial-gradient(circle_at_88%_82%,rgba(38,139,255,0.28),transparent_48%),linear-gradient(180deg,#121D66_0%,#0B144A_55%,#070D33_100%)] border-r border-indigo-300/70 dark:border-indigo-400/20 select-none overflow-hidden">
       {/* Top Rainbow Brand Accent */}
       <div
         aria-hidden="true"
@@ -234,7 +234,7 @@ export function DashboardSidebar({
       <div
         className={`relative h-16 px-4 flex items-center ${
           collapsed ? 'justify-center' : 'justify-between'
-        } border-b border-indigo-100/80 dark:border-white/10 bg-white/75 dark:bg-[#0B1442]/60 backdrop-blur-sm shrink-0`}
+        } border-b border-indigo-300/45 dark:border-white/12 bg-white/25 dark:bg-white/[0.04] backdrop-blur-xs shrink-0`}
       >
         <button
           type="button"
@@ -268,7 +268,7 @@ export function DashboardSidebar({
           }
           onBlur={hideTooltip}
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className="hidden lg:inline-flex items-center justify-center w-7 h-7 rounded-lg text-indigo-500 dark:text-cyan-300 bg-indigo-50 dark:bg-white/10 hover:bg-gradient-to-r hover:from-[#743BFF] hover:to-[#268BFF] hover:text-white transition-all cursor-pointer"
+          className="hidden lg:inline-flex items-center justify-center w-7 h-7 rounded-lg text-indigo-700 dark:text-cyan-300 bg-white/60 dark:bg-white/12 hover:bg-gradient-to-r hover:from-[#743BFF] hover:to-[#268BFF] hover:text-white transition-all cursor-pointer shadow-2xs"
         >
           {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
         </button>
@@ -277,7 +277,7 @@ export function DashboardSidebar({
           type="button"
           onClick={onCloseMobile}
           aria-label="Close sidebar"
-          className="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10"
+          className="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-600 dark:text-slate-200 hover:bg-white/50 dark:hover:bg-white/10"
         >
           <X className="w-5 h-5" />
         </button>
@@ -286,7 +286,7 @@ export function DashboardSidebar({
       {/* Main Navigation */}
       <nav aria-label="Dashboard Navigation" className="flex-1 overflow-y-auto clean-scrollbar px-2.5 py-3 space-y-1">
         {!collapsed && (
-          <p className="px-2.5 pb-1 text-[10.5px] font-extrabold uppercase tracking-widest bg-gradient-to-r from-[#743BFF] to-[#268BFF] bg-clip-text text-transparent">
+          <p className="px-2.5 pb-1 text-[10.5px] font-extrabold uppercase tracking-widest text-[#5B21B6] dark:text-[#67E8F9]">
             Workspace
           </p>
         )}
@@ -294,7 +294,7 @@ export function DashboardSidebar({
       </nav>
 
       {/* Bottom Utility Navigation */}
-      <div className="px-2.5 py-2 border-t border-indigo-100/80 dark:border-white/10 bg-white/55 dark:bg-[#060B28]/50 space-y-1 shrink-0">
+      <div className="px-2.5 py-2 border-t border-indigo-300/45 dark:border-white/12 bg-white/25 dark:bg-white/[0.04] space-y-1 shrink-0">
         {DASHBOARD_BOTTOM_ITEMS.map(renderNavButton)}
 
         <button
@@ -310,7 +310,7 @@ export function DashboardSidebar({
           aria-label="Logout"
           className={`group w-full flex items-center ${
             collapsed ? 'justify-center px-2' : 'gap-2 px-2.5'
-          } py-1.5 rounded-xl text-[13px] font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/12 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400`}
+          } py-1.5 rounded-xl text-[13px] font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-500/15 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400`}
         >
           <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-rose-500 to-red-600 text-white flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
             <LogOut className="w-[15px] h-[15px]" />
