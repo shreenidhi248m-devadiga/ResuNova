@@ -17,18 +17,117 @@ import {
 import { ResuNovaLogo } from '../ResuNovaLogo';
 
 export const DASHBOARD_NAV_ITEMS = [
-  { id: 'overview', label: 'Dashboard', icon: LayoutDashboard, path: '/dashboard' },
-  { id: 'create', label: 'Create Resume', icon: FilePlus2, path: '/dashboard/create' },
-  { id: 'resumes', label: 'My Resumes', icon: Files, path: '/dashboard/resumes' },
-  { id: 'templates', label: 'Templates', icon: LayoutTemplate, path: '/dashboard/templates' },
-  { id: 'assistant', label: 'AI Resume Assistant', icon: Sparkles, path: '/dashboard/assistant' },
-  { id: 'analyzer', label: 'Resume Analyzer', icon: ScanSearch, path: '/dashboard/analyzer' },
-  { id: 'feedback', label: 'Feedback', icon: MessageSquareText, path: '/dashboard/feedback' },
+  {
+    id: 'overview',
+    label: 'Dashboard',
+    icon: LayoutDashboard,
+    path: '/dashboard',
+    iconGrad: 'from-[#268BFF] to-[#4F46E5]',
+    iconSoft: 'bg-blue-500/12 text-blue-600 dark:bg-blue-500/20 dark:text-blue-300 ring-blue-500/20',
+    activeBg: 'bg-gradient-to-r from-[#268BFF]/15 via-[#4F46E5]/10 to-cyan-400/10 dark:from-[#268BFF]/28 dark:to-[#4F46E5]/18',
+    hoverBg: 'hover:bg-blue-50/85 dark:hover:bg-blue-500/12',
+    ringColor: 'ring-blue-500/30',
+    barGrad: 'from-[#268BFF] to-[#4F46E5]',
+  },
+  {
+    id: 'create',
+    label: 'Create Resume',
+    icon: FilePlus2,
+    path: '/dashboard/create',
+    iconGrad: 'from-[#10B981] to-[#0D9488]',
+    iconSoft: 'bg-emerald-500/12 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-300 ring-emerald-500/20',
+    activeBg: 'bg-gradient-to-r from-emerald-500/15 via-teal-500/10 to-cyan-400/10 dark:from-emerald-500/28 dark:to-teal-500/18',
+    hoverBg: 'hover:bg-emerald-50/85 dark:hover:bg-emerald-500/12',
+    ringColor: 'ring-emerald-500/30',
+    barGrad: 'from-emerald-500 to-teal-500',
+  },
+  {
+    id: 'resumes',
+    label: 'My Resumes',
+    icon: Files,
+    path: '/dashboard/resumes',
+    iconGrad: 'from-[#743BFF] to-[#9333EA]',
+    iconSoft: 'bg-violet-500/12 text-violet-600 dark:bg-violet-500/20 dark:text-violet-300 ring-violet-500/20',
+    activeBg: 'bg-gradient-to-r from-[#743BFF]/15 via-purple-500/10 to-fuchsia-400/10 dark:from-[#743BFF]/28 dark:to-purple-500/18',
+    hoverBg: 'hover:bg-violet-50/85 dark:hover:bg-violet-500/12',
+    ringColor: 'ring-violet-500/30',
+    barGrad: 'from-[#743BFF] to-purple-500',
+  },
+  {
+    id: 'templates',
+    label: 'Templates',
+    icon: LayoutTemplate,
+    path: '/dashboard/templates',
+    iconGrad: 'from-[#F59E0B] to-[#EA580C]',
+    iconSoft: 'bg-amber-500/14 text-amber-600 dark:bg-amber-500/20 dark:text-amber-300 ring-amber-500/25',
+    activeBg: 'bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-yellow-400/10 dark:from-amber-500/28 dark:to-orange-500/18',
+    hoverBg: 'hover:bg-amber-50/85 dark:hover:bg-amber-500/12',
+    ringColor: 'ring-amber-500/30',
+    barGrad: 'from-amber-500 to-orange-500',
+  },
+  {
+    id: 'assistant',
+    label: 'AI Resume Assistant',
+    icon: Sparkles,
+    path: '/dashboard/assistant',
+    iconGrad: 'from-[#EC4899] to-[#8B5CF6]',
+    iconSoft: 'bg-pink-500/12 text-pink-600 dark:bg-pink-500/20 dark:text-pink-300 ring-pink-500/20',
+    activeBg: 'bg-gradient-to-r from-pink-500/15 via-fuchsia-500/10 to-violet-500/10 dark:from-pink-500/28 dark:to-violet-500/18',
+    hoverBg: 'hover:bg-pink-50/85 dark:hover:bg-pink-500/12',
+    ringColor: 'ring-pink-500/30',
+    barGrad: 'from-pink-500 to-violet-500',
+  },
+  {
+    id: 'analyzer',
+    label: 'Resume Analyzer',
+    icon: ScanSearch,
+    path: '/dashboard/analyzer',
+    iconGrad: 'from-[#06B6D4] to-[#268BFF]',
+    iconSoft: 'bg-cyan-500/14 text-cyan-600 dark:bg-cyan-500/20 dark:text-cyan-300 ring-cyan-500/25',
+    activeBg: 'bg-gradient-to-r from-cyan-500/15 via-sky-500/10 to-blue-500/10 dark:from-cyan-500/28 dark:to-blue-500/18',
+    hoverBg: 'hover:bg-cyan-50/85 dark:hover:bg-cyan-500/12',
+    ringColor: 'ring-cyan-500/30',
+    barGrad: 'from-cyan-500 to-blue-500',
+  },
+  {
+    id: 'feedback',
+    label: 'Feedback',
+    icon: MessageSquareText,
+    path: '/dashboard/feedback',
+    iconGrad: 'from-[#F43F5E] to-[#FB7185]',
+    iconSoft: 'bg-rose-500/12 text-rose-600 dark:bg-rose-500/20 dark:text-rose-300 ring-rose-500/20',
+    activeBg: 'bg-gradient-to-r from-rose-500/15 via-pink-500/10 to-orange-400/10 dark:from-rose-500/28 dark:to-pink-500/18',
+    hoverBg: 'hover:bg-rose-50/85 dark:hover:bg-rose-500/12',
+    ringColor: 'ring-rose-500/30',
+    barGrad: 'from-rose-500 to-pink-500',
+  },
 ];
 
 export const DASHBOARD_BOTTOM_ITEMS = [
-  { id: 'settings', label: 'Settings', icon: Settings, path: '/dashboard/settings' },
-  { id: 'help', label: 'Help & Support', icon: LifeBuoy, path: '/dashboard/help' },
+  {
+    id: 'settings',
+    label: 'Settings',
+    icon: Settings,
+    path: '/dashboard/settings',
+    iconGrad: 'from-[#6366F1] to-[#4F46E5]',
+    iconSoft: 'bg-indigo-500/12 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-300 ring-indigo-500/20',
+    activeBg: 'bg-gradient-to-r from-indigo-500/15 to-blue-500/10 dark:from-indigo-500/28 dark:to-blue-500/18',
+    hoverBg: 'hover:bg-indigo-50/85 dark:hover:bg-indigo-500/12',
+    ringColor: 'ring-indigo-500/30',
+    barGrad: 'from-indigo-500 to-blue-500',
+  },
+  {
+    id: 'help',
+    label: 'Help & Support',
+    icon: LifeBuoy,
+    path: '/dashboard/help',
+    iconGrad: 'from-[#0EA5E9] to-[#14B8A6]',
+    iconSoft: 'bg-sky-500/12 text-sky-600 dark:bg-sky-500/20 dark:text-sky-300 ring-sky-500/20',
+    activeBg: 'bg-gradient-to-r from-sky-500/15 to-teal-500/10 dark:from-sky-500/28 dark:to-teal-500/18',
+    hoverBg: 'hover:bg-sky-50/85 dark:hover:bg-sky-500/12',
+    ringColor: 'ring-sky-500/30',
+    barGrad: 'from-sky-500 to-teal-500',
+  },
 ];
 
 export function DashboardSidebar({
@@ -86,31 +185,33 @@ export function DashboardSidebar({
         aria-label={item.label}
         aria-current={isActive ? 'page' : undefined}
         className={`group relative w-full flex items-center ${
-          collapsed ? 'justify-center px-2.5' : 'justify-between px-3.5'
-        } py-2.5 rounded-xl text-[13.5px] font-medium transition-all duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#268BFF] ${
+          collapsed ? 'justify-center px-2' : 'justify-between px-3'
+        } py-2 rounded-xl text-[13.5px] transition-all duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#268BFF] ${
           isActive
-            ? 'bg-gradient-to-r from-[#743BFF]/12 via-[#268BFF]/12 to-[#38C8FF]/10 dark:from-[#743BFF]/25 dark:via-[#268BFF]/20 dark:to-[#38C8FF]/15 text-[#080D2B] dark:text-white font-semibold shadow-[inset_0_0_0_1px_rgba(38,139,255,0.22)]'
-            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-white/[0.06] hover:text-[#080D2B] dark:hover:text-white'
+            ? `${item.activeBg} ring-1 ${item.ringColor} text-[#080D2B] dark:text-white font-bold shadow-xs`
+            : `text-slate-700 dark:text-slate-200 font-medium ${item.hoverBg} hover:text-[#080D2B] dark:hover:text-white`
         }`}
       >
         {isActive && (
           <span
             aria-hidden="true"
-            className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-gradient-to-b from-[#743BFF] to-[#268BFF]"
+            className={`absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-gradient-to-b ${item.barGrad}`}
           />
         )}
-        <span className={`flex items-center ${collapsed ? '' : 'gap-3 min-w-0'}`}>
-          <Icon
-            className={`w-[18px] h-[18px] shrink-0 transition-colors ${
+        <span className={`flex items-center ${collapsed ? '' : 'gap-2.5 min-w-0'}`}>
+          <span
+            className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${
               isActive
-                ? 'text-[#268BFF] dark:text-[#38D0FF]'
-                : 'text-slate-400 group-hover:text-[#268BFF] dark:group-hover:text-[#38D0FF]'
+                ? `bg-gradient-to-br ${item.iconGrad} text-white shadow-sm`
+                : `${item.iconSoft} ring-1`
             }`}
-          />
+          >
+            <Icon className="w-[16px] h-[16px]" />
+          </span>
           {!collapsed && <span className="truncate">{item.label}</span>}
         </span>
         {!collapsed && item.id === 'resumes' && resumeCount > 0 && (
-          <span className="ml-2 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#268BFF]/10 text-[#268BFF] dark:text-[#38D0FF]">
+          <span className="ml-2 px-2 py-0.5 rounded-full text-[11px] font-bold bg-gradient-to-r from-[#743BFF] to-[#268BFF] text-white shadow-2xs tabular-nums">
             {resumeCount}
           </span>
         )}
@@ -119,12 +220,21 @@ export function DashboardSidebar({
   };
 
   const sidebarContent = (
-    <div className="h-full flex flex-col bg-white dark:bg-[#080E30] border-r border-slate-200/85 dark:border-white/10 select-none">
+    <div className="relative h-full flex flex-col bg-gradient-to-b from-[#FAF8FF] via-[#F4F8FF] to-[#EEF4FF] dark:from-[#0A1342] dark:via-[#080F36] dark:to-[#050922] border-r border-indigo-200/75 dark:border-white/12 select-none overflow-hidden">
+      {/* Top Rainbow Brand Accent */}
+      <div
+        aria-hidden="true"
+        className="h-[3px] w-full shrink-0"
+        style={{
+          background: 'linear-gradient(90deg, #743BFF 0%, #268BFF 35%, #06B6D4 68%, #EC4899 100%)',
+        }}
+      />
+
       {/* Brand Header */}
       <div
-        className={`h-16 px-4 flex items-center ${
+        className={`relative h-16 px-4 flex items-center ${
           collapsed ? 'justify-center' : 'justify-between'
-        } border-b border-slate-100 dark:border-white/10 shrink-0`}
+        } border-b border-indigo-100/80 dark:border-white/10 bg-white/75 dark:bg-[#0B1442]/60 backdrop-blur-sm shrink-0`}
       >
         <button
           type="button"
@@ -158,7 +268,7 @@ export function DashboardSidebar({
           }
           onBlur={hideTooltip}
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className="hidden lg:inline-flex items-center justify-center w-7 h-7 rounded-lg text-slate-400 hover:text-[#080D2B] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
+          className="hidden lg:inline-flex items-center justify-center w-7 h-7 rounded-lg text-indigo-500 dark:text-cyan-300 bg-indigo-50 dark:bg-white/10 hover:bg-gradient-to-r hover:from-[#743BFF] hover:to-[#268BFF] hover:text-white transition-all cursor-pointer"
         >
           {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
         </button>
@@ -174,9 +284,9 @@ export function DashboardSidebar({
       </div>
 
       {/* Main Navigation */}
-      <nav aria-label="Dashboard Navigation" className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+      <nav aria-label="Dashboard Navigation" className="flex-1 overflow-y-auto clean-scrollbar px-3 py-4 space-y-1.5">
         {!collapsed && (
-          <p className="px-3 pb-1.5 text-[10.5px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          <p className="px-3 pb-1 text-[10.5px] font-extrabold uppercase tracking-widest bg-gradient-to-r from-[#743BFF] to-[#268BFF] bg-clip-text text-transparent">
             Workspace
           </p>
         )}
@@ -184,7 +294,7 @@ export function DashboardSidebar({
       </nav>
 
       {/* Bottom Utility Navigation */}
-      <div className="px-3 py-3 border-t border-slate-100 dark:border-white/10 space-y-1 shrink-0">
+      <div className="px-3 py-3 border-t border-indigo-100/80 dark:border-white/10 bg-white/55 dark:bg-[#060B28]/50 space-y-1.5 shrink-0">
         {DASHBOARD_BOTTOM_ITEMS.map(renderNavButton)}
 
         <button
@@ -198,11 +308,13 @@ export function DashboardSidebar({
           onFocus={(e) => showTooltip(e, 'Logout', null, 'danger')}
           onBlur={hideTooltip}
           aria-label="Logout"
-          className={`w-full flex items-center ${
-            collapsed ? 'justify-center px-2.5' : 'gap-3 px-3.5'
-          } py-2.5 rounded-xl text-[13.5px] font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400`}
+          className={`group w-full flex items-center ${
+            collapsed ? 'justify-center px-2' : 'gap-2.5 px-3'
+          } py-2 rounded-xl text-[13.5px] font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/12 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400`}
         >
-          <LogOut className="w-[18px] h-[18px] shrink-0" />
+          <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-rose-500 to-red-600 text-white flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+            <LogOut className="w-[16px] h-[16px]" />
+          </span>
           {!collapsed && <span>Logout</span>}
         </button>
       </div>
