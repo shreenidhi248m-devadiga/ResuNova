@@ -283,7 +283,7 @@ export function DashboardSidebar({
         </button>
       </div>
 
-      {/* Main & Utility Navigation (tight vertical rhythm without bottom void) */}
+      {/* Main Navigation */}
       <nav aria-label="Dashboard Navigation" className="flex-1 overflow-y-auto clean-scrollbar px-2.5 py-3 space-y-1">
         {!collapsed && (
           <p className="px-2.5 pb-1 text-[10.5px] font-extrabold uppercase tracking-widest bg-gradient-to-r from-[#743BFF] to-[#268BFF] bg-clip-text text-transparent">
@@ -291,32 +291,33 @@ export function DashboardSidebar({
           </p>
         )}
         {DASHBOARD_NAV_ITEMS.map(renderNavButton)}
-
-        <div className="mt-2.5 pt-2.5 border-t border-indigo-200/60 dark:border-white/10 space-y-1">
-          {DASHBOARD_BOTTOM_ITEMS.map(renderNavButton)}
-
-          <button
-            type="button"
-            onClick={() => {
-              hideTooltip();
-              onLogout();
-            }}
-            onMouseEnter={(e) => showTooltip(e, 'Logout', null, 'danger')}
-            onMouseLeave={hideTooltip}
-            onFocus={(e) => showTooltip(e, 'Logout', null, 'danger')}
-            onBlur={hideTooltip}
-            aria-label="Logout"
-            className={`group w-full flex items-center ${
-              collapsed ? 'justify-center px-2' : 'gap-2 px-2.5'
-            } py-1.5 rounded-xl text-[13px] font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/12 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400`}
-          >
-            <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-rose-500 to-red-600 text-white flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
-              <LogOut className="w-[15px] h-[15px]" />
-            </span>
-            {!collapsed && <span>Logout</span>}
-          </button>
-        </div>
       </nav>
+
+      {/* Bottom Utility Navigation */}
+      <div className="px-2.5 py-2 border-t border-indigo-100/80 dark:border-white/10 bg-white/55 dark:bg-[#060B28]/50 space-y-1 shrink-0">
+        {DASHBOARD_BOTTOM_ITEMS.map(renderNavButton)}
+
+        <button
+          type="button"
+          onClick={() => {
+            hideTooltip();
+            onLogout();
+          }}
+          onMouseEnter={(e) => showTooltip(e, 'Logout', null, 'danger')}
+          onMouseLeave={hideTooltip}
+          onFocus={(e) => showTooltip(e, 'Logout', null, 'danger')}
+          onBlur={hideTooltip}
+          aria-label="Logout"
+          className={`group w-full flex items-center ${
+            collapsed ? 'justify-center px-2' : 'gap-2 px-2.5'
+          } py-1.5 rounded-xl text-[13px] font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/12 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400`}
+        >
+          <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-rose-500 to-red-600 text-white flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+            <LogOut className="w-[15px] h-[15px]" />
+          </span>
+          {!collapsed && <span>Logout</span>}
+        </button>
+      </div>
     </div>
   );
 
