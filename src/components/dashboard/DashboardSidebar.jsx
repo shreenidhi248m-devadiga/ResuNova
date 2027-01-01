@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react';
 import {
-  ChevronLeft,
-  ChevronRight,
   FilePlus2,
   Files,
   LayoutDashboard,
   LayoutTemplate,
   LifeBuoy,
   LogOut,
+  Menu,
   MessageSquareText,
   ScanSearch,
   Settings,
@@ -270,7 +269,7 @@ export function DashboardSidebar({
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           className="hidden lg:inline-flex items-center justify-center w-7 h-7 rounded-lg text-indigo-700 dark:text-cyan-300 bg-white/60 dark:bg-white/12 hover:bg-gradient-to-r hover:from-[#743BFF] hover:to-[#268BFF] hover:text-white transition-all cursor-pointer shadow-2xs"
         >
-          {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+          <Menu className="w-4 h-4" />
         </button>
 
         <button
