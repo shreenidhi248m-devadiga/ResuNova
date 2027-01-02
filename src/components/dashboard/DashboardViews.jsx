@@ -51,6 +51,8 @@ import {
   calculateResumeProgress,
   combineLocationParts,
   formatRelativeDate,
+  formatSocialLinksString,
+  parseSocialLinks,
   processCertificatePhotoFile,
   processResumePhotoFile,
   sanitizePhoneInput,
@@ -64,6 +66,7 @@ import { SectionHeroBanner } from './SectionHeroBanner';
 import { TemplateCard } from './TemplateCard';
 import { DegreeSearchInput } from '../DegreeSearchInput';
 import { CustomResumeStudioPanel } from '../CustomResumeStudioPanel';
+import { SocialLinksEditor } from '../SocialLinksEditor';
 import {
   CitySearchInput,
   CountrySearchInput,
@@ -1065,6 +1068,8 @@ export function SettingsProfileView({ profile, latestResume, onUpdateProfile }) 
       city,
       state,
       country,
+      links: formatSocialLinksString(profile.socialLinks, profile.links || ''),
+      socialLinks: parseSocialLinks(profile.socialLinks, profile.links || ''),
       headline: profile.headline || '',
       degree: profile.education?.[0]?.degree || '',
       school: profile.education?.[0]?.school || '',
@@ -1155,6 +1160,8 @@ export function SettingsProfileView({ profile, latestResume, onUpdateProfile }) 
       state: sanitizePlaceInput(form.state).trim(),
       city: sanitizePlaceInput(form.city).trim(),
       location: combineLocationParts(form.city, form.state, form.country),
+      links: formatSocialLinksString(form.socialLinks, form.links),
+      socialLinks: form.socialLinks,
       headline: form.headline,
       education:
         form.degree.trim() || form.school.trim()
@@ -1393,6 +1400,18 @@ export function SettingsProfileView({ profile, latestResume, onUpdateProfile }) 
               )}
             </div>
           </div>
+
+          <SocialLinksEditor
+            socialLinks={form.socialLinks}
+            links={form.links}
+            onChange={({ socialLinks, links }) =>
+              setForm((prev) => ({
+                ...prev,
+                socialLinks,
+                links,
+              }))
+            }
+          />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">

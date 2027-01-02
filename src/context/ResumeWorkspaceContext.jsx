@@ -23,6 +23,7 @@ function createInitialProfile(user) {
     location: '',
     headline: '',
     links: '',
+    socialLinks: [],
     education: [],
     skills: [],
     projects: [],

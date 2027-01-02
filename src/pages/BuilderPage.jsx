@@ -53,6 +53,7 @@ import {
   CountrySearchInput,
   StateSearchInput,
 } from '../components/LocationPickers';
+import { SocialLinksEditor } from '../components/SocialLinksEditor';
 import { exportResumeElementToPdf } from '../utils/pdfExport';
 import {
   CUSTOM_ACCENT_PRESETS,
@@ -1313,6 +1314,19 @@ export function BuilderPage() {
                   );
                 })()}
               </div>
+
+              <SocialLinksEditor
+                compact
+                socialLinks={resume.socialLinks}
+                links={resume.links}
+                onChange={({ socialLinks, links }) =>
+                  setResume((prev) => ({
+                    ...prev,
+                    socialLinks,
+                    links,
+                  }))
+                }
+              />
 
               <div>
                 <div className="flex items-center justify-between mb-1">

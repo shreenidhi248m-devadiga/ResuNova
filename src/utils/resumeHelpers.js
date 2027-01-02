@@ -92,7 +92,8 @@ export function createBlankResumeData(user, profile) {
     state: profile?.state || '',
     city: profile?.city || '',
     location: profile?.location || '',
-    links: profile?.links || '',
+    links: formatSocialLinksString(profile?.socialLinks, profile?.links || ''),
+    socialLinks: parseSocialLinks(profile?.socialLinks, profile?.links || ''),
     photo: profile?.photo || '',
     summary: '',
     experience: [],
@@ -171,9 +172,17 @@ export function createTemplateResumeData(templateId, user, profile) {
   const formattedName =
     profile?.fullName?.trim() ||
     (user?.name ? formatDisplayName(user.name, user.email) : '');
+  const mergedLinks = profile?.links || (Array.isArray(profile?.socialLinks) ? formatSocialLinksString(profile.socialLinks) : '') || sample.links || '';
   return {
     ...sample,
     photo: profile?.photo || sample.photo || '',
+    links: mergedLinks,
+    socialLinks: parseSocialLinks(
+      profile?.links || (Array.isArray(profile?.socialLinks) && profile.socialLinks.length > 0)
+        ? profile?.socialLinks
+        : sample.socialLinks,
+      mergedLinks,
+    ),
     certifications: Array.isArray(sample.certifications) ? sample.certifications : [],
     customStyle: { ...DEFAULT_CUSTOM_STYLE, accentColor: tpl.accentColor },
     visibleSections: { ...DEFAULT_SECTION_VISIBILITY },
@@ -638,4 +647,86 @@ export function processCertificatePhotoFile(file, maxDimension = 960) {
     };
     reader.readAsDataURL(file);
   });
+}
+
+export const SOCIAL_PLATFORM_OPTIONS = [
+  { id: 'linkedin', label: 'LinkedIn', placeholder: 'linkedin.com/in/yourname' },
+  { id: 'github', label: 'GitHub', placeholder: 'github.com/username' },
+  { id: 'portfolio', label: 'Portfolio / Website', placeholder: 'yourwebsite.com' },
+  { id: 'x', label: 'X / Twitter', placeholder: 'x.com/handle' },
+  { id: 'instagram', label: 'Instagram', placeholder: 'instagram.com/username' },
+  { id: 'behance', label: 'Behance', placeholder: 'behance.net/username' },
+  { id: 'dribbble', label: 'Dribbble', placeholder: 'dribbble.com/username' },
+  { id: 'youtube', label: 'YouTube', placeholder: 'youtube.com/@handle' },
+  { id: 'other', label: 'Other Link', placeholder: 'https://...' },
+];
+
+export function inferSocialPlatform(url = '') {
+  const lower = String(url).toLowerCase();
+  if (lower.includes('linkedin.')) return 'linkedin';
+  if (lower.includes('github.')) return 'github';
+  if (lower.includes('x.com') || lower.includes('twitter.')) return 'x';
+  if (lower.includes('instagram.')) return 'instagram';
+  if (lower.includes('behance.')) return 'behance';
+  if (lower.includes('dribbble.')) return 'dribbble';
+  if (lower.includes('youtube.') || lower.includes('youtu.be')) return 'youtube';
+  if (lower) return 'portfolio';
+  return 'linkedin';
+}
+
+export function stripUrlProtocolForDisplay(url = '') {
+  return String(url || '')
+    .trim()
+    .replace(/^https?:\/\/(www\.)?/i, '')
+    .replace(/\/+$/, '');
+}
+
+/**
+ * Normalizes social media links from structured array or legacy `' • '`-separated string.
+ */
+export function parseSocialLinks(socialLinks, linksString = '') {
+  if (Array.isArray(socialLinks)) {
+    return socialLinks.map((item, idx) => {
+      const url = typeof item === 'string' ? item : String(item?.url || '');
+      const platform =
+        (typeof item === 'object' && item?.platform) || inferSocialPlatform(url);
+      return {
+        id: (typeof item === 'object' && item?.id) || `social-${idx}-${platform}`,
+        platform,
+        url,
+      };
+    });
+  }
+
+  const raw = String(linksString || '').trim();
+  if (!raw) return [];
+  return raw
+    .split(/\s*[•|\n]\s*|\s*,\s*/)
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((url, idx) => {
+      const platform = inferSocialPlatform(url);
+      return {
+        id: `social-${idx}-${platform}`,
+        platform,
+        url,
+      };
+    });
+}
+
+/**
+ * Formats non-empty social links into a clean display string used across templates.
+ */
+export function formatSocialLinksString(socialLinks, fallbackLinks = '') {
+  if (Array.isArray(socialLinks)) {
+    return socialLinks
+      .map((item) => stripUrlProtocolForDisplay(typeof item === 'string' ? item : item?.url))
+      .filter(Boolean)
+      .join(' • ');
+  }
+  return String(fallbackLinks || '')
+    .split(/\s*[•|\n]\s*/)
+    .map((part) => stripUrlProtocolForDisplay(part))
+    .filter(Boolean)
+    .join(' • ');
 }
