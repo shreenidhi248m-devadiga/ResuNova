@@ -39,18 +39,14 @@ function dataUrlToUint8Array(dataUrl) {
 function buildPdfFromJpeg(jpegBytes, pixelWidth, pixelHeight) {
   const encoder = new TextEncoder();
 
-  // A4 dimensions in PDF points (72 dpi)
+  // A4 dimensions in PDF points (72 dpi): 210mm x 297mm
   const pageWidth = 595.28;
   const pageHeight = 841.89;
-  const margin = 18;
-  const maxW = pageWidth - margin * 2;
-  const maxH = pageHeight - margin * 2;
-
-  const scale = Math.min(maxW / pixelWidth, maxH / pixelHeight);
+  const scale = Math.min(pageWidth / pixelWidth, pageHeight / pixelHeight);
   const drawW = +(pixelWidth * scale).toFixed(2);
   const drawH = +(pixelHeight * scale).toFixed(2);
   const offsetX = +((pageWidth - drawW) / 2).toFixed(2);
-  const offsetY = +(pageHeight - margin - drawH).toFixed(2);
+  const offsetY = +(pageHeight - drawH).toFixed(2);
 
   const contentStream = `q\n${drawW} 0 0 ${drawH} ${offsetX} ${offsetY} cm\n/Im0 Do\nQ\n`;
   const contentBytes = encoder.encode(contentStream);
@@ -133,12 +129,16 @@ export async function exportResumeElementToPdf(element, rawTitle = 'Resume') {
   }
 
   const rect = element.getBoundingClientRect();
-  const width = Math.max(Math.round(rect.width), 640);
-  const height = Math.max(Math.round(rect.height), 400);
+  const width = Math.max(Math.round(rect.width), 794);
+  const a4Height = Math.round(width * (297 / 210));
+  const renderedHeight = Math.round(rect.height * (width / Math.max(rect.width, 1)));
+  const height = Math.max(a4Height, renderedHeight);
   const scale = 2;
 
   const clone = element.cloneNode(true);
   clone.style.width = `${width}px`;
+  clone.style.minHeight = `${a4Height}px`;
+  clone.style.height = `${height}px`;
   clone.style.margin = '0';
   clone.style.boxShadow = 'none';
   clone.style.borderRadius = '0';

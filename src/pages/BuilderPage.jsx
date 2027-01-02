@@ -1876,6 +1876,9 @@ export function BuilderPage() {
                       ? 'Custom Studio'
                       : RESUME_TEMPLATES.find((t) => t.id === templateId)?.name || 'Template'}
                   </span>
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-400/15 border border-emerald-300/30 text-[10px] font-mono font-bold text-emerald-200">
+                    A4
+                  </span>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5">
@@ -1897,7 +1900,7 @@ export function BuilderPage() {
                   ref={previewSheetRef}
                   onMouseUp={() => requestAnimationFrame(handlePreviewSelection)}
                   onKeyUp={() => requestAnimationFrame(handlePreviewSelection)}
-                  className="print-only-sheet rounded-2xl overflow-hidden bg-white shadow-[0_22px_55px_-16px_rgba(8,13,43,0.24)] ring-1 ring-slate-200/90 select-text"
+                  className="print-only-sheet a4-sheet w-full max-w-[794px] mx-auto rounded-2xl overflow-hidden bg-white shadow-[0_22px_55px_-16px_rgba(8,13,43,0.24)] ring-1 ring-slate-200/90 select-text"
                 >
                   <ResumeDocument
                     templateId={templateId}

@@ -51,8 +51,8 @@ export function ResumeCard({
 
   return (
     <article className="group rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/85 dark:border-white/10 shadow-[0_4px_20px_-10px_rgba(8,13,43,0.08)] hover:border-[#268BFF]/45 hover:shadow-[0_16px_36px_-16px_rgba(38,139,255,0.22)] transition-all duration-200 flex flex-col overflow-hidden">
-      {/* Miniature Template Preview */}
-      <div className="relative h-48 bg-gradient-to-br from-[#F4F6FC] to-[#EEF1FF] dark:from-[#070D33] dark:to-[#0A1344] p-3.5 overflow-hidden border-b border-slate-100 dark:border-white/10">
+      {/* Miniature A4 Template Preview */}
+      <div className="relative h-56 bg-gradient-to-br from-[#F4F6FC] to-[#EEF1FF] dark:from-[#070D33] dark:to-[#0A1344] p-3.5 overflow-hidden border-b border-slate-100 dark:border-white/10 flex justify-center">
         <div
           onClick={() => onPreview(resume)}
           role="button"
@@ -64,7 +64,7 @@ export function ResumeCard({
             }
           }}
           aria-label={`Preview ${resume.title}`}
-          className="w-full h-full rounded-xl overflow-hidden shadow-sm border border-slate-200/80 bg-white cursor-pointer group-hover:scale-[1.015] transition-transform duration-200"
+          className="h-full aspect-[210/297] rounded-xl overflow-hidden shadow-sm border border-slate-200/80 bg-white cursor-pointer group-hover:scale-[1.015] transition-transform duration-200"
         >
           <ResumeDocument templateId={resume.templateId} data={resume.data} thumbnail />
         </div>

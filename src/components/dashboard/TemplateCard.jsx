@@ -73,7 +73,7 @@ export function TemplateCard({
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(8,13,43,0.08)_0.75px,transparent_0.75px)] dark:bg-[radial-gradient(rgba(255,255,255,0.12)_0.75px,transparent_0.75px)] [background-size:14px_14px] opacity-40"
         />
 
-        <div className="relative mx-auto aspect-[1/1.18] max-w-[260px] rounded-xl overflow-hidden bg-white shadow-[0_14px_30px_-10px_rgba(8,13,43,0.22)] border border-slate-300/80 dark:border-white/15 group-hover:scale-[1.02] transition-transform duration-300">
+        <div className="relative mx-auto aspect-[210/297] max-w-[235px] rounded-xl overflow-hidden bg-white shadow-[0_14px_30px_-10px_rgba(8,13,43,0.22)] border border-slate-300/80 dark:border-white/15 group-hover:scale-[1.02] transition-transform duration-300">
           <ResumeDocument templateId={template.id} data={template.sample} thumbnail />
 
           {/* Hover Quick-Preview Pill at Bottom */}

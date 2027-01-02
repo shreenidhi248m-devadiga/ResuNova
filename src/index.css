@@ -164,8 +164,19 @@
   }
 }
 
+/* Standard ISO A4 Paper Proportions (210mm x 297mm) */
+.a4-sheet {
+  aspect-ratio: 210 / 297;
+  display: flex;
+  flex-direction: column;
+}
+
 /* Print / PDF Export clean formatting */
 @media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
   body {
     background: #ffffff !important;
   }
@@ -186,9 +197,10 @@
     box-shadow: none !important;
     border: none !important;
     border-radius: 0 !important;
-    margin: 0 !important;
+    margin: 0 auto !important;
     padding: 0 !important;
-    width: 100% !important;
+    width: 210mm !important;
+    min-height: 297mm !important;
     max-width: none !important;
     ring: 0 !important;
   }

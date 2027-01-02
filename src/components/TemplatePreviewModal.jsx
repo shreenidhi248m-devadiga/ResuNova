@@ -120,7 +120,7 @@ export function TemplatePreviewModal({ template, onClose, onUseTemplate }) {
 
         {/* Studio Paper Preview Stage */}
         <div className="relative flex-1 overflow-y-auto bg-[radial-gradient(ellipse_at_top,_rgba(38,139,255,0.08),_transparent_60%),linear-gradient(180deg,_#EEF2FB_0%,_#E8EEF9_100%)] dark:bg-[#050922] p-5 sm:p-8 flex justify-center items-start">
-          <div className="w-full max-w-[680px] self-start rounded-2xl overflow-hidden shadow-[0_24px_60px_-15px_rgba(8,13,43,0.28)] ring-1 ring-slate-200/90 dark:ring-white/10 bg-white">
+          <div className="a4-sheet w-full max-w-[680px] self-start rounded-2xl overflow-hidden shadow-[0_24px_60px_-15px_rgba(8,13,43,0.28)] ring-1 ring-slate-200/90 dark:ring-white/10 bg-white">
             <ResumeDocument templateId={activeTemplate.id} data={activeTemplate.sample} />
           </div>
         </div>

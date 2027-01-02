@@ -34,50 +34,50 @@ export function TemplatesSection() {
             >
               {/* Clean Shaded Thumbnail Surface (No overlapping badges) */}
               <div className="bg-gradient-to-br from-[#E9EFFF] to-[#F3EEFF] dark:from-[#0F1B57] dark:to-[#151B4D] p-4 border-b border-indigo-100/90 dark:border-white/15">
-                <div className="aspect-[1/1.22] rounded-xl overflow-hidden bg-white shadow-[0_10px_24px_-8px_rgba(6,11,40,0.15)] border border-slate-300/80 dark:border-white/15 group-hover:scale-[1.015] transition-transform duration-300">
-                  <ResumeDocument
-                    templateId={tpl.id}
-                    data={tpl.sample}
-                    thumbnail
-                  />
-                </div>
-              </div>
-
-              {/* Simple, Clean Card Content */}
-              <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <h3 className="font-display text-lg font-bold text-[#060B28] dark:text-white">
-                      {tpl.name}
-                    </h3>
-                    <span className="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#EEF3FF] dark:bg-white/10 text-[#268BFF] dark:text-[#38D0FF]">
-                      {tpl.category}
-                    </span>
+                  <div className="aspect-[210/297] max-w-[240px] mx-auto rounded-xl overflow-hidden bg-white shadow-[0_10px_24px_-8px_rgba(6,11,40,0.15)] border border-slate-300/80 dark:border-white/15 group-hover:scale-[1.015] transition-transform duration-300">
+                    <ResumeDocument
+                      templateId={tpl.id}
+                      data={tpl.sample}
+                      thumbnail
+                    />
                   </div>
-                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                    {tpl.description}
-                  </p>
                 </div>
 
-                {/* Single-line crisp action buttons */}
-                <div className="flex items-center gap-2.5 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedTemplate(tpl)}
-                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-[#060B28] dark:text-slate-100 bg-slate-100 dark:bg-white/10 hover:bg-slate-200/80 dark:hover:bg-white/16 whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#268BFF]"
-                  >
-                    <Eye className="w-3.5 h-3.5" />
-                    Preview
-                  </button>
-                  <Link
-                    to={`/builder?template=${tpl.id}`}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-[#7C3BFF] via-[#268BFF] to-[#38C8FF] shadow-xs hover:brightness-105 whitespace-nowrap transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#268BFF]"
-                  >
-                    Use Template
-                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-                  </Link>
+                {/* Simple, Clean Card Content */}
+                <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <h3 className="font-display text-lg font-bold text-[#060B28] dark:text-white">
+                        {tpl.name}
+                      </h3>
+                      <span className="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#EEF3FF] dark:bg-white/10 text-[#268BFF] dark:text-[#38D0FF]">
+                        {tpl.category}
+                      </span>
+                    </div>
+                    <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                      {tpl.description}
+                    </p>
+                  </div>
+
+                  {/* Single-line crisp action buttons */}
+                  <div className="flex items-center gap-2.5 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedTemplate(tpl)}
+                      className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-[#060B28] dark:text-slate-100 bg-slate-100 dark:bg-white/10 hover:bg-slate-200/80 dark:hover:bg-white/16 whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#268BFF]"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      Preview
+                    </button>
+                    <Link
+                      to={`/builder?template=${tpl.id}`}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-[#7C3BFF] via-[#268BFF] to-[#38C8FF] shadow-xs hover:brightness-105 whitespace-nowrap transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#268BFF]"
+                    >
+                      Use Template
+                      <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                    </Link>
+                  </div>
                 </div>
-              </div>
             </article>
           ))}
         </div>
@@ -88,5 +88,5 @@ export function TemplatesSection() {
         onClose={() => setSelectedTemplate(null)}
       />
     </section>
-        );
+  );
 }

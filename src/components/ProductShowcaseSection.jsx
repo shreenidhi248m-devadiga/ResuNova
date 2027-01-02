@@ -233,19 +233,19 @@ export function ProductShowcaseSection() {
 
                 {/* Live Document Preview Stage */}
                 <div className="md:col-span-7 p-5 sm:p-6 bg-gradient-to-br from-[#E9EFFF] via-[#F2EDFF] to-[#E6F5FF] dark:from-[#060C2E] dark:via-[#070E36] dark:to-[#050922] flex flex-col justify-center">
-                  <div className="w-full rounded-xl overflow-hidden shadow-[0_18px_42px_-14px_rgba(8,13,43,0.22)] ring-1 ring-slate-200/90 bg-white">
-                    <ResumeDocument
-                      templateId={previewTemplateId}
-                      data={liveData}
-                      compact
-                    />
+                    <div className="a4-sheet w-full max-w-[460px] mx-auto rounded-xl overflow-hidden shadow-[0_18px_42px_-14px_rgba(8,13,43,0.22)] ring-1 ring-slate-200/90 bg-white">
+                      <ResumeDocument
+                        templateId={previewTemplateId}
+                        data={liveData}
+                        compact
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
     </section>
   );
 }
