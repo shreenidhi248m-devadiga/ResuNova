@@ -1,4 +1,5 @@
-import { ArrowRight, Eye } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, ChevronDown, ChevronUp, Eye } from 'lucide-react';
 import { ResumeDocument } from '../ResumeDocument';
 
 const STAGE_THEMES = {
@@ -35,6 +36,7 @@ export function TemplateCard({
   useLabel = 'Use Template',
   compact = false,
 }) {
+  const [expanded, setExpanded] = useState(false);
   const stageGradient =
     STAGE_THEMES[template.id] ||
     'from-[#E9EFFF] to-[#F3EEFF] dark:from-[#0F1B57] dark:to-[#151B4D]';
@@ -107,14 +109,63 @@ export function TemplateCard({
             <h3 className="font-display text-[15px] font-bold text-[#080D2B] dark:text-white group-hover:text-[#268BFF] dark:group-hover:text-[#38D0FF] transition-colors">
               {template.name}
             </h3>
-            <p className="text-[11px] font-medium text-slate-400 dark:text-slate-400 mt-0.5 truncate">
+            <p
+              className={`text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 ${
+                expanded ? '' : 'truncate'
+              }`}
+            >
               Best for: {template.audience}
             </p>
           </div>
 
-          <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
-            {template.description}
-          </p>
+          <div className="space-y-1.5">
+            <p
+              className={`text-xs text-slate-600 dark:text-slate-300 leading-relaxed ${
+                expanded ? '' : 'line-clamp-2'
+              }`}
+            >
+              {template.description}
+            </p>
+
+            {expanded && (
+              <div className="pt-1.5 space-y-1.5 border-t border-slate-100 dark:border-white/10">
+                {template.sample?.role && (
+                  <p className="text-[11px] text-slate-500 dark:text-slate-300">
+                    <span className="font-semibold text-[#080D2B] dark:text-white">
+                      Sample Focus:
+                    </span>{' '}
+                    {template.sample.role}
+                  </p>
+                )}
+                {Array.isArray(template.sample?.skills) && template.sample.skills.length > 0 && (
+                  <div className="flex flex-wrap gap-1">
+                    {template.sample.skills.slice(0, 4).map((skill) => (
+                      <span
+                        key={skill}
+                        className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/10 text-[10.5px] font-medium text-slate-700 dark:text-slate-200"
+                      >
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setExpanded((prev) => !prev)}
+              aria-expanded={expanded}
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#268BFF] dark:text-[#38D0FF] hover:underline cursor-pointer"
+            >
+              <span>{expanded ? 'Show less' : 'View more'}</span>
+              {expanded ? (
+                <ChevronUp className="w-3.5 h-3.5" />
+              ) : (
+                <ChevronDown className="w-3.5 h-3.5" />
+              )}
+            </button>
+          </div>
         </div>
 
         <div className="flex items-center gap-2 pt-3 border-t border-slate-100 dark:border-white/10">
