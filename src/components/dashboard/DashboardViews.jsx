@@ -51,8 +51,6 @@ import {
   calculateResumeProgress,
   combineLocationParts,
   formatRelativeDate,
-  formatSocialLinksString,
-  parseSocialLinks,
   processCertificatePhotoFile,
   processResumePhotoFile,
   sanitizePhoneInput,
@@ -1068,8 +1066,6 @@ export function SettingsProfileView({ profile, latestResume, onUpdateProfile }) 
       city,
       state,
       country,
-      links: formatSocialLinksString(profile.socialLinks, profile.links || ''),
-      socialLinks: parseSocialLinks(profile.socialLinks, profile.links || ''),
       headline: profile.headline || '',
       degree: profile.education?.[0]?.degree || '',
       school: profile.education?.[0]?.school || '',
@@ -1160,8 +1156,6 @@ export function SettingsProfileView({ profile, latestResume, onUpdateProfile }) 
       state: sanitizePlaceInput(form.state).trim(),
       city: sanitizePlaceInput(form.city).trim(),
       location: combineLocationParts(form.city, form.state, form.country),
-      links: formatSocialLinksString(form.socialLinks, form.links),
-      socialLinks: form.socialLinks,
       headline: form.headline,
       education:
         form.degree.trim() || form.school.trim()
@@ -1400,18 +1394,6 @@ export function SettingsProfileView({ profile, latestResume, onUpdateProfile }) 
               )}
             </div>
           </div>
-
-          <SocialLinksEditor
-            socialLinks={form.socialLinks}
-            links={form.links}
-            onChange={({ socialLinks, links }) =>
-              setForm((prev) => ({
-                ...prev,
-                socialLinks,
-                links,
-              }))
-            }
-          />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -2452,8 +2434,12 @@ const CUSTOM_CREATE_SECTIONS = [
 
 export function CreateResumeView({ onCreateResume, onPreviewTemplate }) {
   const [title, setTitle] = useState('');
+  const [blankSocialLinks, setBlankSocialLinks] = useState([]);
+  const [blankLinks, setBlankLinks] = useState('');
   const [error, setError] = useState('');
   const [customTitle, setCustomTitle] = useState('');
+  const [customSocialLinks, setCustomSocialLinks] = useState([]);
+  const [customLinks, setCustomLinks] = useState('');
   const [customError, setCustomError] = useState('');
   const [customStyle, setCustomStyle] = useState(() => ({ ...DEFAULT_CUSTOM_STYLE }));
   const [visibleSections, setVisibleSections] = useState(() => ({ ...DEFAULT_SECTION_VISIBILITY }));
@@ -2471,6 +2457,8 @@ export function CreateResumeView({ onCreateResume, onPreviewTemplate }) {
       title: title.trim(),
       templateId: RESUME_TEMPLATES[0].id,
       mode: 'blank',
+      socialLinks: blankSocialLinks,
+      links: blankLinks,
     });
   };
 
@@ -2504,6 +2492,8 @@ export function CreateResumeView({ onCreateResume, onPreviewTemplate }) {
         visibleSections,
         customSections,
       },
+      socialLinks: customSocialLinks,
+      links: customLinks,
     });
   };
 
@@ -2559,34 +2549,44 @@ export function CreateResumeView({ onCreateResume, onPreviewTemplate }) {
             {customError && <p className="text-xs text-rose-600 mt-1.5">{customError}</p>}
           </div>
 
-            <CustomResumeStudioPanel
-              customStyle={customStyle}
-              setCustomStyle={setCustomStyle}
-              visibleSections={visibleSections}
-              setVisibleSections={setVisibleSections}
-              customSections={customSections}
-              setCustomSections={setCustomSections}
-              newSectionTitle={newCustomSec}
-              setNewSectionTitle={setNewCustomSec}
-              onAddCustomSection={handleAddCustomSection}
-              fontSelectId="create-view-font-select"
-            />
+          <CustomResumeStudioPanel
+            customStyle={customStyle}
+            setCustomStyle={setCustomStyle}
+            visibleSections={visibleSections}
+            setVisibleSections={setVisibleSections}
+            customSections={customSections}
+            setCustomSections={setCustomSections}
+            newSectionTitle={newCustomSec}
+            setNewSectionTitle={setNewCustomSec}
+            onAddCustomSection={handleAddCustomSection}
+            fontSelectId="create-view-font-select"
+          />
+
+          <SocialLinksEditor
+            compact
+            socialLinks={customSocialLinks}
+            links={customLinks}
+            onChange={({ socialLinks, links }) => {
+              setCustomSocialLinks(socialLinks);
+              setCustomLinks(links);
+            }}
+          />
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-300 flex items-center gap-1.5">
-                  <span
-                    className="w-3 h-3 rounded-full border border-slate-300 dark:border-white/30"
-                    style={{ backgroundColor: customStyle.accentColor }}
-                  />
-            {customStyle.headerStyle === 'split'
-              ? 'Sidebar'
-              : customStyle.headerStyle === 'clean'
-                ? 'Clean'
-                : 'Banner'}{' '}
-            · {Math.round((customStyle.fontScale ?? 1) * 100)}% ·{' '}
-            {Object.values(visibleSections).filter(Boolean).length + customSections.length}{' '}
-            sections
-          </span>
+            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-300 flex items-center gap-1.5">
+              <span
+                className="w-3 h-3 rounded-full border border-slate-300 dark:border-white/30"
+                style={{ backgroundColor: customStyle.accentColor }}
+              />
+              {customStyle.headerStyle === 'split'
+                ? 'Sidebar'
+                : customStyle.headerStyle === 'clean'
+                  ? 'Clean'
+                  : 'Banner'}{' '}
+              · {Math.round((customStyle.fontScale ?? 1) * 100)}% ·{' '}
+              {Object.values(visibleSections).filter(Boolean).length + customSections.length}{' '}
+              sections
+            </span>
 
             <button
               type="submit"
@@ -2625,6 +2625,15 @@ export function CreateResumeView({ onCreateResume, onPreviewTemplate }) {
               placeholder="e.g. Software Developer Resume"
               aria-label="New resume title"
               className="w-full px-4 py-2.5 rounded-xl bg-slate-50/70 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#080D2B] dark:text-white focus:bg-white focus:outline-none focus:border-[#268BFF]"
+            />
+            <SocialLinksEditor
+              compact
+              socialLinks={blankSocialLinks}
+              links={blankLinks}
+              onChange={({ socialLinks, links }) => {
+                setBlankSocialLinks(socialLinks);
+                setBlankLinks(links);
+              }}
             />
             <button
               type="submit"

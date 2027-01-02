@@ -25,6 +25,7 @@ import {
 } from '../../utils/resumeHelpers';
 import { ResumeDocument } from '../ResumeDocument';
 import { CustomResumeStudioPanel } from '../CustomResumeStudioPanel';
+import { SocialLinksEditor } from '../SocialLinksEditor';
 
 export function ConfirmDialog({
   open,
@@ -230,6 +231,8 @@ export function CreateResumeModal({ open, initialMode = 'template', initialTempl
   const [visibleSections, setVisibleSections] = useState(() => ({ ...DEFAULT_SECTION_VISIBILITY }));
   const [customSections, setCustomSections] = useState([]);
   const [newSectionTitle, setNewSectionTitle] = useState('');
+  const [socialLinks, setSocialLinks] = useState([]);
+  const [links, setLinks] = useState('');
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -240,6 +243,8 @@ export function CreateResumeModal({ open, initialMode = 'template', initialTempl
     setVisibleSections({ ...DEFAULT_SECTION_VISIBILITY });
     setCustomSections([]);
     setNewSectionTitle('');
+    setSocialLinks([]);
+    setLinks('');
     setTitle('');
     setError('');
   }, [open, initialMode, initialTemplateId]);
@@ -286,6 +291,8 @@ export function CreateResumeModal({ open, initialMode = 'template', initialTempl
         mode === 'custom'
           ? { customStyle, visibleSections, customSections }
           : undefined,
+      socialLinks,
+      links,
     });
   };
 
@@ -298,7 +305,7 @@ export function CreateResumeModal({ open, initialMode = 'template', initialTempl
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl rounded-3xl bg-white dark:bg-[#0B1442] border border-slate-200/90 dark:border-white/15 shadow-[0_28px_70px_-18px_rgba(8,13,43,0.45)] overflow-hidden"
+        className="w-full max-w-2xl max-h-[92vh] overflow-y-auto clean-scrollbar rounded-3xl bg-white dark:bg-[#0B1442] border border-slate-200/90 dark:border-white/15 shadow-[0_28px_70px_-18px_rgba(8,13,43,0.45)]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Studio Header Banner */}
@@ -548,6 +555,16 @@ export function CreateResumeModal({ open, initialMode = 'template', initialTempl
             </div>
           )}
 
+          <SocialLinksEditor
+            compact
+            socialLinks={socialLinks}
+            links={links}
+            onChange={({ socialLinks: nextSocialLinks, links: nextLinks }) => {
+              setSocialLinks(nextSocialLinks);
+              setLinks(nextLinks);
+            }}
+          />
+
           {/* Footer Action Bar */}
           <div className="pt-3 border-t border-slate-100 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
             <div className="text-[11.5px] text-slate-500 dark:text-slate-300 flex items-center gap-1.5 min-w-0">
@@ -640,40 +657,40 @@ export function ResumePreviewModal({ resume, onClose, onEdit, onExport }) {
         </div>
 
         <div className="flex-1 overflow-y-auto bg-[radial-gradient(ellipse_at_top,_rgba(38,139,255,0.08),_transparent_60%),linear-gradient(180deg,_#EEF2FB_0%,_#E8EEF9_100%)] dark:bg-[#050922] p-5 sm:p-8 flex justify-center items-start">
-            <div className="a4-sheet w-full max-w-[680px] self-start rounded-2xl overflow-hidden shadow-[0_24px_60px_-15px_rgba(8,13,43,0.28)] ring-1 ring-slate-200/90 bg-white">
-              <ResumeDocument templateId={resume.templateId} data={resume.data} />
-            </div>
-          </div>
-
-          <div className="px-5 sm:px-6 py-4 border-t border-slate-200 dark:border-white/10 bg-white dark:bg-[#060B28] flex flex-wrap items-center justify-end gap-2.5">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/15 hover:bg-slate-50 dark:hover:bg-white/10"
-            >
-              Close
-            </button>
-            <button
-              type="button"
-              onClick={() => onExport(resume)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-[#080D2B] dark:text-white bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15"
-            >
-              <Download className="w-3.5 h-3.5" />
-              Export PDF
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onEdit(resume.id);
-              }}
-              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF] shadow-md hover:brightness-105"
-            >
-              <Edit3 className="w-3.5 h-3.5" />
-              Edit Resume
-            </button>
+          <div className="a4-sheet w-full max-w-[680px] self-start rounded-2xl overflow-hidden shadow-[0_24px_60px_-15px_rgba(8,13,43,0.28)] ring-1 ring-slate-200/90 bg-white">
+            <ResumeDocument templateId={resume.templateId} data={resume.data} />
           </div>
         </div>
+
+        <div className="px-5 sm:px-6 py-4 border-t border-slate-200 dark:border-white/10 bg-white dark:bg-[#060B28] flex flex-wrap items-center justify-end gap-2.5">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/15 hover:bg-slate-50 dark:hover:bg-white/10"
+          >
+            Close
+          </button>
+          <button
+            type="button"
+            onClick={() => onExport(resume)}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-[#080D2B] dark:text-white bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Export PDF
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onEdit(resume.id);
+            }}
+            className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF] shadow-md hover:brightness-105"
+          >
+            <Edit3 className="w-3.5 h-3.5" />
+            Edit Resume
+          </button>
+        </div>
       </div>
-      );
+    </div>
+  );
 }

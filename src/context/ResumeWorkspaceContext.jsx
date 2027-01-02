@@ -5,6 +5,8 @@ import {
   createBlankResumeData,
   createCustomResumeData,
   createTemplateResumeData,
+  formatSocialLinksString,
+  parseSocialLinks,
 } from '../utils/resumeHelpers';
 
 const WORKSPACE_STORAGE_PREFIX = 'resunova-workspace-v1:';
@@ -164,18 +166,33 @@ export function ResumeWorkspaceProvider({ children }) {
       mode = 'template',
       customConfig,
       initialData,
+      socialLinks,
+      links,
     } = {}) => {
       const now = new Date().toISOString();
       const isCustomMode = mode === 'custom' || templateId === 'custom';
       const tpl = RESUME_TEMPLATES.find((t) => t.id === templateId) || RESUME_TEMPLATES[0];
       const resolvedTemplateId = isCustomMode ? 'custom' : tpl.id;
-      const data =
+      const baseData =
         initialData ||
         (isCustomMode
           ? createCustomResumeData(user, workspace.profile, customConfig)
           : mode === 'blank'
             ? createBlankResumeData(user, workspace.profile)
             : createTemplateResumeData(tpl.id, user, workspace.profile));
+      const hasProvidedLinks =
+        (Array.isArray(socialLinks) && socialLinks.length > 0) ||
+        Boolean(String(links || '').trim());
+      const formattedProvidedLinks = hasProvidedLinks
+        ? formatSocialLinksString(socialLinks, links)
+        : '';
+      const data = hasProvidedLinks
+        ? {
+            ...baseData,
+            socialLinks: parseSocialLinks(socialLinks, formattedProvidedLinks),
+            links: formattedProvidedLinks,
+          }
+        : baseData;
 
       const cleanTitle =
         title?.trim() ||
