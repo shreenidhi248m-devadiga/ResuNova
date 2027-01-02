@@ -24,8 +24,7 @@ import {
   DEFAULT_SECTION_VISIBILITY,
 } from '../../utils/resumeHelpers';
 import { ResumeDocument } from '../ResumeDocument';
-import { ColorPickerControl } from '../ColorPickerControl';
-import { FontSizeControl } from '../FontSizeControl';
+import { CustomResumeStudioPanel } from '../CustomResumeStudioPanel';
 
 export function ConfirmDialog({
   open,
@@ -471,249 +470,20 @@ export function CreateResumeModal({ open, initialMode = 'template', initialTempl
           </div>
 
           {mode === 'custom' ? (
-            <div className="rounded-2xl bg-slate-50/90 dark:bg-[#081038] border border-slate-200/85 dark:border-white/15 p-4 space-y-4 max-h-60 overflow-y-auto clean-scrollbar">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                {/* Header Layout */}
-                <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300 mb-1.5">
-                    Header Layout
-                  </p>
-                  <div className="grid grid-cols-3 gap-1.5">
-                    {[
-                      { id: 'banner', label: 'Banner' },
-                      { id: 'clean', label: 'Clean' },
-                      { id: 'split', label: 'Sidebar' },
-                    ].map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => setCustomStyle((prev) => ({ ...prev, headerStyle: opt.id }))}
-                        className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer ${customStyle.headerStyle === opt.id
-                          ? 'bg-[#268BFF] text-white border-transparent shadow-2xs'
-                          : 'bg-white dark:bg-[#0B1442] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/15'
-                          }`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Font Style */}
-                <div>
-                  <label
-                    htmlFor="modal-font-select"
-                    className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300 mb-1.5"
-                  >
-                    Font Family
-                  </label>
-                  <select
-                    id="modal-font-select"
-                    value={customStyle.fontFamily || 'inter'}
-                    onChange={(e) => setCustomStyle((prev) => ({ ...prev, fontFamily: e.target.value }))}
-                    className="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-[#0B1442] border border-slate-200 dark:border-white/15 text-xs font-semibold text-[#080D2B] dark:text-white focus:outline-none focus:border-[#268BFF] cursor-pointer"
-                  >
-                    {CUSTOM_FONT_GROUPS.map((group) => (
-                      <optgroup key={group.category} label={group.category}>
-                        {group.options.map((fontOpt) => (
-                          <option
-                            key={fontOpt.id}
-                            value={fontOpt.id}
-                            style={{
-                              fontFamily: fontOpt.cssFamily,
-                              fontWeight: fontOpt.fontWeight || 'normal',
-                              fontStyle: fontOpt.fontStyle || 'normal',
-                            }}
-                          >
-                            {fontOpt.label}
-                          </option>
-                        ))}
-                      </optgroup>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {/* Font Size */}
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300 mb-1.5">
-                  Resume Font Size
-                </p>
-                <FontSizeControl
-                  value={customStyle.fontScale ?? 1}
-                  onChange={(nextScale) =>
-                    setCustomStyle((prev) => ({ ...prev, fontScale: nextScale }))
-                  }
-                  variant="studio"
-                />
-              </div>
-
-              {/* Accent Color */}
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300 mb-1.5 flex items-center gap-1.5">
-                  <Palette className="w-3.5 h-3.5 text-[#268BFF]" />
-                  Accent Color
-                </p>
-                <div className="flex flex-wrap items-center gap-2">
-                  {CUSTOM_ACCENT_PRESETS.map((preset) => {
-                    const isSelected = customStyle.accentColor?.toUpperCase() === preset.color.toUpperCase();
-                    return (
-                      <button
-                        key={preset.color}
-                        type="button"
-                        title={preset.name}
-                        onClick={() => setCustomStyle((prev) => ({ ...prev, accentColor: preset.color }))}
-                        className={`w-7 h-7 rounded-full border-2 transition-all cursor-pointer ${isSelected
-                          ? 'border-white ring-2 ring-[#268BFF] scale-115 shadow-md'
-                          : 'border-white/80 dark:border-white/25 hover:scale-110'
-                          }`}
-                        style={{
-                          backgroundColor: preset.color,
-                          boxShadow: isSelected ? `0 0 14px 1px ${preset.color}88` : undefined,
-                        }}
-                      />
-                    );
-                  })}
-                  <ColorPickerControl
-                    value={customStyle.accentColor}
-                    onChange={(nextColor) =>
-                      setCustomStyle((prev) => ({ ...prev, accentColor: nextColor }))
-                    }
-                    title="Custom Accent Color"
-                    variant="accent"
-                  />
-                </div>
-              </div>
-
-              {/* Background Color */}
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300 mb-1.5 flex items-center gap-1.5">
-                  <Palette className="w-3.5 h-3.5 text-emerald-500" />
-                  Background Color
-                </p>
-                <div className="flex flex-wrap items-center gap-2">
-                  {CUSTOM_BG_PRESETS.map((preset) => {
-                    const isSelected = (customStyle.backgroundColor || '#FFFFFF').toUpperCase() === preset.color.toUpperCase();
-                    return (
-                      <button
-                        key={preset.color}
-                        type="button"
-                        title={preset.name}
-                        onClick={() => setCustomStyle((prev) => ({ ...prev, backgroundColor: preset.color }))}
-                        className={`w-7 h-7 rounded-full border-2 transition-all cursor-pointer shadow-2xs ${isSelected
-                          ? 'border-[#268BFF] ring-2 ring-[#268BFF]/55 scale-115 shadow-md'
-                          : 'border-slate-300 dark:border-white/25 hover:scale-110'
-                          }`}
-                        style={{
-                          backgroundColor: preset.color,
-                          boxShadow: isSelected ? '0 0 12px 1px rgba(38,139,255,0.4)' : undefined,
-                        }}
-                      />
-                    );
-                  })}
-                  <ColorPickerControl
-                    value={customStyle.backgroundColor || '#FFFFFF'}
-                    onChange={(nextColor) =>
-                      setCustomStyle((prev) => ({ ...prev, backgroundColor: nextColor }))
-                    }
-                    title="Resume Background Color"
-                    variant="background"
-                  />
-                </div>
-              </div>
-
-              {/* Sections to Include */}
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300 mb-1.5">
-                  Sections Included
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {SECTION_LABELS.map((sec) => {
-                    const active = visibleSections[sec.key];
-                    return (
-                      <button
-                        key={sec.key}
-                        type="button"
-                        onClick={() =>
-                          setVisibleSections((prev) => ({ ...prev, [sec.key]: !prev[sec.key] }))
-                        }
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer ${active
-                          ? 'bg-[#268BFF]/12 border-[#268BFF]/40 text-[#268BFF] dark:text-[#38D0FF]'
-                          : 'bg-white dark:bg-[#0B1442] border-slate-200 dark:border-white/15 text-slate-400 line-through'
-                          }`}
-                      >
-                        {active && <Check className="w-3 h-3" />}
-                        {sec.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Add Custom Sections */}
-              <div className="space-y-1.5">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
-                  Add Custom Sections <span className="font-normal text-slate-400">(optional)</span>
-                </p>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={newSectionTitle}
-                    onChange={(e) => setNewSectionTitle(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        handleAddCustomSection();
-                      }
-                    }}
-                    placeholder="e.g. Languages, Awards, Volunteer Work"
-                    className="flex-1 px-3 py-1.5 rounded-xl bg-white dark:bg-[#0B1442] border border-slate-200 dark:border-white/15 text-xs text-[#080D2B] dark:text-white focus:outline-none focus:border-[#268BFF]"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => handleAddCustomSection()}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#080D2B] dark:bg-[#268BFF] text-white cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    Add
-                  </button>
-                </div>
-                <div className="flex flex-wrap gap-1.5 pt-0.5">
-                  {CUSTOM_SECTION_SUGGESTIONS.map((s) => (
-                    <button
-                      key={s}
-                      type="button"
-                      onClick={() => handleAddCustomSection(s)}
-                      className="px-2 py-0.5 rounded-md bg-white dark:bg-white/10 border border-slate-200/80 dark:border-white/10 text-[10.5px] font-medium text-slate-500 dark:text-slate-300 hover:border-[#268BFF] hover:text-[#268BFF] cursor-pointer"
-                    >
-                      + {s}
-                    </button>
-                  ))}
-                </div>
-                {customSections.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {customSections.map((sec) => (
-                      <span
-                        key={sec.id}
-                        className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/12 border border-emerald-500/30 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300"
-                      >
-                        {sec.title}
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setCustomSections((prev) => prev.filter((item) => item.id !== sec.id))
-                          }
-                          aria-label={`Remove ${sec.title}`}
-                          className="hover:text-rose-600 cursor-pointer"
-                        >
-                          <Trash2 className="w-3 h-3" />
-                        </button>
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
+            <CustomResumeStudioPanel
+              customStyle={customStyle}
+              setCustomStyle={setCustomStyle}
+              visibleSections={visibleSections}
+              setVisibleSections={setVisibleSections}
+              customSections={customSections}
+              setCustomSections={setCustomSections}
+              newSectionTitle={newSectionTitle}
+              setNewSectionTitle={setNewSectionTitle}
+              onAddCustomSection={handleAddCustomSection}
+              fontSelectId="modal-font-select"
+              showSuggestions
+              compact
+            />
           ) : (
             /* Template Picker */
             <div className="space-y-2">

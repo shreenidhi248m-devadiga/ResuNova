@@ -63,8 +63,7 @@ import { ResumeCard } from './ResumeCard';
 import { SectionHeroBanner } from './SectionHeroBanner';
 import { TemplateCard } from './TemplateCard';
 import { DegreeSearchInput } from '../DegreeSearchInput';
-import { ColorPickerControl } from '../ColorPickerControl';
-import { FontSizeControl } from '../FontSizeControl';
+import { CustomResumeStudioPanel } from '../CustomResumeStudioPanel';
 import {
   CitySearchInput,
   CountrySearchInput,
@@ -2541,231 +2540,43 @@ export function CreateResumeView({ onCreateResume, onPreviewTemplate }) {
             {customError && <p className="text-xs text-rose-600 mt-1.5">{customError}</p>}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300 mb-1.5">
-                Header Style
-              </p>
-              <div className="grid grid-cols-3 gap-1.5">
-                {[
-                  { id: 'banner', label: 'Banner' },
-                  { id: 'clean', label: 'Clean' },
-                  { id: 'split', label: 'Sidebar' },
-                ].map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => setCustomStyle((prev) => ({ ...prev, headerStyle: opt.id }))}
-                    className={`px-2 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${customStyle.headerStyle === opt.id
-                      ? 'bg-[#268BFF] text-white border-transparent'
-                      : 'bg-slate-50 dark:bg-[#081038] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/15'
-                      }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <label
-                htmlFor="create-view-font-select"
-                className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300 mb-1.5"
-              >
-                Font Family
-              </label>
-              <select
-                id="create-view-font-select"
-                value={customStyle.fontFamily || 'inter'}
-                onChange={(e) => setCustomStyle((prev) => ({ ...prev, fontFamily: e.target.value }))}
-                className="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-xs font-semibold text-[#080D2B] dark:text-white focus:outline-none focus:border-[#268BFF] cursor-pointer"
-              >
-                {CUSTOM_FONT_GROUPS.map((group) => (
-                  <optgroup key={group.category} label={group.category}>
-                    {group.options.map((fontOpt) => (
-                      <option
-                        key={fontOpt.id}
-                        value={fontOpt.id}
-                        style={{
-                          fontFamily: fontOpt.cssFamily,
-                          fontWeight: fontOpt.fontWeight || 'normal',
-                          fontStyle: fontOpt.fontStyle || 'normal',
-                        }}
-                      >
-                        {fontOpt.label}
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300 mb-1.5">
-              Resume Font Size
-            </p>
-            <FontSizeControl
-              value={customStyle.fontScale ?? 1}
-              onChange={(nextScale) =>
-                setCustomStyle((prev) => ({ ...prev, fontScale: nextScale }))
-              }
-              variant="studio"
+            <CustomResumeStudioPanel
+              customStyle={customStyle}
+              setCustomStyle={setCustomStyle}
+              visibleSections={visibleSections}
+              setVisibleSections={setVisibleSections}
+              customSections={customSections}
+              setCustomSections={setCustomSections}
+              newSectionTitle={newCustomSec}
+              setNewSectionTitle={setNewCustomSec}
+              onAddCustomSection={handleAddCustomSection}
+              fontSelectId="create-view-font-select"
             />
-          </div>
 
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300 mb-1.5 flex items-center gap-1.5">
-              <Palette className="w-3.5 h-3.5 text-[#268BFF]" />
-              Accent Color
-            </p>
-            <div className="flex flex-wrap items-center gap-2">
-              {CUSTOM_ACCENT_PRESETS.map((preset) => {
-                const isSelected = customStyle.accentColor?.toUpperCase() === preset.color.toUpperCase();
-                return (
-                  <button
-                    key={preset.color}
-                    type="button"
-                    title={preset.name}
-                    onClick={() => setCustomStyle((prev) => ({ ...prev, accentColor: preset.color }))}
-                    className={`w-7 h-7 rounded-full border-2 transition-all cursor-pointer ${isSelected
-                      ? 'border-white ring-2 ring-[#268BFF] scale-115 shadow-md'
-                      : 'border-white/80 dark:border-white/25 hover:scale-110'
-                      }`}
-                    style={{
-                      backgroundColor: preset.color,
-                      boxShadow: isSelected ? `0 0 14px 1px ${preset.color}88` : undefined,
-                    }}
-                  />
-                );
-              })}
-              <ColorPickerControl
-                value={customStyle.accentColor}
-                onChange={(nextColor) =>
-                  setCustomStyle((prev) => ({ ...prev, accentColor: nextColor }))
-                }
-                title="Custom Accent Color"
-                variant="accent"
-              />
-            </div>
-          </div>
-
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300 mb-1.5 flex items-center gap-1.5">
-              <Palette className="w-3.5 h-3.5 text-emerald-500" />
-              Background Color
-            </p>
-            <div className="flex flex-wrap items-center gap-2">
-              {CUSTOM_BG_PRESETS.map((preset) => {
-                const isSelected = (customStyle.backgroundColor || '#FFFFFF').toUpperCase() === preset.color.toUpperCase();
-                return (
-                  <button
-                    key={preset.color}
-                    type="button"
-                    title={preset.name}
-                    onClick={() => setCustomStyle((prev) => ({ ...prev, backgroundColor: preset.color }))}
-                    className={`w-7 h-7 rounded-full border-2 transition-all cursor-pointer shadow-2xs ${isSelected
-                      ? 'border-[#268BFF] ring-2 ring-[#268BFF]/55 scale-115 shadow-md'
-                      : 'border-slate-300 dark:border-white/25 hover:scale-110'
-                      }`}
-                    style={{
-                      backgroundColor: preset.color,
-                      boxShadow: isSelected ? '0 0 12px 1px rgba(38,139,255,0.4)' : undefined,
-                    }}
-                  />
-                );
-              })}
-              <ColorPickerControl
-                value={customStyle.backgroundColor || '#FFFFFF'}
-                onChange={(nextColor) =>
-                  setCustomStyle((prev) => ({ ...prev, backgroundColor: nextColor }))
-                }
-                title="Resume Background Color"
-                variant="background"
-              />
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300">
-              Sections &amp; Custom Blocks
-            </p>
-            <div className="flex flex-wrap gap-1.5">
-              {CUSTOM_CREATE_SECTIONS.map((sec) => {
-                const on = visibleSections[sec.key];
-                return (
-                  <button
-                    key={sec.key}
-                    type="button"
-                    onClick={() =>
-                      setVisibleSections((prev) => ({ ...prev, [sec.key]: !prev[sec.key] }))
-                    }
-                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border cursor-pointer ${on
-                      ? 'bg-[#268BFF]/12 border-[#268BFF]/40 text-[#268BFF] dark:text-[#38D0FF]'
-                      : 'bg-slate-50 dark:bg-[#081038] border-slate-200 dark:border-white/15 text-slate-400 line-through'
-                      }`}
-                  >
-                    {on && <Check className="w-3 h-3" />}
-                    {sec.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex gap-2 pt-1">
-              <input
-                type="text"
-                value={newCustomSec}
-                onChange={(e) => setNewCustomSec(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    handleAddCustomSection();
-                  }
-                }}
-                placeholder="Add custom section (e.g. Languages, Awards)"
-                className="flex-1 px-3 py-2 rounded-xl bg-slate-50/70 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-xs text-[#080D2B] dark:text-white focus:outline-none focus:border-[#268BFF]"
-              />
-              <button
-                type="button"
-                onClick={() => handleAddCustomSection()}
-                className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-white/10 text-[#080D2B] dark:text-white hover:bg-slate-200 cursor-pointer"
-              >
-                + Add
-              </button>
-            </div>
-
-            {customSections.length > 0 && (
-              <div className="flex flex-wrap gap-1.5">
-                {customSections.map((sec) => (
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-300 flex items-center gap-1.5">
                   <span
-                    key={sec.id}
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/12 border border-emerald-500/30 text-xs font-semibold text-emerald-700 dark:text-emerald-300"
-                  >
-                    {sec.title}
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setCustomSections((prev) => prev.filter((item) => item.id !== sec.id))
-                      }
-                      aria-label={`Remove ${sec.title}`}
-                      className="hover:text-rose-600 cursor-pointer"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
+                    className="w-3 h-3 rounded-full border border-slate-300 dark:border-white/30"
+                    style={{ backgroundColor: customStyle.accentColor }}
+                  />
+            {customStyle.headerStyle === 'split'
+              ? 'Sidebar'
+              : customStyle.headerStyle === 'clean'
+                ? 'Clean'
+                : 'Banner'}{' '}
+            · {Math.round((customStyle.fontScale ?? 1) * 100)}% ·{' '}
+            {Object.values(visibleSections).filter(Boolean).length + customSections.length}{' '}
+            sections
+          </span>
 
-          <button
-            type="submit"
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF] shadow-[0_10px_24px_-6px_rgba(38,139,255,0.45)] hover:brightness-105 cursor-pointer"
-          >
-            <SlidersHorizontal className="w-4 h-4" />
-            Create Custom Resume
-          </button>
+            <button
+              type="submit"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[#743BFF] via-[#268BFF] to-[#38C8FF] shadow-[0_10px_24px_-6px_rgba(38,139,255,0.45)] hover:brightness-105 cursor-pointer"
+            >
+              <SlidersHorizontal className="w-4 h-4" />
+              Create Custom Resume
+            </button>
+          </div>
         </form>
 
         {/* Blank Resume Card */}
