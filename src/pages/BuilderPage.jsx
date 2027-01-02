@@ -12,7 +12,6 @@ import {
   Globe,
   GraduationCap,
   LayoutTemplate,
-  Palette,
   Printer,
   SlidersHorizontal,
   Sparkles,
@@ -35,7 +34,7 @@ import { useAuth } from '../context/AuthContext';
 import { useResumeWorkspace } from '../context/ResumeWorkspaceContext';
 import { SectionHeroBanner } from '../components/dashboard/SectionHeroBanner';
 import { DegreeSearchInput } from '../components/DegreeSearchInput';
-import { ColorPickerControl } from '../components/ColorPickerControl';
+import { CustomResumeStudioPanel } from '../components/CustomResumeStudioPanel';
 import { FontSizeControl } from '../components/FontSizeControl';
 import { RichWordInput } from '../components/RichWordInput';
 import { WordMiniToolbar, WordRibbonToolbar } from '../components/WordFormatBar';
@@ -57,9 +56,6 @@ import {
 import { SocialLinksEditor } from '../components/SocialLinksEditor';
 import { exportResumeElementToPdf } from '../utils/pdfExport';
 import {
-  CUSTOM_ACCENT_PRESETS,
-  CUSTOM_BG_PRESETS,
-  CUSTOM_FONT_GROUPS,
   DEFAULT_CUSTOM_STYLE,
   DEFAULT_SECTION_VISIBILITY,
   calculateResumeProgress,
@@ -300,12 +296,12 @@ export function BuilderPage() {
           setWordSelection((prev) =>
             prev
               ? {
-                  ...prev,
-                  top: res.rect ? coords.top : prev.top,
-                  left: res.rect ? coords.left : prev.left,
-                  selectedText: res.selectedText || prev.selectedText,
-                  format: res.format || prev.format,
-                }
+                ...prev,
+                top: res.rect ? coords.top : prev.top,
+                left: res.rect ? coords.left : prev.left,
+                selectedText: res.selectedText || prev.selectedText,
+                format: res.format || prev.format,
+              }
               : null,
           );
         }
@@ -345,11 +341,11 @@ export function BuilderPage() {
             setWordSelection((prev) =>
               prev
                 ? {
-                    ...prev,
-                    top: coords.top,
-                    left: coords.left,
-                    format: nextFmt,
-                  }
+                  ...prev,
+                  top: coords.top,
+                  left: coords.left,
+                  format: nextFmt,
+                }
                 : null,
             );
           } else {
@@ -605,18 +601,6 @@ export function BuilderPage() {
     }));
   };
 
-  const handleCustomStyleChange = (field, value) => {
-    setTemplateId('custom');
-    setResume((prev) => ({
-      ...prev,
-      customStyle: {
-        ...DEFAULT_CUSTOM_STYLE,
-        ...(prev.customStyle || {}),
-        [field]: value,
-      },
-    }));
-  };
-
   const handleFontScaleChange = (nextScale) => {
     setResume((prev) => ({
       ...prev,
@@ -628,38 +612,30 @@ export function BuilderPage() {
     }));
   };
 
-  const handleToggleSectionVisibility = (sectionKey) => {
+  const handleAddCustomSection = (rawOrEvent) => {
+    if (rawOrEvent?.preventDefault) rawOrEvent.preventDefault();
+    const clean = String(
+      typeof rawOrEvent === 'string' ? rawOrEvent : newCustomSectionTitle,
+    ).trim();
+    if (!clean) return;
     setTemplateId('custom');
     setResume((prev) => {
-      const current = {
-        ...DEFAULT_SECTION_VISIBILITY,
-        ...(prev.visibleSections || {}),
-      };
+      const existing = Array.isArray(prev.customSections) ? prev.customSections : [];
+      if (existing.some((s) => stripRichText(s.title).toLowerCase() === clean.toLowerCase())) {
+        return prev;
+      }
       return {
         ...prev,
-        visibleSections: {
-          ...current,
-          [sectionKey]: !current[sectionKey],
-        },
+        customSections: [
+          ...existing,
+          {
+            id: `custom-sec-${Date.now()}`,
+            title: clean,
+            items: ['Add key detail or achievement.'],
+          },
+        ],
       };
     });
-  };
-
-  const handleAddCustomSection = (e) => {
-    e.preventDefault();
-    const clean = newCustomSectionTitle.trim();
-    if (!clean) return;
-    setResume((prev) => ({
-      ...prev,
-      customSections: [
-        ...(Array.isArray(prev.customSections) ? prev.customSections : []),
-        {
-          id: `custom-sec-${Date.now()}`,
-          title: clean,
-          items: ['Add key detail or achievement.'],
-        },
-      ],
-    }));
     setNewCustomSectionTitle('');
   };
 
@@ -789,11 +765,10 @@ export function BuilderPage() {
               <button
                 type="button"
                 onClick={() => toggleResumeComplete(activeResumeId)}
-                className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-colors ${
-                  isCompleted
-                    ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-400/30 text-emerald-700 dark:text-emerald-200'
-                    : 'border-slate-200 dark:border-white/15 text-slate-600 dark:text-slate-300 hover:border-[#268BFF]'
-                }`}
+                className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-colors ${isCompleted
+                  ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-400/30 text-emerald-700 dark:text-emerald-200'
+                  : 'border-slate-200 dark:border-white/15 text-slate-600 dark:text-slate-300 hover:border-[#268BFF]'
+                  }`}
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 {isCompleted ? 'Completed' : 'Mark Complete'}
@@ -819,9 +794,8 @@ export function BuilderPage() {
                 <Download className="w-4 h-4" />
                 <span>{isExporting ? 'Exporting…' : 'Export'}</span>
                 <ChevronDown
-                  className={`w-3.5 h-3.5 transition-transform duration-150 ${
-                    exportMenuOpen ? 'rotate-180' : ''
-                  }`}
+                  className={`w-3.5 h-3.5 transition-transform duration-150 ${exportMenuOpen ? 'rotate-180' : ''
+                    }`}
                 />
               </button>
 
@@ -965,11 +939,10 @@ export function BuilderPage() {
               <button
                 type="button"
                 onClick={() => handleTemplateSwitch('custom')}
-                className={`w-full p-3 rounded-xl text-left transition-all flex items-center justify-between gap-2.5 cursor-pointer border ${
-                  templateId === 'custom'
-                    ? 'border-[#268BFF] bg-gradient-to-r from-[#743BFF]/12 via-[#268BFF]/12 to-[#38C8FF]/12 text-[#060B28] dark:text-white shadow-xs ring-2 ring-[#268BFF]/15'
-                    : 'border-dashed border-[#268BFF]/45 bg-[#F6F9FF] dark:bg-[#081038] text-[#060B28] dark:text-slate-200 hover:bg-[#EEF5FF]'
-                }`}
+                className={`w-full p-3 rounded-xl text-left transition-all flex items-center justify-between gap-2.5 cursor-pointer border ${templateId === 'custom'
+                  ? 'border-[#268BFF] bg-gradient-to-r from-[#743BFF]/12 via-[#268BFF]/12 to-[#38C8FF]/12 text-[#060B28] dark:text-white shadow-xs ring-2 ring-[#268BFF]/15'
+                  : 'border-dashed border-[#268BFF]/45 bg-[#F6F9FF] dark:bg-[#081038] text-[#060B28] dark:text-slate-200 hover:bg-[#EEF5FF]'
+                  }`}
               >
                 <span className="flex items-center gap-2.5 min-w-0">
                   <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#743BFF] to-[#268BFF] text-white flex items-center justify-center shadow-2xs shrink-0">
@@ -985,11 +958,10 @@ export function BuilderPage() {
                   </span>
                 </span>
                 <span
-                  className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-bold shrink-0 ${
-                    templateId === 'custom'
-                      ? 'bg-gradient-to-r from-[#743BFF] to-[#268BFF] text-white'
-                      : 'bg-white dark:bg-white/10 text-[#268BFF] dark:text-[#38D0FF] border border-[#268BFF]/25'
-                  }`}
+                  className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-bold shrink-0 ${templateId === 'custom'
+                    ? 'bg-gradient-to-r from-[#743BFF] to-[#268BFF] text-white'
+                    : 'bg-white dark:bg-white/10 text-[#268BFF] dark:text-[#38D0FF] border border-[#268BFF]/25'
+                    }`}
                 >
                   {templateId === 'custom' ? 'Active' : 'Select'}
                 </span>
@@ -1003,11 +975,10 @@ export function BuilderPage() {
                       key={tpl.id}
                       type="button"
                       onClick={() => handleTemplateSwitch(tpl.id)}
-                      className={`px-3 py-2.5 rounded-xl text-left transition-all flex items-center gap-2.5 cursor-pointer border ${
-                        isActive
-                          ? 'border-[#268BFF] bg-gradient-to-r from-[#268BFF]/[0.1] to-[#38C8FF]/[0.08] text-[#060B28] dark:text-white shadow-2xs ring-1 ring-[#268BFF]/25'
-                          : 'border-slate-200/90 dark:border-white/12 bg-slate-50/70 dark:bg-[#081038] text-slate-700 dark:text-slate-200 hover:border-[#268BFF]/45 hover:bg-white dark:hover:bg-[#0D174A]'
-                      }`}
+                      className={`px-3 py-2.5 rounded-xl text-left transition-all flex items-center gap-2.5 cursor-pointer border ${isActive
+                        ? 'border-[#268BFF] bg-gradient-to-r from-[#268BFF]/[0.1] to-[#38C8FF]/[0.08] text-[#060B28] dark:text-white shadow-2xs ring-1 ring-[#268BFF]/25'
+                        : 'border-slate-200/90 dark:border-white/12 bg-slate-50/70 dark:bg-[#081038] text-slate-700 dark:text-slate-200 hover:border-[#268BFF]/45 hover:bg-white dark:hover:bg-[#0D174A]'
+                        }`}
                     >
                       <span
                         aria-hidden="true"
@@ -1053,13 +1024,12 @@ export function BuilderPage() {
                   </div>
                 </div>
                 <span
-                  className={`px-2.5 py-1 rounded-full text-xs font-extrabold tabular-nums shrink-0 ${
-                    strength.score >= 80
-                      ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25'
-                      : strength.score >= 50
-                        ? 'bg-[#268BFF]/12 text-[#268BFF] dark:text-[#38D0FF] border border-[#268BFF]/25'
-                        : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25'
-                  }`}
+                  className={`px-2.5 py-1 rounded-full text-xs font-extrabold tabular-nums shrink-0 ${strength.score >= 80
+                    ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25'
+                    : strength.score >= 50
+                      ? 'bg-[#268BFF]/12 text-[#268BFF] dark:text-[#38D0FF] border border-[#268BFF]/25'
+                      : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25'
+                    }`}
                 >
                   {strength.score}%
                 </span>
@@ -1076,11 +1046,10 @@ export function BuilderPage() {
                 {strength.checks.map((item) => (
                   <li
                     key={item.key}
-                    className={`flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border text-xs ${
-                      item.pass
-                        ? 'bg-emerald-50/55 dark:bg-emerald-500/[0.07] border-emerald-200/75 dark:border-emerald-400/20 text-[#060B28] dark:text-slate-100'
-                        : 'bg-amber-50/60 dark:bg-amber-500/[0.07] border-amber-200/80 dark:border-amber-400/20 text-slate-700 dark:text-slate-200'
-                    }`}
+                    className={`flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border text-xs ${item.pass
+                      ? 'bg-emerald-50/55 dark:bg-emerald-500/[0.07] border-emerald-200/75 dark:border-emerald-400/20 text-[#060B28] dark:text-slate-100'
+                      : 'bg-amber-50/60 dark:bg-amber-500/[0.07] border-amber-200/80 dark:border-amber-400/20 text-slate-700 dark:text-slate-200'
+                      }`}
                   >
                     <span className="flex items-center gap-1.5 min-w-0">
                       {item.pass ? (
@@ -1626,254 +1595,112 @@ export function BuilderPage() {
                   ? resume.customSections
                   : [];
 
+                const setStudioStyle = (updater) => {
+                  const nextStyle =
+                    typeof updater === 'function' ? updater(activeStyle) : updater;
+                  const changedKeys = Object.keys(nextStyle || {}).filter(
+                    (k) => nextStyle[k] !== activeStyle[k],
+                  );
+                  if (changedKeys.some((k) => k !== 'fontScale')) {
+                    setTemplateId('custom');
+                  }
+                  setResume((prev) => ({
+                    ...prev,
+                    customStyle: nextStyle,
+                  }));
+                };
+
+                const setStudioVisibleSections = (updater) => {
+                  setTemplateId('custom');
+                  setResume((prev) => {
+                    const prevVisible = {
+                      ...DEFAULT_SECTION_VISIBILITY,
+                      ...(prev.visibleSections || {}),
+                    };
+                    return {
+                      ...prev,
+                      visibleSections:
+                        typeof updater === 'function' ? updater(prevVisible) : updater,
+                    };
+                  });
+                };
+
+                const setStudioCustomSections = (updater) => {
+                  setTemplateId('custom');
+                  setResume((prev) => {
+                    const prevCustom = Array.isArray(prev.customSections)
+                      ? prev.customSections
+                      : [];
+                    return {
+                      ...prev,
+                      customSections:
+                        typeof updater === 'function' ? updater(prevCustom) : updater,
+                    };
+                  });
+                };
+
                 return (
-                  <div className="space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-300 mb-1.5">
-                          Header Style
-                        </p>
-                        <div className="grid grid-cols-3 gap-1.5">
-                          {[
-                            { id: 'banner', label: 'Banner' },
-                            { id: 'clean', label: 'Clean' },
-                            { id: 'split', label: 'Sidebar' },
-                          ].map((opt) => (
-                            <button
-                              key={opt.id}
-                              type="button"
-                              onClick={() => handleCustomStyleChange('headerStyle', opt.id)}
-                              className={`px-2 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
-                                activeStyle.headerStyle === opt.id
-                                  ? 'bg-[#268BFF] text-white border-transparent'
-                                  : 'bg-slate-50 dark:bg-[#081038] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/15'
-                              }`}
+                  <CustomResumeStudioPanel
+                    customStyle={activeStyle}
+                    setCustomStyle={setStudioStyle}
+                    visibleSections={activeVisible}
+                    setVisibleSections={setStudioVisibleSections}
+                    customSections={customSections}
+                    setCustomSections={setStudioCustomSections}
+                    newSectionTitle={newCustomSectionTitle}
+                    setNewSectionTitle={setNewCustomSectionTitle}
+                    onAddCustomSection={handleAddCustomSection}
+                    fontSelectId="builder-font-select"
+                    showSuggestions
+                    compact
+                    renderCustomSections={() =>
+                      customSections.length > 0 ? (
+                        <div className="space-y-2.5 pt-1">
+                          {customSections.map((sec, idx) => (
+                            <div
+                              key={sec.id || idx}
+                              className="p-3 rounded-xl bg-white dark:bg-[#0B1442] border border-slate-200/85 dark:border-white/12 space-y-2"
                             >
-                              {opt.label}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div>
-                        <label
-                          htmlFor="builder-font-select"
-                          className="block text-[11px] font-semibold text-slate-500 dark:text-slate-300 mb-1.5"
-                        >
-                          Font Family
-                        </label>
-                        <select
-                          id="builder-font-select"
-                          value={activeStyle.fontFamily || 'inter'}
-                          onChange={(e) => handleCustomStyleChange('fontFamily', e.target.value)}
-                          className="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-xs font-semibold text-[#060B28] dark:text-white focus:outline-none focus:border-[#268BFF] cursor-pointer"
-                        >
-                          {CUSTOM_FONT_GROUPS.map((group) => (
-                            <optgroup key={group.category} label={group.category}>
-                              {group.options.map((fontOpt) => (
-                                <option
-                                  key={fontOpt.id}
-                                  value={fontOpt.id}
-                                  style={{
-                                    fontFamily: fontOpt.cssFamily,
-                                    fontWeight: fontOpt.fontWeight || 'normal',
-                                    fontStyle: fontOpt.fontStyle || 'normal',
-                                  }}
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="flex-1 min-w-0">
+                                  <RichWordInput
+                                    onWordSelection={handleEditorWordSelection}
+                                    placeholder="Section title"
+                                    ariaLabel={`Custom section ${idx + 1} title`}
+                                    value={sec.title}
+                                    onChange={(nextVal) =>
+                                      handleCustomSectionChange(idx, 'title', nextVal)
+                                    }
+                                    className="w-full px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-xs font-bold text-[#060B28] dark:text-white focus:border-[#268BFF]"
+                                  />
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => handleRemoveCustomSection(idx)}
+                                  aria-label={`Remove ${stripRichText(sec.title)}`}
+                                  className="mt-1 text-slate-400 hover:text-rose-500 cursor-pointer"
                                 >
-                                  {fontOpt.label}
-                                </option>
-                              ))}
-                            </optgroup>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-
-                    <div>
-                      <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-300 mb-1.5">
-                        Resume Font Size
-                      </p>
-                      <FontSizeControl
-                        value={activeStyle.fontScale ?? 1}
-                        onChange={handleFontScaleChange}
-                        variant="studio"
-                      />
-                    </div>
-
-                    <div>
-                      <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-300 mb-1.5 flex items-center gap-1.5">
-                        <Palette className="w-3.5 h-3.5 text-[#268BFF]" />
-                        Accent Color
-                      </p>
-                      <div className="flex flex-wrap items-center gap-2">
-                        {CUSTOM_ACCENT_PRESETS.map((preset) => {
-                          const isSelected = activeStyle.accentColor?.toUpperCase() === preset.color.toUpperCase();
-                          return (
-                            <button
-                              key={preset.color}
-                              type="button"
-                              title={preset.name}
-                              onClick={() => handleCustomStyleChange('accentColor', preset.color)}
-                              className={`w-6.5 h-6.5 rounded-full border-2 transition-all cursor-pointer ${
-                                isSelected
-                                  ? 'border-white ring-2 ring-[#268BFF] scale-115 shadow-md'
-                                  : 'border-white/80 dark:border-white/25 hover:scale-110'
-                              }`}
-                              style={{
-                                backgroundColor: preset.color,
-                                boxShadow: isSelected ? `0 0 12px 1px ${preset.color}88` : undefined,
-                              }}
-                            />
-                          );
-                        })}
-                        <ColorPickerControl
-                          value={activeStyle.accentColor}
-                          onChange={(nextColor) => handleCustomStyleChange('accentColor', nextColor)}
-                          title="Custom Accent Color"
-                          variant="accent"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-300 mb-1.5">
-                        Resume Font Size
-                      </p>
-                      <FontSizeControl
-                        value={activeStyle.fontScale ?? 1}
-                        onChange={handleFontScaleChange}
-                        variant="studio"
-                      />
-                    </div>
-
-                    <div>
-                      <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-300 mb-1.5 flex items-center gap-1.5">
-                        <Palette className="w-3.5 h-3.5 text-emerald-500" />
-                        Resume Background Color
-                      </p>
-                      <div className="flex flex-wrap items-center gap-2">
-                        {CUSTOM_BG_PRESETS.map((preset) => {
-                          const isSelected = (activeStyle.backgroundColor || '#FFFFFF').toUpperCase() === preset.color.toUpperCase();
-                          return (
-                            <button
-                              key={preset.color}
-                              type="button"
-                              title={preset.name}
-                              onClick={() => handleCustomStyleChange('backgroundColor', preset.color)}
-                              className={`w-6.5 h-6.5 rounded-full border-2 transition-all cursor-pointer shadow-2xs ${
-                                isSelected
-                                  ? 'border-[#268BFF] ring-2 ring-[#268BFF]/55 scale-115 shadow-md'
-                                  : 'border-slate-300 dark:border-white/25 hover:scale-110'
-                              }`}
-                              style={{
-                                backgroundColor: preset.color,
-                                boxShadow: isSelected ? '0 0 10px 1px rgba(38,139,255,0.4)' : undefined,
-                              }}
-                            />
-                          );
-                        })}
-                        <ColorPickerControl
-                          value={activeStyle.backgroundColor || '#FFFFFF'}
-                          onChange={(nextColor) =>
-                            handleCustomStyleChange('backgroundColor', nextColor)
-                          }
-                          title="Resume Background Color"
-                          variant="background"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-300 mb-1.5">
-                        Toggle Sections
-                      </p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {[
-                          { key: 'summary', label: 'Summary' },
-                          { key: 'experience', label: 'Experience' },
-                          { key: 'projects', label: 'Projects' },
-                          { key: 'education', label: 'Education' },
-                          { key: 'skills', label: 'Skills' },
-                          { key: 'certifications', label: 'Certifications' },
-                        ].map((sec) => {
-                          const on = activeVisible[sec.key];
-                          return (
-                            <button
-                              key={sec.key}
-                              type="button"
-                              onClick={() => handleToggleSectionVisibility(sec.key)}
-                              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer ${
-                                on
-                                  ? 'bg-[#268BFF]/10 border-[#268BFF]/40 text-[#268BFF] dark:text-[#38D0FF]'
-                                  : 'bg-slate-50 dark:bg-[#081038] border-slate-200 dark:border-white/15 text-slate-400 line-through'
-                              }`}
-                            >
-                              {on && <Check className="w-3 h-3" />}
-                              {sec.label}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    <div className="space-y-2.5 pt-2 border-t border-slate-100 dark:border-white/10">
-                      <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-300">
-                        Custom Sections (Languages, Awards, Volunteer Work, etc.)
-                      </p>
-                      <form onSubmit={handleAddCustomSection} className="flex gap-2">
-                        <input
-                          type="text"
-                          placeholder="New custom section title..."
-                          value={newCustomSectionTitle}
-                          onChange={(e) => setNewCustomSectionTitle(e.target.value)}
-                          className="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#060B28] dark:text-white"
-                        />
-                        <button
-                          type="submit"
-                          className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-[#060B28] dark:bg-gradient-to-r dark:from-[#7C3BFF] dark:to-[#268BFF] text-white text-xs font-semibold cursor-pointer"
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                          Add
-                        </button>
-                      </form>
-
-                      {customSections.map((sec, idx) => (
-                        <div
-                          key={sec.id || idx}
-                          className="p-3 rounded-xl bg-slate-50 dark:bg-[#081038] border border-slate-200/80 dark:border-white/10 space-y-2"
-                        >
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="flex-1 min-w-0">
-                              <RichWordInput onWordSelection={handleEditorWordSelection}
-                                placeholder="Section title"
-                                ariaLabel={`Custom section ${idx + 1} title`}
-                                value={sec.title}
-                                onChange={(nextVal) => handleCustomSectionChange(idx, 'title', nextVal)}
-                                className="w-full px-2.5 py-1 rounded-lg bg-white dark:bg-[#0E184E] border border-slate-200 dark:border-white/15 text-xs font-bold text-[#060B28] dark:text-white focus:border-[#268BFF]"
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
+                              <RichWordInput
+                                onWordSelection={handleEditorWordSelection}
+                                multiline
+                                rows={2}
+                                placeholder="One item per line"
+                                ariaLabel={`Custom section ${idx + 1} items`}
+                                value={joinFormattedLines(sec.items)}
+                                onChange={(nextVal) =>
+                                  handleCustomSectionChange(idx, 'items', nextVal)
+                                }
+                                className="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-xs text-[#060B28] dark:text-white leading-relaxed focus:border-[#268BFF]"
                               />
                             </div>
-                            <button
-                              type="button"
-                              onClick={() => handleRemoveCustomSection(idx)}
-                              aria-label={`Remove ${stripRichText(sec.title)}`}
-                              className="mt-1 text-slate-400 hover:text-rose-500 cursor-pointer"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </div>
-                          <RichWordInput onWordSelection={handleEditorWordSelection}
-                            multiline
-                            rows={2}
-                            placeholder="One item per line"
-                            ariaLabel={`Custom section ${idx + 1} items`}
-                            value={joinFormattedLines(sec.items)}
-                            onChange={(nextVal) => handleCustomSectionChange(idx, 'items', nextVal)}
-                            className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#0E184E] border border-slate-200 dark:border-white/15 text-xs text-[#060B28] dark:text-white leading-relaxed focus:border-[#268BFF]"
-                          />
+                          ))}
                         </div>
-                      ))}
-                    </div>
-                  </div>
+                      ) : null
+                    }
+                  />
                 );
               })()}
             </section>

@@ -38,6 +38,7 @@ export function CustomResumeStudioPanel({
   newSectionTitle,
   setNewSectionTitle,
   onAddCustomSection,
+  renderCustomSections,
   fontSelectId = 'custom-font-select',
   showSuggestions = false,
   compact = false,
@@ -315,28 +316,30 @@ export function CustomResumeStudioPanel({
               </div>
             )}
 
-            {customSections.length > 0 && (
-              <div className="flex flex-wrap gap-1.5">
-                {customSections.map((sec) => (
-                  <span
-                    key={sec.id}
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/12 border border-emerald-500/30 text-xs font-semibold text-emerald-700 dark:text-emerald-300"
-                  >
-                    {sec.title}
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setCustomSections((prev) => prev.filter((item) => item.id !== sec.id))
-                      }
-                      aria-label={`Remove ${sec.title}`}
-                      className="hover:text-rose-600 cursor-pointer"
-                    >
-                      <Trash2 className="w-3 h-3" />
-                    </button>
-                  </span>
-                ))}
-              </div>
-            )}
+            {renderCustomSections
+              ? renderCustomSections()
+              : customSections.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {customSections.map((sec) => (
+                      <span
+                        key={sec.id}
+                        className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/12 border border-emerald-500/30 text-xs font-semibold text-emerald-700 dark:text-emerald-300"
+                      >
+                        {sec.title}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setCustomSections((prev) => prev.filter((item) => item.id !== sec.id))
+                          }
+                          aria-label={`Remove ${sec.title}`}
+                          className="hover:text-rose-600 cursor-pointer"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
           </div>
         </div>
       )}
