@@ -25,7 +25,6 @@ import {
 } from '../../utils/resumeHelpers';
 import { ResumeDocument } from '../ResumeDocument';
 import { CustomResumeStudioPanel } from '../CustomResumeStudioPanel';
-import { SocialLinksEditor } from '../SocialLinksEditor';
 
 export function ConfirmDialog({
   open,
@@ -231,8 +230,6 @@ export function CreateResumeModal({ open, initialMode = 'template', initialTempl
   const [visibleSections, setVisibleSections] = useState(() => ({ ...DEFAULT_SECTION_VISIBILITY }));
   const [customSections, setCustomSections] = useState([]);
   const [newSectionTitle, setNewSectionTitle] = useState('');
-  const [socialLinks, setSocialLinks] = useState([]);
-  const [links, setLinks] = useState('');
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -243,8 +240,6 @@ export function CreateResumeModal({ open, initialMode = 'template', initialTempl
     setVisibleSections({ ...DEFAULT_SECTION_VISIBILITY });
     setCustomSections([]);
     setNewSectionTitle('');
-    setSocialLinks([]);
-    setLinks('');
     setTitle('');
     setError('');
   }, [open, initialMode, initialTemplateId]);
@@ -291,8 +286,6 @@ export function CreateResumeModal({ open, initialMode = 'template', initialTempl
         mode === 'custom'
           ? { customStyle, visibleSections, customSections }
           : undefined,
-      socialLinks,
-      links,
     });
   };
 
@@ -554,16 +547,6 @@ export function CreateResumeModal({ open, initialMode = 'template', initialTempl
               </div>
             </div>
           )}
-
-          <SocialLinksEditor
-            compact
-            socialLinks={socialLinks}
-            links={links}
-            onChange={({ socialLinks: nextSocialLinks, links: nextLinks }) => {
-              setSocialLinks(nextSocialLinks);
-              setLinks(nextLinks);
-            }}
-          />
 
           {/* Footer Action Bar */}
           <div className="pt-3 border-t border-slate-100 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">

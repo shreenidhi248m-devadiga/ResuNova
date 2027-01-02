@@ -64,7 +64,6 @@ import { SectionHeroBanner } from './SectionHeroBanner';
 import { TemplateCard } from './TemplateCard';
 import { DegreeSearchInput } from '../DegreeSearchInput';
 import { CustomResumeStudioPanel } from '../CustomResumeStudioPanel';
-import { SocialLinksEditor } from '../SocialLinksEditor';
 import {
   CitySearchInput,
   CountrySearchInput,
@@ -2434,12 +2433,8 @@ const CUSTOM_CREATE_SECTIONS = [
 
 export function CreateResumeView({ onCreateResume, onPreviewTemplate }) {
   const [title, setTitle] = useState('');
-  const [blankSocialLinks, setBlankSocialLinks] = useState([]);
-  const [blankLinks, setBlankLinks] = useState('');
   const [error, setError] = useState('');
   const [customTitle, setCustomTitle] = useState('');
-  const [customSocialLinks, setCustomSocialLinks] = useState([]);
-  const [customLinks, setCustomLinks] = useState('');
   const [customError, setCustomError] = useState('');
   const [customStyle, setCustomStyle] = useState(() => ({ ...DEFAULT_CUSTOM_STYLE }));
   const [visibleSections, setVisibleSections] = useState(() => ({ ...DEFAULT_SECTION_VISIBILITY }));
@@ -2457,8 +2452,6 @@ export function CreateResumeView({ onCreateResume, onPreviewTemplate }) {
       title: title.trim(),
       templateId: RESUME_TEMPLATES[0].id,
       mode: 'blank',
-      socialLinks: blankSocialLinks,
-      links: blankLinks,
     });
   };
 
@@ -2492,8 +2485,6 @@ export function CreateResumeView({ onCreateResume, onPreviewTemplate }) {
         visibleSections,
         customSections,
       },
-      socialLinks: customSocialLinks,
-      links: customLinks,
     });
   };
 
@@ -2562,16 +2553,6 @@ export function CreateResumeView({ onCreateResume, onPreviewTemplate }) {
             fontSelectId="create-view-font-select"
           />
 
-          <SocialLinksEditor
-            compact
-            socialLinks={customSocialLinks}
-            links={customLinks}
-            onChange={({ socialLinks, links }) => {
-              setCustomSocialLinks(socialLinks);
-              setCustomLinks(links);
-            }}
-          />
-
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
             <span className="text-[11px] font-medium text-slate-500 dark:text-slate-300 flex items-center gap-1.5">
               <span
@@ -2625,15 +2606,6 @@ export function CreateResumeView({ onCreateResume, onPreviewTemplate }) {
               placeholder="e.g. Software Developer Resume"
               aria-label="New resume title"
               className="w-full px-4 py-2.5 rounded-xl bg-slate-50/70 dark:bg-[#081038] border border-slate-200 dark:border-white/15 text-sm text-[#080D2B] dark:text-white focus:bg-white focus:outline-none focus:border-[#268BFF]"
-            />
-            <SocialLinksEditor
-              compact
-              socialLinks={blankSocialLinks}
-              links={blankLinks}
-              onChange={({ socialLinks, links }) => {
-                setBlankSocialLinks(socialLinks);
-                setBlankLinks(links);
-              }}
             />
             <button
               type="submit"

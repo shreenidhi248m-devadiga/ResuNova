@@ -9,6 +9,7 @@ import {
   Download,
   FileDown,
   FolderKanban,
+  Globe,
   GraduationCap,
   LayoutTemplate,
   Palette,
@@ -1315,19 +1316,6 @@ export function BuilderPage() {
                 })()}
               </div>
 
-              <SocialLinksEditor
-                compact
-                socialLinks={resume.socialLinks}
-                links={resume.links}
-                onChange={({ socialLinks, links }) =>
-                  setResume((prev) => ({
-                    ...prev,
-                    socialLinks,
-                    links,
-                  }))
-                }
-              />
-
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label className="block text-xs font-medium text-slate-600 dark:text-slate-300">Professional Summary</label>
@@ -1577,6 +1565,26 @@ export function BuilderPage() {
                   ))}
                 </div>
               )}
+            </section>
+
+            {/* Optional Social Media Links */}
+            <section className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#0B1442] border border-slate-200/85 dark:border-white/12 shadow-[0_10px_28px_-14px_rgba(8,13,43,0.12)] p-5 space-y-3">
+              <div
+                aria-hidden="true"
+                className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#7C3BFF] via-[#268BFF] to-[#38C8FF]"
+              />
+              <SocialLinksEditor
+                embedded
+                socialLinks={resume.socialLinks}
+                links={resume.links}
+                onChange={({ socialLinks, links }) =>
+                  setResume((prev) => ({
+                    ...prev,
+                    socialLinks,
+                    links,
+                  }))
+                }
+              />
             </section>
 
             {/* 6. Custom Design & Custom Sections */}
